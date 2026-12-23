@@ -1,0 +1,56 @@
+version: 2
+models:
+- name: WK_PREZZO_CARBURANTE_CONTROLLO
+  description: Prezzi con attributi dell'impianto ed esito dei controlli di qualità.
+  columns:
+  - name: ID_PREZZO_CARBURANTE
+    description: Chiave surrogata del prezzo.
+    data_tests:
+    - not_null
+    - unique
+- name: WK_PREZZO_CARBURANTE_GIORNO
+  description: Prezzi che hanno superato tutti i controlli.
+  columns:
+  - name: ID_PREZZO_CARBURANTE
+    description: Chiave surrogata del prezzo.
+    data_tests:
+    - not_null
+    - unique
+  - name: CD_REGIONE
+    description: Regione o provincia autonoma.
+    data_tests:
+    - not_null
+  - name: CD_CARBURANTE
+    description: Tipo di carburante. BENZINA e GASOLIO sono i prodotti standard; le versioni premium stanno
+      in *_SPECIALE.
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - BENZINA
+          - GASOLIO
+          - GPL
+          - METANO
+          - GNL
+          - LGNC
+          - HVO
+          - BENZINA_SPECIALE
+          - GASOLIO_SPECIALE
+          - NON_CLASSIFICATO
+- name: SC_ODS_MIMIT_PREZZO_CARBURANTE
+  description: Quarantena dei prezzi scartati.
+  columns:
+  - name: DE_MOTIVO_SCARTO
+    description: Primo controllo non superato.
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - FORMATO_NON_VALIDO
+          - CARBURANTE_NON_CLASSIFICATO
+          - PREZZO_FUORI_INTERVALLO
+          - COMUNICAZIONE_OBSOLETA
+          - IMPIANTO_ASSENTE_IN_ANAGRAFICA
+          - PROVINCIA_NON_VALIDA

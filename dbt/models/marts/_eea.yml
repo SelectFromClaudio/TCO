@@ -1,0 +1,139 @@
+version: 2
+models:
+- name: DM_VEICOLO
+  description: Configurazioni di auto nuove. Consumi ed emissioni sono valori di omologazione WLTP, non
+    reali.
+  columns:
+  - name: ID_VEICOLO
+    description: Chiave surrogata.
+    data_tests:
+    - not_null
+    - unique
+  - name: DE_MARCA
+    description: Marca.
+    data_tests:
+    - not_null
+  - name: DE_MODELLO
+    description: Nome commerciale.
+    data_tests:
+    - not_null
+  - name: CD_ALIMENTAZIONE
+    description: 'ELETTRICA, PLUGIN o ALTRA: le categorie del fringe benefit.'
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - ELETTRICA
+          - PLUGIN
+          - ALTRA
+  - name: CD_CARBURANTE
+    description: Carburante; null per le elettriche.
+  - name: NR_CILINDRATA_CM3
+    description: Cilindrata.
+  - name: NR_POTENZA_KW
+    description: Potenza in kW.
+    data_tests:
+    - not_null
+    - intervallo:
+        arguments:
+          minimo: 5
+          massimo: 1500
+  - name: NR_EMISSIONE_CO2_GKM
+    description: CO2 WLTP in g/km.
+    data_tests:
+    - not_null
+    - intervallo:
+        arguments:
+          minimo: 0
+          massimo: 700
+  - name: NR_CONSUMO_L100KM
+    description: Consumo in litri ogni 100 km.
+  - name: NR_CONSUMO_KWH100KM
+    description: Consumo elettrico in kWh ogni 100 km.
+  - name: NR_AUTONOMIA_ELETTRICA_KM
+    description: Autonomia elettrica in km.
+  - name: NR_IMMATRICOLAZIONE_N
+    description: Immatricolazioni della configurazione.
+    data_tests:
+    - not_null
+  - name: CD_SORGENTE
+    description: EEA per i dati reali, EEA_CAMPIONE per il campione sintetico dei test.
+    data_tests:
+    - not_null
+  - name: TS_CARICAMENTO
+    description: Momento del caricamento.
+    data_tests:
+    - not_null
+  config: &id001
+    enabled: '{{ var(''eea_attiva'') }}'
+- name: MT_PROFILO_COSTO_VEICOLO
+  description: Costo del solo carburante per km, per veicolo a combustione e regione. Non è un TCO e non
+    è una classifica di convenienza.
+  columns:
+  - name: ID_PROFILO_COSTO_VEICOLO
+    description: Chiave surrogata.
+    data_tests:
+    - not_null
+    - unique
+  - name: FK_VEICOLO
+    description: Collegamento a DM_VEICOLO.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('DM_VEICOLO')
+          field: ID_VEICOLO
+  - name: FK_REGIONE
+    description: Collegamento a DM_REGIONE.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('DM_REGIONE')
+          field: ID_REGIONE
+  - name: DE_MARCA
+    description: Marca.
+    data_tests:
+    - not_null
+  - name: DE_MODELLO
+    description: Nome commerciale.
+    data_tests:
+    - not_null
+  - name: CD_CARBURANTE
+    description: Carburante.
+    data_tests:
+    - not_null
+  - name: DE_REGIONE
+    description: Nome della regione.
+    data_tests:
+    - not_null
+  - name: DT_RILEVAZIONE
+    description: Giorno del prezzo usato.
+    data_tests:
+    - not_null
+  - name: NR_CONSUMO_L100KM
+    description: Consumo WLTP.
+    data_tests:
+    - not_null
+  - name: IM_PREZZO_EUR_L
+    description: Prezzo medio regionale (self; servito per il GPL).
+    data_tests:
+    - not_null
+  - name: IM_COSTO_CARBURANTE_EUR_KM
+    description: Consumo / 100 × prezzo.
+    data_tests:
+    - not_null
+    - intervallo:
+        arguments:
+          minimo: 0.01
+          massimo: 2
+  - name: CD_SORGENTE
+    description: Provenienza del dato veicolo.
+    data_tests:
+    - not_null
+  - name: TS_CARICAMENTO
+    description: Momento del caricamento.
+    data_tests:
+    - not_null
+  config: *id001

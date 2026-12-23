@@ -1,0 +1,16 @@
+version: 2
+models:
+- name: ODS_EEA_VEICOLO
+  description: Configurazioni di auto nuove immatricolate in Italia (EEA), tipizzate.
+  columns:
+  - name: CD_HASH_RECORD
+    description: Hash degli attributi.
+    data_tests:
+    - not_null
+    - unique
+  - name: NR_IMMATRICOLAZIONE_N
+    description: Numero di immatricolazioni della configurazione.
+    data_tests:
+    - not_null
+  config:
+    enabled: '{{ var(''eea_attiva'') }}'

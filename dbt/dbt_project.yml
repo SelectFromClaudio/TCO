@@ -1,0 +1,32 @@
+name: tco
+version: "0.1.0"
+profile: tco
+require-dbt-version: [">=1.12.0", "<2.0.0"]
+model-paths: [models]
+seed-paths: [seeds]
+snapshot-paths: [snapshots]
+macro-paths: [macros]
+test-paths: [tests]
+clean-targets: [target]
+
+vars:
+  # Estrazione dell'anagrafica da storicizzare; vuoto = la più recente
+  data_estrazione_impianto: ""
+  # Oltre questa età la comunicazione del prezzo è considerata obsoleta
+  giorni_massimi_comunicazione: 30
+  soglia_scarti_percentuale: 2
+  # I modelli EEA si attivano solo quando esistono dati in L0 (ADR-004)
+  eea_attiva: false
+
+models:
+  tco:
+    staging: {+schema: l1, +materialized: table}
+    intermediate: {+schema: l2, +materialized: table}
+    marts: {+schema: l3, +materialized: table}
+seeds:
+  tco: {+schema: rf}
+snapshots:
+  tco: {+schema: l1}
+
+flags:
+  send_anonymous_usage_stats: false

@@ -1,0 +1,12 @@
+# Nessuna credenziale qui: MotherDuck e S3 leggono le variabili d'ambiente.
+tco:
+  target: "{{ env_var('DBT_TARGET', 'locale') }}"
+  outputs:
+    locale:
+      type: duckdb
+      path: "{{ env_var('TCO_DUCKDB', '../data/tco.duckdb') }}"
+      threads: 4
+    motherduck: # non ancora provato: vedi ADR-001
+      type: duckdb
+      path: "md:tco?motherduck_token={{ env_var('MOTHERDUCK_TOKEN', '') }}"
+      threads: 4

@@ -1,0 +1,18 @@
+{{ config(enabled=var('eea_attiva')) }}
+
+select
+    CD_HASH_RECORD as ID_VEICOLO,
+    DE_MARCA,
+    DE_MODELLO,
+    CD_ALIMENTAZIONE,
+    CD_CARBURANTE,
+    NR_CILINDRATA_CM3,
+    NR_POTENZA_KW,
+    NR_EMISSIONE_CO2_GKM,
+    NR_CONSUMO_L100KM,
+    NR_CONSUMO_KWH100KM,
+    NR_AUTONOMIA_ELETTRICA_KM,
+    NR_IMMATRICOLAZIONE_N,
+    CD_SORGENTE,
+    now() as TS_CARICAMENTO
+from {{ ref('WK_VEICOLO') }}

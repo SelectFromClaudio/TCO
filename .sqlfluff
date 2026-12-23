@@ -1,0 +1,19 @@
+[sqlfluff]
+dialect = duckdb
+templater = dbt
+max_line_length = 110
+# ST06: l'ordine delle colonne segue il modello dati
+# AM04: select * voluto nei modelli di smistamento; RF02 e ST07: falsi positivi su lambda,
+# sottoquery e full join using
+exclude_rules = ST06, AM04, RF02, ST07
+
+[sqlfluff:templater:dbt]
+project_dir = ./dbt
+profiles_dir = ./dbt
+
+[sqlfluff:templater:dbt:context]
+eea_attiva = true
+
+[sqlfluff:rules:capitalisation.identifiers]
+extended_capitalisation_policy = upper
+unquoted_identifiers_policy = column_aliases

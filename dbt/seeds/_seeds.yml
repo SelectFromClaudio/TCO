@@ -1,0 +1,140 @@
+version: 2
+seeds:
+- name: RF_PROVINCIA
+  description: Provincia → regione o provincia autonoma. Compilata a mano, confronto con ISTAT ancora
+    da fare.
+  columns:
+  - name: CD_PROVINCIA
+    description: Sigla.
+    data_tests:
+    - not_null
+    - unique
+  - name: CD_REGIONE
+    description: Codice ISO 3166-2.
+    data_tests:
+    - not_null
+  - name: DE_REGIONE
+    description: Nome.
+    data_tests:
+    - not_null
+- name: RF_CARBURANTE
+  description: Descrizioni commerciali MIMIT → carburante base, con intervallo di prezzo plausibile (soglie
+    di progetto).
+  columns:
+  - name: DE_CARBURANTE
+    description: Descrizione nella sorgente.
+    data_tests:
+    - not_null
+    - unique
+  - name: CD_CARBURANTE
+    description: Tipo di carburante. BENZINA e GASOLIO sono i prodotti standard; le versioni premium stanno
+      in *_SPECIALE.
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - BENZINA
+          - GASOLIO
+          - GPL
+          - METANO
+          - GNL
+          - LGNC
+          - HVO
+          - BENZINA_SPECIALE
+          - GASOLIO_SPECIALE
+          - NON_CLASSIFICATO
+  - name: CD_UNITA_MISURA
+    description: 'Unità del prezzo: EUR_L (al litro) o EUR_KG (al chilo, per METANO, GNL e LGNC). Non
+      confrontare prezzi con unità diverse.'
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - EUR_L
+          - EUR_KG
+- name: RF_REGIME_FRINGE_BENEFIT
+  description: Quale regime si applica in base a data di concessione e di ordine. Validità riferita al
+    periodo di imposta.
+  columns:
+  - name: CD_REGIME
+    description: EMISSIONI (previgente) o ALIMENTAZIONE.
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - EMISSIONI
+          - ALIMENTAZIONE
+  - name: NR_PRIORITA
+    description: Il numero più basso prevale.
+    data_tests:
+    - not_null
+  - name: DT_VALIDITA_DA
+    description: Inizio validità.
+    data_tests:
+    - not_null
+  - name: DE_FONTE
+    description: Atto normativo di riferimento.
+    data_tests:
+    - not_null
+  - name: DE_URL_FONTE
+    description: Link alla fonte.
+    data_tests:
+    - not_null
+  config:
+    column_types:
+      DT_CONCESSIONE_DA: date
+      DT_CONCESSIONE_A: date
+      DT_ORDINE_A: date
+      DT_VALIDITA_DA: date
+      DT_VALIDITA_A: date
+- name: RF_REGOLA_FRINGE_BENEFIT
+  description: Percentuali e maggiorazioni del fringe benefit per regime, alimentazione e fascia di CO2.
+  columns:
+  - name: CD_REGIME
+    description: Regime.
+    data_tests:
+    - not_null
+  - name: CD_ALIMENTAZIONE
+    description: ELETTRICA, PLUGIN, ALTRA o TUTTE.
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - ELETTRICA
+          - PLUGIN
+          - ALTRA
+          - TUTTE
+  - name: PC_FRINGE_BENEFIT
+    description: Percentuale dell'importo convenzionale.
+    data_tests:
+    - not_null
+    - intervallo:
+        arguments:
+          minimo: 0
+          massimo: 100
+  - name: NR_ANZIANITA_MASSIMA
+    description: Anni dopo quello di prima immatricolazione oltre i quali scatta la maggiorazione.
+    data_tests:
+    - not_null
+  - name: DT_VALIDITA_DA
+    description: Inizio validità.
+    data_tests:
+    - not_null
+  - name: DE_FONTE
+    description: Atto normativo di riferimento.
+    data_tests:
+    - not_null
+  - name: DE_URL_FONTE
+    description: Link alla fonte.
+    data_tests:
+    - not_null
+  config:
+    column_types:
+      DT_VALIDITA_DA: date
+      DT_VALIDITA_A: date
+      NR_EMISSIONE_CO2_OLTRE_GKM: double
+      NR_EMISSIONE_CO2_FINO_GKM: double

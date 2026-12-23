@@ -1,0 +1,13 @@
+version: 2
+sources:
+  - name: l0
+    description: Estrazioni append-only in Parquet, una riga di file per record (MIMIT).
+    meta:
+      external_location: "read_parquet('{{ env_var('TCO_DATI', '../data') }}/raw/{name}/*/*.parquet', hive_partitioning = true)"
+    tables:
+      - name: T_MIMIT_PREZZO_CARBURANTE
+        description: Righe del file quotidiano `prezzo_alle_8.csv`, non interpretate.
+      - name: T_MIMIT_IMPIANTO
+        description: Righe del file `anagrafica_impianti_attivi.csv`, non interpretate.
+      - name: T_EEA_VEICOLO
+        description: Configurazioni di veicoli nuovi immatricolati, da EEA Discodata.

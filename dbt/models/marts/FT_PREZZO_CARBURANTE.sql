@@ -1,0 +1,18 @@
+select
+    md5(concat_ws('|', DT_RILEVAZIONE, CD_PROVINCIA, CD_CARBURANTE, FL_SELF, CD_TIPO_IMPIANTO))
+        as ID_PREZZO_CARBURANTE_PROVINCIA,
+    strftime(DT_RILEVAZIONE, '%Y%m%d')::integer as FK_DATA,
+    md5(CD_REGIONE) as FK_REGIONE,
+    DT_RILEVAZIONE,
+    CD_PROVINCIA,
+    CD_CARBURANTE,
+    CD_UNITA_MISURA,
+    FL_SELF,
+    CD_TIPO_IMPIANTO,
+    round(avg(IM_PREZZO_EUR), 4) as IM_PREZZO_MEDIO_EUR,
+    round(median(IM_PREZZO_EUR), 4) as IM_PREZZO_MEDIANO_EUR,
+    sum(IM_PREZZO_EUR) as IM_PREZZO_SOMMA_EUR,
+    count(*) as NR_PREZZO_N,
+    now() as TS_CARICAMENTO
+from {{ ref('WK_PREZZO_CARBURANTE_GIORNO') }}
+group by all

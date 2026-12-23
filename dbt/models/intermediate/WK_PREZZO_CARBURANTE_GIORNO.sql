@@ -1,0 +1,3 @@
+select * exclude (DE_MOTIVO_SCARTO, FL_FORMATO_VALIDO)
+from {{ ref('WK_PREZZO_CARBURANTE_CONTROLLO') }}
+where DE_MOTIVO_SCARTO is null
