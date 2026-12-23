@@ -47,7 +47,7 @@ jobs:
           uv run python - <<'PY'
           import os
           from airflow.dag_processing.dagbag import DagBag
-          bag = DagBag(os.environ["AIRFLOW__CORE__DAGS_FOLDER"], include_examples=False)
+          bag = DagBag(os.environ["AIRFLOW__CORE__DAGS_FOLDER"])
           assert not bag.import_errors, bag.import_errors
           assert set(bag.dags) == {"L0_L3_MIMIT", "L0_T_EEA_VEICOLO"}, set(bag.dags)
           PY
