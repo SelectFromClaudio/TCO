@@ -1,0 +1,60 @@
+# Company car TCO
+
+[Versione italiana](README.md)
+
+What does a company car really cost, for the company and for its driver? This project builds the answer **on public data only**, with a modern ELT pipeline: Python, DuckDB, dbt, Airflow.
+
+## Status
+
+| Component | Status |
+|---|---|
+| Fuel prices (Italian Ministry of Enterprises, MIMIT) | Source to mart, on real data |
+| Company car benefit taxation | 2026 rules in seeds with cited sources, 18 verified cases |
+| EEA vehicles | Code ready, tested on a synthetic sample. **No real data**: the source is offline ([ADR-004](docs/decisions/ADR-004-eea-offline.md)) |
+| Full TCO calculation | To do |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    M[MIMIT<br/>prices and stations] --> P[Python<br/>tco-ingest]
+    E[EEA<br/>vehicles] -.offline.-> P
+    P --> L0[L0 raw<br/>Parquet, local or S3]
+    L0 --> L1[L1 staging<br/>types, SCD2]
+    L1 --> L2[L2 intermediate<br/>quality checks]
+    L2 --> SC[Quarantine SC_]
+    S[RF_ seeds<br/>tax rules, provinces] --> L2
+    L2 --> L3[L3 marts]
+    L3 -.v1.5.-> AI[AI bot]
+    A[Airflow] --> P
+    A --> L1
+```
+
+Table and column names are in Italian by design: see [standard_naming.md](standard_naming.md).
+
+## Run it
+
+You need [uv](https://docs.astral.sh/uv/).
+
+```bash
+uv sync
+uv run tco-ingest mimit-daily
+./scripts/build.sh
+```
+
+The [Italian README](README.md) also covers history backfill, Airflow and environment variables.
+
+## Data quality
+
+- 8,571,001 real prices loaded; 0.7% are quarantined with a reason.
+- Every build checks that input rows equal valid rows plus quarantined rows, and fails when a day exceeds 2% rejects.
+- Regional averages match the ones published by the Ministry within 0.4 euro cents for petrol and diesel, and 1.4 for natural gas (74 values compared).
+
+## Known limits
+
+- Price history has a gap from October to 21 December 2026: the fourth quarter archive is not published yet.
+- S3 and MotherDuck are configured but untested; Terraform has never been applied.
+- The province to region map still needs a check against the official ISTAT list.
+- Out of scope by choice: residual values, lease price estimates, purchase rankings.
+
+Decisions are in [docs/decisions](docs/decisions), sources and licences in [docs/sources.md](docs/sources.md) (Italian).

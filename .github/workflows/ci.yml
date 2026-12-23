@@ -1,0 +1,65 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+env:
+  TCO_DATI: ${{ github.workspace }}/ci-data
+  TCO_DUCKDB: ${{ github.workspace }}/ci-data/ci.duckdb
+  DBT_PROFILES_DIR: ${{ github.workspace }}/dbt
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - name: Lint Python
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Unit test
+        run: uv run pytest -q
+      - name: Campione sintetico
+        run: mkdir -p ci-data && uv run python tests/sample.py ci-data
+      - name: dbt build
+        run: "./scripts/build.sh --vars '{eea_attiva: true}'"
+      - name: Lint SQL
+        run: uv run sqlfluff lint dbt/models dbt/tests dbt/snapshots
+  airflow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AIRFLOW_HOME: ${{ github.workspace }}/.airflow
+      AIRFLOW__CORE__DAGS_FOLDER: ${{ github.workspace }}/airflow/dags
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+    defaults:
+      run:
+        working-directory: airflow
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - name: Import dei DAG
+        run: |
+          uv run airflow db migrate
+          uv run python - <<'PY'
+          import os
+          from airflow.dag_processing.dagbag import DagBag
+          bag = DagBag(os.environ["AIRFLOW__CORE__DAGS_FOLDER"], include_examples=False)
+          assert not bag.import_errors, bag.import_errors
+          assert set(bag.dags) == {"L0_L3_MIMIT", "L0_T_EEA_VEICOLO"}, set(bag.dags)
+          PY
+  terraform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check
+      - run: terraform init -backend=false
+      - run: terraform validate

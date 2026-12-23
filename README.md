@@ -1,0 +1,107 @@
+# TCO flotta aziendale
+
+[English version](README.en.md)
+
+Quanto costa davvero un'auto aziendale, per l'azienda e per chi la usa? Questo progetto costruisce la risposta **solo su dati pubblici**, con una pipeline ELT moderna: Python, DuckDB, dbt, Airflow.
+
+## Stato
+
+| Componente | Stato |
+|---|---|
+| Prezzi carburanti MIMIT | Dalla fonte al mart, su dati reali |
+| Fringe benefit | Regole 2026 in seed con fonti citate, 18 casi verificati |
+| Veicoli EEA | Codice pronto, provato su un campione sintetico. **Nessun dato reale**: la fonte è offline ([ADR-004](docs/decisions/ADR-004-eea-offline.md)) |
+| Calcolo del TCO completo | Da fare |
+
+## Architettura
+
+```mermaid
+flowchart LR
+    M[MIMIT<br/>prezzi e impianti] --> P[Python<br/>tco-ingest]
+    E[EEA<br/>veicoli] -.offline.-> P
+    P --> L0[L0 raw<br/>Parquet, locale o S3]
+    L0 --> L1[L1 staging<br/>tipi, SCD2]
+    L1 --> L2[L2 intermediate<br/>controlli]
+    L2 --> SC[Quarantena SC_]
+    S[Seed RF_<br/>norme, province] --> L2
+    L2 --> L3[L3 mart]
+    L3 -.v1.5.-> AI[Bot AI]
+    A[Airflow] --> P
+    A --> L1
+```
+
+L1, L2 e L3 vivono in DuckDB e sono costruiti da dbt. I nomi seguono [standard_naming.md](standard_naming.md).
+
+| Mart | Una riga per |
+|---|---|
+| `FT_PREZZO_CARBURANTE` | giorno, provincia, carburante, self/servito, tipo di impianto |
+| `MT_PREZZO_CARBURANTE_REGIONE` | regione, carburante, self/servito, all'ultima data |
+| `DM_REGIONE`, `DM_DATA` | regione; giorno |
+| `DM_VEICOLO`, `MT_PROFILO_COSTO_VEICOLO` | veicolo; veicolo e regione (spenti finché manca EEA) |
+
+## Come si esegue
+
+Serve [uv](https://docs.astral.sh/uv/).
+
+```bash
+uv sync
+uv run tco-ingest mimit-daily
+./scripts/build.sh
+```
+
+Per caricare anche un trimestre di storia, prima di `build.sh`:
+
+```bash
+uv run tco-ingest mimit-archive --year 2026 --quarter 3 --name prezzo_alle_8
+uv run tco-ingest mimit-archive --year 2026 --quarter 3 --name anagrafica_impianti_attivi --edges-only
+```
+
+Test e lint:
+
+```bash
+uv run pytest
+uv run ruff check .
+DBT_PROFILES_DIR=dbt uv run sqlfluff lint dbt/models dbt/tests dbt/snapshots
+```
+
+Airflow, dalla cartella `airflow/`:
+
+```bash
+AIRFLOW__CORE__DAGS_FOLDER="$PWD/dags" uv run airflow standalone
+```
+
+Variabili d'ambiente: `TCO_DATI` (cartella o `s3://...`; se locale, percorso assoluto), `TCO_DUCKDB` (file del database), `DBT_TARGET`, `MOTHERDUCK_TOKEN`.
+
+## Qualità dei dati
+
+- 8.571.001 prezzi reali caricati (1 luglio – 30 settembre 2026 e 22 dicembre 2026); lo 0,7% è in quarantena con il motivo.
+- Righe in ingresso = righe valide + quarantena, verificato a ogni build. Oltre il 2% di scarti in un giorno il build fallisce.
+- Confronto con le medie regionali pubblicate dal MIMIT il 23 dicembre 2026: 74 valori confrontati, scarto massimo 0,4 centesimi per benzina e gasolio, 1,4 per il metano. Restano fuori Trento e Bolzano, per un nome diverso nella pagina.
+
+## Decisioni
+
+1. [DuckDB e MotherDuck](docs/decisions/ADR-001-duckdb-e-motherduck.md)
+2. [Airflow in un ambiente separato](docs/decisions/ADR-002-airflow.md)
+3. [L0 grezzo e SCD2](docs/decisions/ADR-003-l0-grezzo-e-scd2.md)
+4. [EEA offline](docs/decisions/ADR-004-eea-offline.md)
+5. [Regole fiscali nei seed](docs/decisions/ADR-005-regole-fiscali-nei-seed.md)
+6. [Costo ACI come input](docs/decisions/ADR-006-costo-aci-come-input.md)
+
+Fonti e licenze: [docs/sources.md](docs/sources.md).
+
+## Limiti noti
+
+- Storia dei prezzi con un buco da ottobre al 21 dicembre 2026: l'archivio del quarto trimestre non è ancora pubblicato.
+- S3 e MotherDuck sono configurati ma non provati; Terraform non è mai stato applicato.
+- La mappa provincia → regione va confrontata con ISTAT.
+- Consumi ed emissioni EEA sono valori di omologazione, non reali.
+- Fuori ambito per scelta: valori residui, stima dei canoni, classifiche di convenienza.
+
+## Prossimi passi
+
+1. Caricare EEA quando la fonte torna disponibile.
+2. `MT_TCO_SCENARIO`: costo azienda e netto dipendente, con IRPEF e contributi in seed (addizionali e detrazioni escluse).
+3. Energia elettrica: dataset ARERA; ricarica pubblica come input finché la licenza PUN non è chiara.
+4. Bollo auto per regione.
+5. v1.5: bot AI in sola lettura sui mart.
+6. v2: immatricolazioni ACEA e UNRAE, dopo verifica delle licenze.
