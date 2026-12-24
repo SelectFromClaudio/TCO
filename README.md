@@ -97,7 +97,7 @@ uv run python scripts/aggiorna_costi_aci.py 2026 https://aci.gov.it//app/uploads
 
 ## Airflow sul proprio computer
 
-Linux o macOS; su Windows serve WSL2. Interfaccia su http://localhost:8080, con utente e password in `.airflow/simple_auth_manager_passwords.json.generated`.
+Linux o macOS; su Windows serve WSL2. Sui Mac Intel tre librerie restano a versioni precedenti, le ultime già compilate: tra queste `cryptography` 48, con vulnerabilità note corrette solo dopo. Non esporre Airflow in rete: lo script fa rispondere la pagina web solo al tuo computer. Interfaccia su http://localhost:8080, con utente e password in `.airflow/simple_auth_manager_passwords.json.generated`.
 
 ```bash
 ./scripts/airflow.sh

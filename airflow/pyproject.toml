@@ -7,3 +7,10 @@ dependencies = ["apache-airflow==3.4.1", "apache-airflow-providers-standard"]
 
 [tool.uv]
 package = false
+# These libraries no longer ship ready-made files for Intel Macs: there, keep the last version
+# that does, or the install needs a Rust and a C compiler. Other systems use the latest ones.
+constraint-dependencies = [
+    "cryptography<49; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "lazy-object-proxy<1.11; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "libcst<1.9; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+]
