@@ -6,6 +6,7 @@
 
 **Decisione.**
 - **Un solo DAG scrive in DuckDB**, che accetta un solo scrittore. Le estrazioni aggiornano l'asset `tco://l0/mimit`; `L1_L3_TCO` parte quando l'asset cambia, un run alla volta.
+- **Caricamenti e build mai insieme.** Condividono un pool con un posto solo, e un caricamento cede il posto se una build è a metà. Senza questa regola la build partita durante l'archivio trovava prezzi senza la loro anagrafica e falliva per troppi scarti (24 dicembre 2026). L'archivio carica prima le anagrafiche, così anche un caricamento interrotto resta coerente.
 - **Un task per passo:** `RF`, `SNAPSHOT`, `L1`, `L2`, `L3`, ognuno con i suoi test. Un test su più layer gira nell'ultimo che usa (`--indirect-selection buildable`). La CI confronta la build a passi con quella intera: stessi nodi, stesse righe.
 - **Retry solo dove aiutano:** rete e lettura di L0. Un test fallito darebbe lo stesso esito.
 - **Freschezza:** il MIMIT pubblica al mattino il file con la data del giorno prima. Se la data è più vecchia, il comando esce con codice 3 e Airflow riprova per tre ore.

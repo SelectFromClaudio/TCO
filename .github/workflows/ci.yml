@@ -69,6 +69,8 @@ jobs:
           assert set(bag.dags) == dags, set(bag.dags)
           order = [t.task_id for t in bag.dags["L1_L3_TCO"].topological_sort()]
           assert order == ["RF", "SNAPSHOT", "L1", "L2", "L3"], order
+          exclusive = [t for d in dags - {"L0_T_EEA_VEICOLO"} for t in bag.dags[d].tasks]
+          assert {t.pool for t in exclusive} == {"tco"}, exclusive
           PY
   terraform:
     runs-on: ubuntu-latest

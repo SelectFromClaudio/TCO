@@ -3,7 +3,7 @@
 from datetime import timedelta
 
 from airflow.sdk import DAG, Param
-from comune import L0_MIMIT, START, project_task
+from comune import L0_MIMIT, POOL, START, project_task, wait_for_build
 
 with DAG(
     dag_id="L0_MIMIT_ARCHIVIO",
@@ -29,4 +29,6 @@ with DAG(
         wait_minutes=30,
         execution_timeout=timedelta(minutes=55),
         outlets=[L0_MIMIT],
+        pool=POOL,
+        pre_execute=wait_for_build,
     )
