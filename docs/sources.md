@@ -61,5 +61,5 @@ Attribuzione: *dati MIMIT, Osservatorio prezzi carburanti, IODL 2.0*.
 
 ## Dati compilati nel progetto
 
-- `RF_PROVINCIA`: provincia → regione, compilata a mano. Confrontata il 24/12/2026 con [SITUAS](https://situas.istat.it/) (ISTAT, report 64): coincide con le 107 province al 31/12/2025. **Nel 2026 le province sono 110**: mancano Gallura Nord-Est Sardegna, Ogliastra e Medio Campidano, e `SU` indica ora Sulcis Iglesiente. Il MIMIT usa ancora le sigle precedenti.
+- `RF_PROVINCIA`: provincia → regione, compilata a mano. Coincide con le 110 province di [SITUAS](https://situas.istat.it/) (ISTAT, report 64) al 24/12/2026, comprese le nuove province sarde. `scripts/confronto_province.py` ripete il confronto con l'API documentata da SITUAS; i dati ISTAT sono solo confrontati, non salvati. Il MIMIT usa ancora le sigle precedenti al 2026: il suo `SU` è Sud Sardegna, quello ISTAT è Sulcis Iglesiente. Per la regione non cambia nulla.
 - `RF_CARBURANTE`: classificazione delle 59 descrizioni commerciali e intervalli di prezzo plausibili. Sono scelte di progetto, non dati della fonte.

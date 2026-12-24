@@ -59,7 +59,9 @@ MT,IT-77,Basilicata
 NA,IT-72,Campania
 NO,IT-21,Piemonte
 NU,IT-88,Sardegna
+OG,IT-88,Sardegna
 OR,IT-88,Sardegna
+OT,IT-88,Sardegna
 PA,IT-82,Sicilia
 PC,IT-45,Emilia-Romagna
 PD,IT-34,Veneto
@@ -104,5 +106,6 @@ VC,IT-21,Piemonte
 VE,IT-34,Veneto
 VI,IT-34,Veneto
 VR,IT-34,Veneto
+VS,IT-88,Sardegna
 VT,IT-62,Lazio
 VV,IT-78,Calabria
