@@ -11,6 +11,9 @@ import sys
 import duckdb
 from scenari_campione import DUPLICATE, REJECTED, UNCOVERED, VALID, row
 
+# Cost per km printed in the Gazzetta Ufficiale (n. 297, 23/12/2025, S.O. 40), not in our seed.
+GAZZETTA = {"31510": 0.4373}
+
 
 def number(text: str) -> float:
     return float(text.replace(",", ".") or 0)
@@ -38,12 +41,16 @@ def net_pay(gross: float, benefit: float, rate: float, ceiling: bool) -> float:
     return gross - contributions - max(tax - credit, 0) + bonus
 
 
+def aci_cost(s: dict[str, str]) -> float:
+    return number(s["IM_COSTO_ACI_EUR_KM"]) or GAZZETTA[s["EK_ACI_MODELLO"]]
+
+
 def benefit_value(s: dict[str, str]) -> float:
     if s["DT_CONCESSIONE"] < "2025":  # sample case with 120 g/km
         share = 0.30
     else:
         share = {"ELETTRICA": 0.10, "PLUGIN": 0.20, "ALTRA": 0.50}[s["CD_ALIMENTAZIONE"]]
-    value = number(s["IM_COSTO_ACI_EUR_KM"]) * 15000 * share
+    value = aci_cost(s) * 15000 * share
     value *= 1.05 if s["FL_ACCESSORIO"] == "true" else 1
     return round(max(value - number(s["IM_TRATTENUTA_EUR"]), 0), 2)
 
@@ -82,6 +89,7 @@ def expected(s: dict[str, str], regional_price: float | None) -> dict[str, float
     company = car_cost + contributions - withheld
     saving = (car_cost * 0.7 + contributions - withheld) * 0.24
     return {
+        "IM_COSTO_ACI_EUR_KM": aci_cost(s),
         "IM_FRINGE_BENEFIT_EUR": car,
         "IM_FRINGE_IMPONIBILE_EUR": with_car - without,
         "IM_ENERGIA_AZIENDA_EUR": energy,
@@ -114,8 +122,13 @@ def main() -> int:
         for column, value in expected(scenario, prices.get(scenario["CD_CARBURANTE"])).items():
             actual = mart.get(code, {}).get(column)
             compared += 1
-            if actual is None or abs(actual - value) > 0.0051:
+            if actual is None or abs(actual - value) > (
+                0.0051 if column != "IM_COSTO_ACI_EUR_KM" else 1e-9
+            ):
                 errors.append(f"{code} {column}: dbt {actual}, python {value:.4f}")
+        origin = "UTENTE" if scenario["IM_COSTO_ACI_EUR_KM"] else "TABELLA"
+        if mart.get(code, {}).get("CD_ORIGINE_COSTO_ACI") != origin:
+            errors.append(f"{code}: ACI cost origin is not {origin}")
         if mart.get(code, {}).get("DE_MOTIVO_ESCLUSIONE"):
             errors.append(f"{code}: unexpected exclusion")
     for code, (_, reason) in UNCOVERED.items():

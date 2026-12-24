@@ -11,5 +11,8 @@ sources:
         description: Righe del file `anagrafica_impianti_attivi.csv`, non interpretate.
       - name: T_UTENTE_SCENARIO
         description: Scenari forniti dall'utente in CSV, come testo. Nessun nome di persona.
+        meta:
+          # i file caricati prima non hanno tutte le colonne di oggi
+          external_location: "read_parquet('{{ env_var('TCO_DATI', '../data') }}/raw/{name}/*/*.parquet', hive_partitioning = true, union_by_name = true)"
       - name: T_EEA_VEICOLO
         description: Configurazioni di veicoli nuovi immatricolati, da EEA Discodata.

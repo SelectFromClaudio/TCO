@@ -54,6 +54,19 @@ models:
     - not_null
   - name: CD_REGIME
     description: 'Regime del fringe benefit: EMISSIONI o ALIMENTAZIONE.'
+  - name: IM_COSTO_ACI_EUR_KM
+    description: "Costo chilometrico ACI usato nel calcolo: dell'utente oppure della tabella."
+    data_tests:
+    - not_null
+  - name: CD_ORIGINE_COSTO_ACI
+    description: "{{ doc('cd_origine_costo_aci') }}"
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values: [UTENTE, TABELLA]
+  - name: DE_MODELLO_ACI
+    description: "{{ doc('de_modello_aci') }}"
   - name: IM_FRINGE_BENEFIT_EUR
     description: Valore convenzionale dell'auto, al netto della trattenuta.
   - name: IM_FRINGE_IMPONIBILE_EUR

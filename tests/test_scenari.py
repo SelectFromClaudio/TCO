@@ -29,6 +29,13 @@ def test_a_malformed_file_is_refused(content):
         scenari.parse(content.encode())
 
 
+def test_a_file_without_the_optional_column_is_still_valid():
+    old = [c for c in scenari.COLUMNS if c != "EK_ACI_MODELLO"]
+    item = row("A", {})
+    text = ";".join(old) + "\n" + ";".join(item[c] for c in old) + "\n"
+    assert scenari.parse(text.encode()) == [item]
+
+
 def test_same_scenarios_are_loaded_once(tmp_path):
     store, content, day = RawStore(str(tmp_path)), to_csv(rows()).encode(), date(2026, 6, 1)
     assert scenari.load(store, "r1", content, day) == (day, len(rows()), True)

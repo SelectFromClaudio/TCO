@@ -47,6 +47,12 @@ models:
     description: "{{ doc('im_altro_costo_esente_eur') }}"
   - name: IM_COSTO_ACI_EUR_KM
     description: "{{ doc('im_costo_aci_eur_km') }}"
+  - name: EK_ACI_MODELLO
+    description: "{{ doc('ek_aci_modello') }}"
+  - name: DE_MODELLO_ACI
+    description: "{{ doc('de_modello_aci') }}"
+  - name: CD_ORIGINE_COSTO_ACI
+    description: "{{ doc('cd_origine_costo_aci') }}"
   - name: IM_PREZZO_CARBURANTE_EUR
     description: "{{ doc('im_prezzo_carburante_eur') }}"
   - name: IM_PREZZO_ENERGIA_EUR_KWH
@@ -130,6 +136,12 @@ models:
     description: "{{ doc('im_altro_costo_esente_eur') }}"
   - name: IM_COSTO_ACI_EUR_KM
     description: "{{ doc('im_costo_aci_eur_km') }}"
+  - name: EK_ACI_MODELLO
+    description: "{{ doc('ek_aci_modello') }}"
+  - name: DE_MODELLO_ACI
+    description: "{{ doc('de_modello_aci') }}"
+  - name: CD_ORIGINE_COSTO_ACI
+    description: "{{ doc('cd_origine_costo_aci') }}"
   - name: IM_PREZZO_CARBURANTE_EUR
     description: "{{ doc('im_prezzo_carburante_eur') }}"
   - name: IM_PREZZO_ENERGIA_EUR_KWH

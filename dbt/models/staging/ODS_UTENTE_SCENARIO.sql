@@ -3,7 +3,7 @@
 -- Di ogni scenario vale l'ultima run che lo contiene. I duplicati nella stessa run restano
 -- entrambi e finiscono in quarantena. La virgola decimale è accettata, il separatore delle
 -- migliaia no.
-{% set testi = ['CD_REGIONE', 'CD_ALIMENTAZIONE', 'CD_CARBURANTE'] %}
+{% set testi = ['EK_ACI_MODELLO', 'CD_REGIONE', 'CD_ALIMENTAZIONE', 'CD_CARBURANTE'] %}
 {% set date = ['DT_ORDINE', 'DT_CONCESSIONE', 'DT_PRIMA_IMMATRICOLAZIONE'] %}
 {% set flag = ['FL_ACCESSORIO', 'FL_CARBURANTE_PRIVATO_AZIENDA', 'FL_MASSIMALE', 'FL_FIGLIO_CARICO'] %}
 {% set numeri = [
@@ -14,11 +14,20 @@
     'IM_ALTRO_FRINGE_BENEFIT_EUR', 'IM_TRATTENUTA_EUR', 'PC_CONTRIBUTO_DATORE_MASSIMALE',
     'PC_CONTRIBUTO_DATORE_ALTRO'
 ] %}
-with ultima_run as (
+with sorgente as (
+    -- la prima select garantisce la colonna anche se nessun file caricato la contiene
+    select null::varchar as EK_ACI_MODELLO
+    where false
+    union all by name
+    select *
+    from {{ source('l0', 'T_UTENTE_SCENARIO') }}
+),
+
+ultima_run as (
     select
         *,
         upper(trim(CD_SCENARIO)) as CD_SCENARIO_PULITO
-    from {{ source('l0', 'T_UTENTE_SCENARIO') }}
+    from sorgente
     qualify rank() over (partition by CD_SCENARIO_PULITO order by DT_ESTRAZIONE desc, CD_RUN desc) = 1
 ),
 
