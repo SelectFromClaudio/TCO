@@ -53,7 +53,9 @@ uv run tco-ingest scenari --file data/scenari.csv
 
 `l3.MT_TCO_SCENARIO` shows the yearly cost for the company and the net pay lost by the employee. The ACI cost per km can be typed in, or looked up by writing the ACI model code in `EK_ACI_MODELLO` (ACI open data, CC BY 4.0).
 
-The [Italian README](README.md) also covers history backfill, Airflow and environment variables.
+The [Italian README](README.md) also covers history backfill, S3 and environment variables.
+
+`./scripts/airflow.sh` starts Airflow locally with four DAGs: the daily extraction (retried when the source is late), the quarterly archive, the manual EEA load, and the build. The build starts when raw data changes and runs one task per layer, each with its own tests.
 
 ## Data quality
 
@@ -65,7 +67,7 @@ The [Italian README](README.md) also covers history backfill, Airflow and enviro
 ## Known limits
 
 - Price history has a gap from October to 21 December 2026: the fourth quarter archive is not published yet.
-- Reading and writing raw data on S3 has been tested by hand, not yet from Airflow; MotherDuck is untested; the pipeline IAM policy is not attached to a role yet.
+- MotherDuck is untested. Airflow only runs while the computer is on.
 - The province to region map still needs a check against the official ISTAT list.
 - Cost scenarios cover full-year leased or rented cars, tax year 2026 and taxable income above €15,000; local surcharges, IRAP and family allowances are excluded. Not tax advice.
 - Out of scope by choice: residual values, lease price estimates, purchase rankings.

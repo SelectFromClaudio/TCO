@@ -25,6 +25,8 @@ jobs:
         run: mkdir -p ci-data && uv run python tests/sample.py ci-data
       - name: dbt build
         run: "./scripts/build.sh --vars '{eea_attiva: true}'"
+      - name: Build a passi, come in Airflow
+        run: "uv run python tests/build_a_passi.py --vars '{eea_attiva: true}'"
       - name: Confronto indipendente del TCO
         run: uv run python tests/confronto_tco.py
       - name: Descrizioni nel database e query della guida
@@ -47,15 +49,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked
-      - name: Import dei DAG
+      - name: Import e ordine dei DAG
         run: |
           uv run airflow db migrate
-          uv run python - <<'PY'
+          # Airflow adds the DAG folder to the path by itself; a plain script does not.
+          PYTHONPATH="$AIRFLOW__CORE__DAGS_FOLDER" uv run python - <<'PY'
           import os
           from airflow.dag_processing.dagbag import DagBag
           bag = DagBag(os.environ["AIRFLOW__CORE__DAGS_FOLDER"])
           assert not bag.import_errors, bag.import_errors
-          assert set(bag.dags) == {"L0_L3_MIMIT", "L0_T_EEA_VEICOLO"}, set(bag.dags)
+          dags = {"L0_MIMIT", "L0_MIMIT_ARCHIVIO", "L0_T_EEA_VEICOLO", "L1_L3_TCO"}
+          assert set(bag.dags) == dags, set(bag.dags)
+          order = [t.task_id for t in bag.dags["L1_L3_TCO"].topological_sort()]
+          assert order == ["RF", "SNAPSHOT", "L1", "L2", "L3"], order
           PY
   terraform:
     runs-on: ubuntu-latest

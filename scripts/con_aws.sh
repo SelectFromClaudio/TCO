@@ -6,7 +6,10 @@ set -euo pipefail
 profilo="${TCO_AWS_PROFILE:-tco}"
 # Le variabili già presenti prevarrebbero sul profilo.
 unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_PROFILE
-credenziali="$(aws configure export-credentials --profile "$profilo" --format env)"
+if ! credenziali="$(aws configure export-credentials --profile "$profilo" --format env)"; then
+  echo "Accesso AWS non valido per il profilo $profilo: esegui 'aws login --profile tco' e riprova" >&2
+  exit 1
+fi
 eval "$credenziali"
 AWS_REGION="$(aws configure get region --profile "$profilo")"
 export AWS_REGION AWS_DEFAULT_REGION="$AWS_REGION"

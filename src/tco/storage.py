@@ -35,6 +35,16 @@ class RawStore:
         paths = [f.path for f in self.fs.get_file_info(selector) if f.path.endswith(".parquet")]
         return sorted({p.split("DT_ESTRAZIONE=")[1].split("/")[0] for p in paths})
 
+    def latest_runs(self, table: str) -> dict[str, str]:
+        """Newest run of every extraction date, oldest date first."""
+        selector = pafs.FileSelector(f"{self.base}/{table}", allow_not_found=True, recursive=True)
+        runs: dict[str, str] = {}
+        for file in self.fs.get_file_info(selector):
+            if file.path.endswith(".parquet"):
+                day, name = file.path.split("DT_ESTRAZIONE=")[1].split("/")
+                runs[day] = max(runs.get(day, ""), name.removesuffix(".parquet"))
+        return dict(sorted(runs.items()))
+
     def latest_hash(self, table: str, extraction_date: date) -> str | None:
         """Content hash of the newest run: run ids sort chronologically."""
         files = sorted(self._files(self._partition(table, extraction_date)))

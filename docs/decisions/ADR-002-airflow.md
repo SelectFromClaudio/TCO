@@ -1,6 +1,6 @@
 # ADR-002: Airflow in un ambiente separato
 
-**Stato:** accettata.
+**Stato:** accettata. La struttura dei DAG è in [ADR-011](ADR-011-dag-per-asset-e-ruolo-dedicato.md).
 
 **Decisione.** Airflow 3 orchestra i job, con un proprio progetto uv in `airflow/`. I task lanciano i comandi del progetto principale.
 

@@ -79,6 +79,39 @@ resource "aws_iam_policy" "pipeline" {
   policy      = data.aws_iam_policy_document.pipeline.json
 }
 
+# Ruolo di Airflow: solo raw/, senza cancellazione. Lo assume chi ha già fatto `aws login` nel
+# progetto; le credenziali durano un'ora e si rinnovano da sole finché la sessione è attiva.
+data "aws_caller_identity" "progetto" {}
+
+data "aws_iam_policy_document" "fiducia_pipeline" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "AWS"
+      identifiers = ["arn:aws:iam::${data.aws_caller_identity.progetto.account_id}:root"]
+    }
+    condition {
+      test     = "ArnEquals"
+      variable = "aws:PrincipalArn"
+      values = [
+        "arn:aws:iam::${data.aws_caller_identity.progetto.account_id}:role/managed/AccountFullAccessRole"
+      ]
+    }
+  }
+}
+
+resource "aws_iam_role" "pipeline" {
+  name                 = "tco-pipeline"
+  description          = "Pipeline TCO: legge e scrive solo in raw/"
+  assume_role_policy   = data.aws_iam_policy_document.fiducia_pipeline.json
+  max_session_duration = 3600
+}
+
+resource "aws_iam_role_policy_attachment" "pipeline" {
+  role       = aws_iam_role.pipeline.name
+  policy_arn = aws_iam_policy.pipeline.arn
+}
+
 # Un budget avvisa ma non blocca la spesa.
 resource "aws_budgets_budget" "mensile" {
   name         = "tco-mensile"

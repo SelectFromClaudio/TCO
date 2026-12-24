@@ -87,6 +87,32 @@ def load_daily(store: RawStore, run_id: str) -> Iterator[tuple[str, date, int, b
         yield (name, *load_content(store, name, content, run_id))
 
 
+def last_closed_quarter(today: date) -> tuple[int, int]:
+    quarter = (today.month - 1) // 3
+    return (today.year, quarter) if quarter else (today.year - 1, 4)
+
+
+def load_quarter(
+    store: RawStore, run_id: str, year: int, quarter: int, cache: Path
+) -> Iterator[tuple[str, date, int, bool]]:
+    """Every daily price file of a quarter, plus its first and last station registry.
+
+    Both archives are downloaded first: if one is not published yet, nothing is loaded.
+    """
+    for name in TABLES:
+        url = ARCHIVE_URL.format(name=name, year=year, quarter=quarter)
+        download(url, cache / f"{name}_{year}_{quarter}.tar.gz")
+    for name in TABLES:
+        edges_only = name == "anagrafica_impianti_attivi"
+        yield from load_archive(store, run_id, name, year, quarter, cache, edges_only)
+
+
+def quarter_marker(store: RawStore, year: int, quarter: int, cache: Path) -> Path:
+    """File that records a completed load, one per destination: local folder and S3 differ."""
+    root = hashlib.sha256(store.base.encode()).hexdigest()[:8]
+    return cache / f"{year}_{quarter}_{root}.loaded"
+
+
 def load_archive(
     store: RawStore, run_id: str, name: str, year: int, quarter: int, cache: Path, edges_only: bool
 ) -> Iterator[tuple[str, date, int, bool]]:

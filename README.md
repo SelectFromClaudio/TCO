@@ -95,11 +95,46 @@ Aggiornamento annuale dei costi ACI, con l'indirizzo dello zip preso dalla [pagi
 uv run python scripts/aggiorna_costi_aci.py 2026 https://aci.gov.it//app/uploads/2026/09/FringeBenefit_2026_Ods.zip
 ```
 
-Airflow, dalla cartella `airflow/`:
+## Airflow sul proprio computer
+
+Linux o macOS; su Windows serve WSL2. Interfaccia su http://localhost:8080, con utente e password in `.airflow/simple_auth_manager_passwords.json.generated`.
 
 ```bash
-AIRFLOW__CORE__DAGS_FOLDER="$PWD/dags" uv run airflow standalone
+./scripts/airflow.sh
 ```
+
+| DAG | Quando | Cosa fa |
+|---|---|---|
+| `L0_MIMIT` | ogni giorno alle 9:10 | Estrae prezzi e anagrafica; riprova per tre ore se la fonte è in ritardo |
+| `L0_MIMIT_ARCHIVIO` | ogni lunedì, o a mano con anno e trimestre | Carica l'ultimo trimestre chiuso; saltato se non è pubblicato |
+| `L0_T_EEA_VEICOLO` | a mano | Estrae le immatricolazioni EEA |
+| `L1_L3_TCO` | quando L0 MIMIT è aggiornato | Seed, snapshot, L1, L2, L3, ognuno con i suoi test |
+
+I DAG nascono in pausa: attivali dall'interfaccia. Dopo un errore, *Clear* sul task fallito riprende da quel passo. Chiudi le altre connessioni al database: DuckDB accetta un solo scrittore.
+
+Per ricevere un avviso quando un task fallisce, imposta `TCO_WEBHOOK_AVVISI` con un webhook in formato Slack prima di avviare Airflow. L'indirizzo è un segreto: non va nel repo.
+
+Con L0 su S3 Airflow usa un ruolo che vede solo `raw/` (output `ruolo_pipeline` di Terraform). Si configura una volta:
+
+```bash
+aws configure set role_arn ARN-DEL-RUOLO --profile tco-pipeline
+```
+
+```bash
+aws configure set source_profile tco --profile tco-pipeline
+```
+
+```bash
+aws configure set region eu-north-1 --profile tco-pipeline
+```
+
+Poi, circa ogni tre mesi, `aws login --profile tco`. Avvio:
+
+```bash
+TCO_DATI=s3://NOME-BUCKET ./scripts/airflow.sh
+```
+
+## S3 e Terraform a mano
 
 Con L0 su S3 (serve un profilo della AWS CLI, predefinito `tco`):
 
@@ -116,7 +151,7 @@ Terraform, dalla cartella `infra/terraform/` (variabili in un file `.tfvars` non
 ../../scripts/con_aws.sh terraform plan
 ```
 
-Variabili d'ambiente: `TCO_DATI` (cartella o `s3://...`; se locale, percorso assoluto), `TCO_DUCKDB` (file del database), `DBT_TARGET`, `MOTHERDUCK_TOKEN`.
+Variabili d'ambiente: `TCO_DATI` (cartella o `s3://...`; se locale, percorso assoluto), `TCO_DUCKDB` (file del database), `DBT_TARGET`, `MOTHERDUCK_TOKEN`, `TCO_AWS_PROFILE` (profilo usato da `con_aws.sh`), `TCO_WEBHOOK_AVVISI`.
 
 ## Qualità dei dati
 
@@ -137,13 +172,14 @@ Variabili d'ambiente: `TCO_DATI` (cartella o `s3://...`; se locale, percorso ass
 8. [Scenari di TCO](docs/decisions/ADR-008-scenari-tco.md)
 9. [Licenze e dati pubblici senza licenza](docs/decisions/ADR-009-licenze-e-open-data-by-default.md)
 10. [Costo ACI dal codice del modello](docs/decisions/ADR-010-costo-aci-dal-codice.md)
+11. [DAG collegati dagli asset e ruolo AWS](docs/decisions/ADR-011-dag-per-asset-e-ruolo-dedicato.md)
 
 Fonti e licenze: [docs/sources.md](docs/sources.md).
 
 ## Limiti noti
 
-- Storia dei prezzi con un buco da ottobre al 21 dicembre 2026: l'archivio del quarto trimestre non è ancora pubblicato.
-- S3 è provato a mano, non ancora da Airflow; MotherDuck non è provato; la policy IAM della pipeline non è ancora assegnata a un ruolo.
+- Storia dei prezzi con un buco da ottobre al 21 dicembre 2026: l'archivio del quarto trimestre non è ancora pubblicato. `L0_MIMIT_ARCHIVIO` lo caricherà quando esce.
+- MotherDuck non è provato. Airflow gira solo quando il computer è acceso.
 - Le province seguono le sigle del MIMIT, precedenti alla riforma sarda del 2026: i risultati per regione sono corretti, quelli per provincia in Sardegna non corrispondono ai confini attuali.
 - Consumi ed emissioni EEA sono valori di omologazione, non reali.
 - TCO: solo anno intero, auto a canone, periodo d'imposta 2026, reddito oltre 15.000 euro. Esclusi addizionali, IRAP, TFR, carichi di famiglia. Non è consulenza fiscale.

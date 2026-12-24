@@ -13,6 +13,10 @@ class SourceUnavailableError(RuntimeError):
     """The source did not answer with usable data."""
 
 
+class NotPublishedError(SourceUnavailableError):
+    """The file does not exist (HTTP 404): it may be published later."""
+
+
 def _open(url: str, offset: int, timeout: float):
     headers = {"User-Agent": USER_AGENT}
     if offset:
@@ -44,6 +48,8 @@ def download(url: str, target: Path, attempts: int = 5, timeout: float = 60) -> 
         except urllib.error.HTTPError as error:
             if error.code == 416:  # the partial file does not match the remote one any more
                 part.unlink(missing_ok=True)
+            elif error.code == 404:
+                raise NotPublishedError(f"{url}: HTTP 404") from error
             elif error.code < 500:
                 raise SourceUnavailableError(f"{url}: HTTP {error.code}") from error
             last_error = error
