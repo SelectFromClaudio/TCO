@@ -20,13 +20,15 @@ vars:
 
 models:
   tco:
+    # Le descrizioni dei file YAML diventano commenti nel database
+    +persist_docs: {relation: true, columns: true}
     staging: {+schema: l1, +materialized: table}
     intermediate: {+schema: l2, +materialized: table}
     marts: {+schema: l3, +materialized: table}
 seeds:
-  tco: {+schema: rf}
+  tco: {+schema: rf, +persist_docs: {relation: true, columns: true}}
 snapshots:
-  tco: {+schema: l1}
+  tco: {+schema: l1, +persist_docs: {relation: true, columns: true}}
 
 flags:
   send_anonymous_usage_stats: false

@@ -27,6 +27,8 @@ jobs:
         run: "./scripts/build.sh --vars '{eea_attiva: true}'"
       - name: Confronto indipendente del TCO
         run: uv run python tests/confronto_tco.py
+      - name: Descrizioni nel database e query della guida
+        run: uv run python tests/documentazione_database.py "$TCO_DUCKDB"
       - name: Lint SQL
         env:
           TCO_SCENARI_ATTIVI: "true"

@@ -12,5 +12,35 @@ models:
     description: Numero di immatricolazioni della configurazione.
     data_tests:
     - not_null
+  - name: DE_MARCA
+    description: "{{ doc('de_marca') }}"
+  - name: DE_MODELLO
+    description: "{{ doc('de_modello') }}"
+  - name: DE_ALIMENTAZIONE
+    description: "{{ doc('de_alimentazione') }}"
+  - name: CD_MODALITA_ALIMENTAZIONE
+    description: "{{ doc('cd_modalita_alimentazione') }}"
+  - name: NR_CILINDRATA_CM3
+    description: "{{ doc('nr_cilindrata_cm3') }}"
+  - name: NR_POTENZA_KW
+    description: "{{ doc('nr_potenza_kw') }}"
+  - name: NR_EMISSIONE_CO2_GKM
+    description: "{{ doc('nr_emissione_co2_gkm') }}"
+  - name: NR_CONSUMO_L100KM
+    description: "{{ doc('nr_consumo_l100km') }}"
+  - name: NR_CONSUMO_KWH100KM
+    description: "{{ doc('nr_consumo_kwh100km') }}"
+  - name: NR_AUTONOMIA_ELETTRICA_KM
+    description: "{{ doc('nr_autonomia_elettrica_km') }}"
+  - name: CD_TABELLA_ORIGINE
+    description: "{{ doc('cd_tabella_origine') }}"
+  - name: CD_PAESE
+    description: "{{ doc('cd_paese') }}"
+  - name: CD_SORGENTE
+    description: "{{ doc('cd_sorgente') }}"
+  - name: CD_RUN
+    description: "{{ doc('cd_run') }}"
+  - name: TS_CARICAMENTO
+    description: "{{ doc('ts_caricamento') }}"
   config:
     enabled: '{{ var(''eea_attiva'') }}'

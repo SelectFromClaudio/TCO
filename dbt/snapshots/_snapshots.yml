@@ -1,0 +1,39 @@
+version: 2
+snapshots:
+- name: ODS_MIMIT_IMPIANTO_STORICO
+  description: Snapshot tecnico SCD2 dell'anagrafica dei distributori. Per le analisi usare ODS_MIMIT_IMPIANTO.
+  columns:
+  - name: EK_MIMIT_IMPIANTO
+    description: "{{ doc('ek_mimit_impianto') }}"
+  - name: DE_BANDIERA
+    description: "{{ doc('de_bandiera') }}"
+  - name: CD_TIPO_IMPIANTO
+    description: "{{ doc('cd_tipo_impianto') }}"
+  - name: DE_IMPIANTO
+    description: "{{ doc('de_impianto') }}"
+  - name: DE_COMUNE
+    description: "{{ doc('de_comune') }}"
+  - name: CD_PROVINCIA
+    description: "{{ doc('cd_provincia') }}"
+  - name: NR_LATITUDINE
+    description: "{{ doc('nr_latitudine') }}"
+  - name: NR_LONGITUDINE
+    description: "{{ doc('nr_longitudine') }}"
+  - name: CD_SORGENTE
+    description: "{{ doc('cd_sorgente') }}"
+  - name: CD_RUN
+    description: "{{ doc('cd_run') }}"
+  - name: TS_CARICAMENTO
+    description: "{{ doc('ts_caricamento') }}"
+  - name: TS_ESTRAZIONE
+    description: Data dell'estrazione MIMIT che ha creato la versione.
+  - name: CD_HASH_RECORD
+    description: "{{ doc('cd_hash_record') }}"
+  - name: ID_IMPIANTO
+    description: "{{ doc('id_impianto') }}"
+  - name: TS_AGGIORNAMENTO
+    description: Data dell'estrazione usata per l'ultimo aggiornamento della versione.
+  - name: TS_VALIDITA_DA
+    description: Inizio validità della versione.
+  - name: TS_VALIDITA_A
+    description: Fine validità, esclusa; null se è la versione corrente.
