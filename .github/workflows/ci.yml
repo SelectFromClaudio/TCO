@@ -25,7 +25,11 @@ jobs:
         run: mkdir -p ci-data && uv run python tests/sample.py ci-data
       - name: dbt build
         run: "./scripts/build.sh --vars '{eea_attiva: true}'"
+      - name: Confronto indipendente del TCO
+        run: uv run python tests/confronto_tco.py
       - name: Lint SQL
+        env:
+          TCO_SCENARI_ATTIVI: "true"
         run: uv run sqlfluff lint dbt/models dbt/tests dbt/snapshots
   airflow:
     runs-on: ubuntu-latest

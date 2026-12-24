@@ -9,5 +9,7 @@ sources:
         description: Righe del file quotidiano `prezzo_alle_8.csv`, non interpretate.
       - name: T_MIMIT_IMPIANTO
         description: Righe del file `anagrafica_impianti_attivi.csv`, non interpretate.
+      - name: T_UTENTE_SCENARIO
+        description: Scenari forniti dall'utente in CSV, come testo. Nessun nome di persona.
       - name: T_EEA_VEICOLO
         description: Configurazioni di veicoli nuovi immatricolati, da EEA Discodata.

@@ -5,6 +5,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export DBT_PROFILES_DIR="$PWD/dbt"
+# I modelli degli scenari si accendono solo se in L0 ce n'è almeno uno.
+TCO_SCENARI_ATTIVI="${TCO_SCENARI_ATTIVI:-$(uv run python scripts/scenari_presenti.py)}"
+export TCO_SCENARI_ATTIVI
 giorni="$(uv run python scripts/estrazioni_da_storicizzare.py)"
 cd dbt
 uv run dbt seed

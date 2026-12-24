@@ -42,11 +42,21 @@ uv run tco-ingest mimit-daily
 ./scripts/build.sh
 ```
 
+To compute your own scenarios, copy [esempi/scenari.csv](esempi/scenari.csv) (**invented** values) into the git-ignored `data/` folder, edit it, then:
+
+```bash
+uv run tco-ingest scenari --file data/scenari.csv
+./scripts/build.sh
+```
+
+`l3.MT_TCO_SCENARIO` shows the yearly cost for the company and the net pay lost by the employee.
+
 The [Italian README](README.md) also covers history backfill, Airflow and environment variables.
 
 ## Data quality
 
 - 8,663,908 real prices loaded; 0.7% are quarantined with a reason.
+- Cost scenarios: an independent Python script recomputes 14 invented cases (168 values) and matches to the cent in CI.
 - Every build checks that input rows equal valid rows plus quarantined rows, and fails when a day exceeds 2% rejects.
 - Regional averages match the ones published by the Ministry within 0.4 euro cents for petrol and diesel, and 1.4 for natural gas (74 values compared).
 
@@ -55,6 +65,7 @@ The [Italian README](README.md) also covers history backfill, Airflow and enviro
 - Price history has a gap from October to 21 December 2026: the fourth quarter archive is not published yet.
 - Reading and writing raw data on S3 has been tested by hand, not yet from Airflow; MotherDuck is untested; the pipeline IAM policy is not attached to a role yet.
 - The province to region map still needs a check against the official ISTAT list.
+- Cost scenarios cover full-year leased or rented cars, tax year 2026 and taxable income above €15,000; local surcharges, IRAP and family allowances are excluded. Not tax advice.
 - Out of scope by choice: residual values, lease price estimates, purchase rankings.
 
 Decisions are in [docs/decisions](docs/decisions), sources and licences in [docs/sources.md](docs/sources.md) (Italian).

@@ -4,7 +4,9 @@ import json
 import sys
 from datetime import date
 
-from tco.ingestion import eea, mimit
+from scenari_campione import rows, to_csv
+
+from tco.ingestion import eea, mimit, scenari
 from tco.storage import RawStore
 
 DAY = date(2026, 6, 1)
@@ -73,6 +75,7 @@ def write_sample(root: str) -> None:
         source_code="EEA_CAMPIONE",
         extraction_date=DAY,
     )
+    scenari.load(store, run_id, to_csv(rows()).encode(), DAY)
 
 
 if __name__ == "__main__":

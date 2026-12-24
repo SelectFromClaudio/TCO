@@ -1,4 +1,4 @@
-"""Command line entry point: `tco-ingest mimit-daily | mimit-archive | eea`."""
+"""Command line entry point: `tco-ingest mimit-daily | mimit-archive | eea | scenari`."""
 
 import argparse
 import sys
@@ -6,7 +6,7 @@ from pathlib import Path
 
 from tco.config import load_settings
 from tco.http import SourceUnavailableError
-from tco.ingestion import eea, mimit
+from tco.ingestion import eea, mimit, scenari
 from tco.storage import RawStore
 
 
@@ -29,6 +29,8 @@ def main(argv: list[str] | None = None) -> int:
     cars = commands.add_parser("eea", help="new registrations from Discodata")
     cars.add_argument("--table", default="co2cars_2025Pv31")
     cars.add_argument("--country", default="IT")
+    scenarios = commands.add_parser("scenari", help="user scenarios from a CSV file")
+    scenarios.add_argument("--file", type=Path, required=True)
     args = parser.parse_args(argv)
 
     store = RawStore(load_settings().raw_root)
@@ -42,10 +44,15 @@ def main(argv: list[str] | None = None) -> int:
                 store, run_id, args.name, args.year, args.quarter, args.cache, args.edges_only
             ):
                 _report(*result)
+        elif args.command == "scenari":
+            _report("scenari", *scenari.load_file(store, run_id, args.file))
         else:
             _report("eea", *eea.load(store, run_id, args.table, args.country))
     except SourceUnavailableError as error:
         print(f"Source unavailable: {error}", file=sys.stderr)
+        return 2
+    except (scenari.InvalidScenarioFileError, FileNotFoundError) as error:
+        print(f"Invalid scenario file: {error}", file=sys.stderr)
         return 2
     return 0
 
