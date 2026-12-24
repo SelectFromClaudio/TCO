@@ -1,7 +1,8 @@
 # Progetto TCO flotta — regole permanenti
 
 ## Vincoli
-- Solo dati pubblici con licenza verificata e registrata in docs/sources.md
+- Solo dati pubblici con licenza verificata e registrata in docs/sources.md;
+  senza licenza espressa vale l'art. 52 CAD, solo alle condizioni di ADR-009
 - Esclusi: valori residui, pricing dei canoni, ranking d'acquisto per flotte,
   riferimenti ad aziende di noleggio reali
 - Regole fiscali solo in seed versionati per data di validità, mai nel codice

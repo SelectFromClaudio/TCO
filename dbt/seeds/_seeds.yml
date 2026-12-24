@@ -1,8 +1,8 @@
 version: 2
 seeds:
 - name: RF_PROVINCIA
-  description: Provincia → regione o provincia autonoma. Compilata a mano, confronto con ISTAT ancora
-    da fare.
+  description: Provincia → regione o provincia autonoma. Compilata a mano; coincide con ISTAT
+    SITUAS al 31/12/2025. Mancano le nuove province sarde del 2026.
   columns:
   - name: CD_PROVINCIA
     description: Sigla.

@@ -120,6 +120,7 @@ Variabili d'ambiente: `TCO_DATI` (cartella o `s3://...`; se locale, percorso ass
 6. [Costo ACI come input](docs/decisions/ADR-006-costo-aci-come-input.md)
 7. [L0 su S3](docs/decisions/ADR-007-l0-su-s3.md)
 8. [Scenari di TCO](docs/decisions/ADR-008-scenari-tco.md)
+9. [Licenze e dati pubblici senza licenza](docs/decisions/ADR-009-licenze-e-open-data-by-default.md)
 
 Fonti e licenze: [docs/sources.md](docs/sources.md).
 
@@ -127,7 +128,7 @@ Fonti e licenze: [docs/sources.md](docs/sources.md).
 
 - Storia dei prezzi con un buco da ottobre al 21 dicembre 2026: l'archivio del quarto trimestre non è ancora pubblicato.
 - S3 è provato a mano, non ancora da Airflow; MotherDuck non è provato; la policy IAM della pipeline non è ancora assegnata a un ruolo.
-- La mappa provincia → regione va confrontata con ISTAT.
+- La mappa provincia → regione è ferma alle 107 province del 2025: mancano le nuove province sarde. I prezzi non ne risentono, perché il MIMIT usa ancora le sigle precedenti.
 - Consumi ed emissioni EEA sono valori di omologazione, non reali.
 - TCO: solo anno intero, auto a canone, periodo d'imposta 2026, reddito oltre 15.000 euro. Esclusi addizionali, IRAP, TFR, carichi di famiglia. Non è consulenza fiscale.
 - Acquisto non calcolato: senza valore residuo il costo sarebbe fuorviante.
@@ -137,7 +138,7 @@ Fonti e licenze: [docs/sources.md](docs/sources.md).
 
 1. Caricare EEA quando la fonte torna disponibile.
 2. Regole 2027 per `MT_TCO_SCENARIO`, dopo la pubblicazione della legge di bilancio.
-3. Energia elettrica: dataset ARERA; ricarica pubblica come input finché la licenza PUN non è chiara.
+3. Energia elettrica: dataset ARERA; ricarica pubblica come input finché i dati PUN non sono scaricabili.
 4. Bollo auto per regione.
 5. v1.5: bot AI in sola lettura sui mart.
 6. v2: immatricolazioni ACEA e UNRAE, dopo verifica delle licenze.

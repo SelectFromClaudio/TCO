@@ -1,6 +1,8 @@
 # Fonti dei dati
 
-Ultimo controllo: **23 dicembre 2026**; norme per gli scenari: **24 dicembre 2026**. Regola: se la licenza non è chiara, la fonte non si usa.
+Ultimo controllo: **23 dicembre 2026**; norme per gli scenari: **24 dicembre 2026**.
+
+**Regola** ([ADR-009](decisions/ADR-009-licenze-e-open-data-by-default.md)): una fonte si usa solo con una **licenza espressa** (base A) oppure, per i soggetti pubblici italiani, in base all'**art. 52, c. 2 del CAD** (base B), dopo cinque controlli. Se resta un dubbio, non si usa. I dataset in uso oggi hanno tutti la base A.
 
 ## In uso
 
@@ -54,10 +56,10 @@ Attribuzione: *dati MIMIT, Osservatorio prezzi carburanti, IODL 2.0*.
 
 | Fonte | Motivo |
 |---|---|
-| Piattaforma Unica Nazionale (PUN) | Licenza non trovata. Il prezzo della ricarica pubblica resta un input |
-| Tabelle ACI dei costi chilometrici | Pubblicate in Gazzetta Ufficiale, ma licenza di riuso non trovata. Il costo ACI resta un input (ADR-006) |
+| Piattaforma Unica Nazionale (PUN) | Base B possibile, ma **manca l'accesso**: nessun download pubblico né API documentata trovati. Il [decreto 16 marzo 2023](https://www.gazzettaufficiale.it/eli/id/2023/05/22/23A02948/sg) (allegato 1) prevede il costo in euro/kWh e l'estrazione in formati aperti, con livelli di accesso diversi per tipo di utente. Il prezzo della ricarica pubblica resta un input |
+| Tabelle ACI dei costi chilometrici | Base B possibile, **da verificare** sulla versione ufficiale in Gazzetta, non ancora letta. Il costo ACI resta un input (ADR-006) |
 
 ## Dati compilati nel progetto
 
-- `RF_PROVINCIA`: provincia → regione, compilata a mano. Il sito ISTAT non era raggiungibile: **confronto con l'elenco ufficiale da fare**.
+- `RF_PROVINCIA`: provincia → regione, compilata a mano. Confrontata il 24/12/2026 con [SITUAS](https://situas.istat.it/) (ISTAT, report 64): coincide con le 107 province al 31/12/2025. **Nel 2026 le province sono 110**: mancano Gallura Nord-Est Sardegna, Ogliastra e Medio Campidano, e `SU` indica ora Sulcis Iglesiente. Il MIMIT usa ancora le sigle precedenti.
 - `RF_CARBURANTE`: classificazione delle 59 descrizioni commerciali e intervalli di prezzo plausibili. Sono scelte di progetto, non dati della fonte.
