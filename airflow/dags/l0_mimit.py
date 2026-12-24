@@ -1,7 +1,7 @@
 """Daily MIMIT extraction. The build DAG starts when it succeeds."""
 
 from airflow.sdk import DAG
-from comune import L0_MIMIT, START, project_task
+from comune import L0_MIMIT, POOL, START, project_task, wait_for_build
 
 with DAG(
     dag_id="L0_MIMIT",
@@ -18,4 +18,6 @@ with DAG(
         retries=6,  # up to three hours of delay
         wait_minutes=30,
         outlets=[L0_MIMIT],
+        pool=POOL,
+        pre_execute=wait_for_build,
     )

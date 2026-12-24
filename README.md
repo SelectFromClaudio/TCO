@@ -110,7 +110,13 @@ Linux o macOS; su Windows serve WSL2. Sui Mac Intel tre librerie restano a versi
 | `L0_T_EEA_VEICOLO` | a mano | Estrae le immatricolazioni EEA |
 | `L1_L3_TCO` | quando L0 MIMIT è aggiornato | Seed, snapshot, L1, L2, L3, ognuno con i suoi test |
 
-I DAG nascono in pausa: attivali dall'interfaccia. Dopo un errore, *Clear* sul task fallito riprende da quel passo. Chiudi le altre connessioni al database: DuckDB accetta un solo scrittore.
+Su Mac, con il Python di python.org, installa prima i certificati: senza, l'installazione si ferma con `CERTIFICATE_VERIFY_FAILED`.
+
+```bash
+"/Applications/Python 3.12/Install Certificates.command"
+```
+
+I DAG nascono in pausa: attivali dall'interfaccia. Un caricamento MIMIT aspetta la fine della build in corso, e viceversa. Dopo un errore, *Clear* sul task fallito riprende da quel passo. Chiudi le altre connessioni al database: DuckDB accetta un solo scrittore.
 
 Per ricevere un avviso quando un task fallisce, imposta `TCO_WEBHOOK_AVVISI` con un webhook in formato Slack prima di avviare Airflow. L'indirizzo è un segreto: non va nel repo.
 

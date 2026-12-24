@@ -86,3 +86,13 @@ def test_a_quarter_is_loaded_once_and_retried_until_published(workspace, monkeyp
 def test_a_late_registry_rebuilds_the_snapshot(last, expected):
     runs = {"2026-07-01": "r0", "2026-10-01": "r2", "2026-12-22": "r3" if last[1] != "r1" else "r1"}
     assert pending(runs, *last) == expected
+
+
+def test_a_quarter_loads_the_registry_before_the_prices(tmp_path, monkeypatch):
+    order = []
+    monkeypatch.setattr(mimit, "download", lambda url, target: target)
+    monkeypatch.setattr(
+        mimit, "load_archive", lambda store, run, name, *rest: order.append(name) or iter(())
+    )
+    list(mimit.load_quarter(None, "run", 2026, 4, tmp_path))
+    assert order == ["anagrafica_impianti_attivi", "prezzo_alle_8"]

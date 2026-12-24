@@ -22,9 +22,10 @@ DAILY_URL = "https://www.mimit.gov.it/images/exportCSV/{name}.csv"
 ARCHIVE_URL = (
     "https://opendatacarburanti.mise.gov.it/categorized/{name}/{year}/{year}_{quarter}_tr.tar.gz"
 )
+# Registry first: a load cut short must never leave prices without the stations of their period.
 TABLES = {
-    "prezzo_alle_8": "T_MIMIT_PREZZO_CARBURANTE",
     "anagrafica_impianti_attivi": "T_MIMIT_IMPIANTO",
+    "prezzo_alle_8": "T_MIMIT_PREZZO_CARBURANTE",
 }
 FIRST_LINE = re.compile(r"^Estrazione del (\d{4}-\d{2}-\d{2})\s*$")
 

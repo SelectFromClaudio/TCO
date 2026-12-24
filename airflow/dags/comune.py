@@ -14,12 +14,26 @@ from pathlib import Path
 import pendulum
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.sdk import Asset
+from airflow.sdk.exceptions import AirflowRescheduleException
 
 PROJECT_ROOT = os.environ.get("TCO_ROOT", str(Path(__file__).resolve().parents[2]))
 ON_S3 = os.environ.get("TCO_DATI", "").startswith("s3://")
 START = pendulum.datetime(2026, 12, 1, tz="Europe/Rome")
 # Written by the extractions, read by the only DAG that writes to DuckDB.
 L0_MIMIT = Asset("tco://l0/mimit")
+BUILD_DAG = "L1_L3_TCO"
+# One slot, created by scripts/airflow.sh: MIMIT loads and build steps never run together.
+POOL = "tco"
+
+
+def wait_for_build(context) -> None:
+    """Give the slot back if a build is halfway: it must find the same L0 from start to end.
+
+    The slot is already ours, so no build step can start between this check and the load.
+    """
+    if context["ti"].get_dr_count(dag_id=BUILD_DAG, states=["running"]):
+        logging.info("%s is running: trying again in a minute", BUILD_DAG)
+        raise AirflowRescheduleException(pendulum.now("UTC").add(minutes=1))
 
 
 def notify_failure(context) -> None:
