@@ -1,6 +1,6 @@
 # ADR-006: il costo chilometrico ACI è un input
 
-**Stato:** accettata, da rivalutare. Con l'[ADR-009](ADR-009-licenze-e-open-data-by-default.md) la mancanza di una licenza espressa non basta più a escludere le tabelle. Resta il problema dell'abbinamento tra modelli.
+**Stato:** sostituita dall'[ADR-010](ADR-010-costo-aci-dal-codice.md) il 24 dicembre 2026.
 
 **Contesto.** Il fringe benefit si calcola sul costo chilometrico ACI × 15.000 km. Le tabelle escono in Gazzetta Ufficiale, ma non ho trovato una licenza di riuso.
 

@@ -36,6 +36,7 @@ COLUMNS = [
     "IM_ALTRO_COSTO_IMPONIBILE_EUR",
     "IM_ALTRO_COSTO_ESENTE_EUR",
     "IM_COSTO_ACI_EUR_KM",
+    "EK_ACI_MODELLO",
     "IM_PREZZO_CARBURANTE_EUR",
     "IM_PREZZO_ENERGIA_EUR_KWH",
     "NR_PERCORRENZA_KM",
@@ -50,6 +51,8 @@ COLUMNS = [
     "PC_CONTRIBUTO_DATORE_MASSIMALE",
     "PC_CONTRIBUTO_DATORE_ALTRO",
 ]
+# Added later: files written before it existed are still valid.
+OPTIONAL = {"EK_ACI_MODELLO"}
 
 
 class InvalidScenarioFileError(ValueError):
@@ -61,7 +64,10 @@ def parse(content: bytes) -> list[dict[str, str]]:
     header = text.split("\n", 1)[0]
     reader = csv.DictReader(io.StringIO(text), delimiter=";" if ";" in header else ",")
     names = reader.fieldnames or []
-    missing, unknown = sorted(set(COLUMNS) - set(names)), sorted(set(names) - set(COLUMNS))
+    missing, unknown = (
+        sorted(set(COLUMNS) - OPTIONAL - set(names)),
+        sorted(set(names) - set(COLUMNS)),
+    )
     if missing or unknown or len(names) != len(set(names)):
         raise InvalidScenarioFileError(f"missing columns {missing}, unknown columns {unknown}")
     rows = []
@@ -70,7 +76,7 @@ def parse(content: bytes) -> list[dict[str, str]]:
         if None in row or None in row.values():
             raise InvalidScenarioFileError(f"line {reader.line_num}: wrong number of fields")
         if any(value.strip() for value in row.values()):
-            rows.append({c: row[c] for c in COLUMNS})
+            rows.append({c: row.get(c, "") for c in COLUMNS})
     if not rows:
         raise InvalidScenarioFileError("no scenarios in the file")
     return rows

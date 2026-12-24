@@ -1,6 +1,6 @@
 # Fonti dei dati
 
-Ultimo controllo: **23 dicembre 2026**; norme per gli scenari: **24 dicembre 2026**.
+Ultimo controllo: **23 dicembre 2026**; ACI e norme per gli scenari: **24 dicembre 2026**.
 
 **Regola** ([ADR-009](decisions/ADR-009-licenze-e-open-data-by-default.md)): una fonte si usa solo con una **licenza espressa** (base A) oppure, per i soggetti pubblici italiani, in base all'**art. 52, c. 2 del CAD** (base B), dopo cinque controlli. Se resta un dubbio, non si usa. I dataset in uso oggi hanno tutti la base A.
 
@@ -10,8 +10,16 @@ Ultimo controllo: **23 dicembre 2026**; norme per gli scenari: **24 dicembre 202
 |---|---|---|---|---|
 | MIMIT, prezzi praticati e anagrafica impianti | [pagina del dataset](https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti) | CSV; separatore `\|` dal 10/02/2026 (il file precedente ne usava un altro: il modulo riconosce anche `;`); prima riga `Estrazione del AAAA-MM-GG` | IODL 2.0, indicata nella pagina | Quotidiano |
 | MIMIT, archivio trimestrale | [pagina dell'archivio](https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-archivio-prezzi), file su `opendatacarburanti.mise.gov.it` | tar.gz con un CSV al giorno | Stessi dataset, IODL 2.0; la pagina dell'archivio non la ripete | Trimestrale; ultimo caricato: Q3 2026 |
+| ACI, costi chilometrici 2026 (`RF_COSTO_ACI`) | [Open Data ACI](https://aci.gov.it/attivita-e-progetti/studi-e-ricerche/open-data/), file `FringeBenefit_2026_Ods.zip` | zip con 16 file ODS | CC BY 4.0, indicata nella pagina e nelle [note legali](https://aci.gov.it/informazioni-per-la-navigazione/note-legali/) | Annuale |
 
 Attribuzione: *dati MIMIT, Osservatorio prezzi carburanti, IODL 2.0*.
+
+Attribuzione: *Automobile Club d'Italia, Open Data, CC BY 4.0*. Modifiche: solo autovetture con codice, categorie di alimentazione uniformate, date di validità aggiunte.
+
+**Tabelle ACI, controlli del 24/12/2026:**
+- Seed e [Gazzetta Ufficiale n. 297 del 23/12/2025, S.O. 40](https://www.gazzettaufficiale.it/eli/gu/2025/12/23/297/so/40/sg/pdf): 4.923 autovetture in entrambi, nessuna differenza di codice, costo o categoria.
+- Le note legali vietano di manipolare i contenuti con l'IA alterandone il senso: il futuro bot deve riportare i valori senza modificarli.
+- Costi 2027 già in [Gazzetta n. 297 del 22/12/2026, S.O. 46](https://www.gazzettaufficiale.it/eli/gu/2026/12/22/297/so/46/sg/pdf); ACI annuncia i file per il 4 gennaio 2027. Non ancora caricati.
 
 ## Norme (seed `RF_*_FRINGE_BENEFIT`)
 
@@ -57,7 +65,6 @@ Attribuzione: *dati MIMIT, Osservatorio prezzi carburanti, IODL 2.0*.
 | Fonte | Motivo |
 |---|---|
 | Piattaforma Unica Nazionale (PUN) | Base B possibile, ma **manca l'accesso**: nessun download pubblico né API documentata trovati. Il [decreto 16 marzo 2023](https://www.gazzettaufficiale.it/eli/id/2023/05/22/23A02948/sg) (allegato 1) prevede il costo in euro/kWh e l'estrazione in formati aperti, con livelli di accesso diversi per tipo di utente. Il prezzo della ricarica pubblica resta un input |
-| Tabelle ACI dei costi chilometrici | Base B possibile, **da verificare** sulla versione ufficiale in Gazzetta, non ancora letta. Il costo ACI resta un input (ADR-006) |
 
 ## Dati compilati nel progetto
 

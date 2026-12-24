@@ -26,7 +26,7 @@ In ogni caso si citano titolare, URL e data. `docs/sources.md` registra la base,
 |---|---|
 | MIMIT, EEA, ARERA | Nessuno: hanno una licenza espressa |
 | PUN | Condizione 1 soddisfatta: la piattaforma è del Ministero, con il supporto di GSE e RSE. **Condizione 2 no**: nessun download pubblico né API documentata trovati. Resta esclusa per l'accesso, non più per la licenza |
-| Tabelle ACI | Condizione 1 soddisfatta: per statuto l'ACI è un ente pubblico non economico. Restano da verificare le altre sulla versione ufficiale in Gazzetta. Fino ad allora vale l'ADR-006 |
+| Tabelle ACI | Base A: il sito ACI indica la licenza CC BY 4.0. In uso, vedi [ADR-010](ADR-010-costo-aci-dal-codice.md) |
 | ISTAT, SITUAS | Titolare pubblico. Note legali da leggere: se indicano una licenza vale la base A |
 
 **Conseguenze.** Più fonti utilizzabili, ma ogni ammissione con la base B richiede cinque controlli scritti. È un'interpretazione del progetto, non un parere legale.

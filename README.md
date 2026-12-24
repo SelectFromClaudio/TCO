@@ -71,6 +71,7 @@ uv run tco-ingest scenari --file data/scenari.csv
 - Il risultato è in `l3.MT_TCO_SCENARIO`; gli scenari non utilizzabili sono in `l2.SC_ODS_UTENTE_SCENARIO`, con il motivo.
 - Importi annui. Canone e altri costi senza IVA, prezzi dell'energia con IVA. Se manca il prezzo del carburante si usa la media regionale MIMIT.
 - `PC_CONTRIBUTO_DATORE_MASSIMALE` è l'aliquota del datore che si ferma al massimale INPS, `PC_CONTRIBUTO_DATORE_ALTRO` quella che continua oltre.
+- Costo ACI: scrivi il codice del modello in `EK_ACI_MODELLO` ([come trovarlo](docs/guida-query.md#codice-aci-di-un-modello)) oppure il valore in `IM_COSTO_ACI_EUR_KM`, che ha la precedenza.
 - Per correggere uno scenario, ricaricalo con lo stesso codice. L0 è append-only: uno scenario tolto dal file resta nel mart.
 - Non inserire nomi: la retribuzione è un dato personale se riconducibile a qualcuno. Con `TCO_DATI` su S3, il file finisce nel bucket.
 
@@ -86,6 +87,12 @@ Confronto della mappa delle province con l'elenco ISTAT di oggi (serve la rete, 
 
 ```bash
 uv run python scripts/confronto_province.py
+```
+
+Aggiornamento annuale dei costi ACI, con l'indirizzo dello zip preso dalla [pagina Open Data](https://aci.gov.it/attivita-e-progetti/studi-e-ricerche/open-data/):
+
+```bash
+uv run python scripts/aggiorna_costi_aci.py 2026 https://aci.gov.it//app/uploads/2026/09/FringeBenefit_2026_Ods.zip
 ```
 
 Airflow, dalla cartella `airflow/`:
@@ -114,7 +121,7 @@ Variabili d'ambiente: `TCO_DATI` (cartella o `s3://...`; se locale, percorso ass
 ## Qualità dei dati
 
 - 8.663.908 prezzi reali caricati (1 luglio – 30 settembre 2026, 22 e 23 dicembre 2026); lo 0,7% è in quarantena con il motivo.
-- Scenari di TCO: 14 casi inventati ricalcolati da uno script Python indipendente, 168 valori uguali al centesimo a ogni CI.
+- Scenari di TCO: 16 casi inventati ricalcolati da uno script Python indipendente, 208 valori uguali al centesimo a ogni CI.
 - Righe in ingresso = righe valide + quarantena, verificato a ogni build. Oltre il 2% di scarti in un giorno il build fallisce.
 - Confronto con le medie regionali pubblicate dal MIMIT il 23 dicembre 2026: 74 valori confrontati, scarto massimo 0,4 centesimi per benzina e gasolio, 1,4 per il metano. Restano fuori Trento e Bolzano, per un nome diverso nella pagina.
 
@@ -125,10 +132,11 @@ Variabili d'ambiente: `TCO_DATI` (cartella o `s3://...`; se locale, percorso ass
 3. [L0 grezzo e SCD2](docs/decisions/ADR-003-l0-grezzo-e-scd2.md)
 4. [EEA offline](docs/decisions/ADR-004-eea-offline.md)
 5. [Regole fiscali nei seed](docs/decisions/ADR-005-regole-fiscali-nei-seed.md)
-6. [Costo ACI come input](docs/decisions/ADR-006-costo-aci-come-input.md)
+6. [Costo ACI come input](docs/decisions/ADR-006-costo-aci-come-input.md) (sostituita dalla 10)
 7. [L0 su S3](docs/decisions/ADR-007-l0-su-s3.md)
 8. [Scenari di TCO](docs/decisions/ADR-008-scenari-tco.md)
 9. [Licenze e dati pubblici senza licenza](docs/decisions/ADR-009-licenze-e-open-data-by-default.md)
+10. [Costo ACI dal codice del modello](docs/decisions/ADR-010-costo-aci-dal-codice.md)
 
 Fonti e licenze: [docs/sources.md](docs/sources.md).
 

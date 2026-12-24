@@ -439,3 +439,55 @@ seeds:
       PC_IRES: double
       PC_IVA: double
       PC_DETRAZIONE_IVA: double
+- name: RF_COSTO_ACI
+  description: "Costi chilometrici ACI per il fringe benefit, a 15.000 km l'anno: autovetture, un anno per periodo di validità. Fonte: Automobile Club d'Italia, Open Data, https://aci.gov.it/attivita-e-progetti/studi-e-ricerche/open-data/, licenza CC BY 4.0. Modifiche: solo autovetture con codice, categorie di alimentazione uniformate, date di validità aggiunte."
+  data_tests:
+  - unique:
+      arguments:
+        column_name: "concat_ws('|', EK_ACI_MODELLO, DT_VALIDITA_DA)"
+  columns:
+  - name: EK_ACI_MODELLO
+    description: Codice ACI del modello. È unico solo insieme all'anno, perché può essere riassegnato.
+    data_tests:
+    - not_null
+  - name: DE_MARCA
+    description: Marca, come nella fonte.
+    data_tests:
+    - not_null
+  - name: DE_MODELLO
+    description: Modello e versione, come nella fonte.
+    data_tests:
+    - not_null
+  - name: DE_ALIMENTAZIONE
+    description: Categoria ACI, per esempio BENZINA o IBRIDO GASOLIO.
+    data_tests:
+    - not_null
+  - name: CD_ALIMENTAZIONE
+    description: ELETTRICA, PLUGIN o ALTRA. Gli ibridi non ricaricabili sono in ALTRA.
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values: [ELETTRICA, PLUGIN, ALTRA]
+  - name: IM_COSTO_ACI_EUR_KM
+    description: Costo di esercizio in euro al km, per 15.000 km l'anno.
+    data_tests:
+    - not_null
+    - intervallo:
+        arguments:
+          minimo: 0.05
+          massimo: 10
+  - name: DT_VALIDITA_DA
+    description: Inizio validità, il primo giorno del periodo d'imposta.
+    data_tests:
+    - not_null
+  - name: DT_VALIDITA_A
+    description: Fine validità, l'ultimo giorno del periodo d'imposta.
+    data_tests:
+    - not_null
+  config:
+    column_types:
+      EK_ACI_MODELLO: varchar
+      IM_COSTO_ACI_EUR_KM: double
+      DT_VALIDITA_DA: date
+      DT_VALIDITA_A: date

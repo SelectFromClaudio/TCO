@@ -71,9 +71,9 @@ Il prefisso **non dipende dal modo in cui la tabella è materializzata** (vista 
 Schema del nome: `<LAYER>_<NOME_TABELLA_PRODOTTA>`, per esempio `L0_T_EEA_VEICOLO` e `L1_ODS_EEA_VEICOLO`. Un job produce una sola tabella. Se ne produce di più, si usa il nome del gruppo di asset dell'orchestratore, per esempio `L0_MIMIT`.
  
 ## Abbreviazioni ammesse
-- **Sorgenti:** `EEA`, `EEA_CAMPIONE` (solo test, dati sintetici), `UTENTE` (scenari forniti in CSV), `MIMIT`, `ARERA`, `PUN`, `ACEA`, `UNRAE`, `ISTAT`
+- **Sorgenti:** `EEA`, `EEA_CAMPIONE` (solo test, dati sintetici), `UTENTE` (scenari forniti in CSV), `ACI`, `MIMIT`, `ARERA`, `PUN`, `ACEA`, `UNRAE`, `ISTAT`
 - **Unità di misura:** `EUR`, `KM`, `L`, `KWH`, `KW`, `GKM` (g/km), `L100KM`, `KWH100KM`, `KG100KM`, `EUR_L`, `EUR_KWH`, `EUR_KM`, `EUR_KG`, `KG`, `CM3`, `N` (conteggio)
-- **Termini:** `TCO`, `ACI`, `CO2`, `URL`, `IRPEF`, `IRES`, `IVA`, `RAL`
+- **Termini:** `TCO`, `CO2`, `URL`, `IRPEF`, `IRES`, `IVA`, `RAL`
  
 Per aggiungere un'abbreviazione si aggiorna questo file, nella stessa modifica che la introduce.
  

@@ -165,7 +165,7 @@ Canone annuo senza IVA, input dell'utente.
 {% enddocs %}
 
 {% docs im_costo_aci_eur_km %}
-Costo chilometrico ACI in euro al km, input dell'utente.
+Costo chilometrico ACI in euro al km. In L1 è quello scritto dall'utente; dal controllo in poi, se manca, è quello del codice ACI.
 {% enddocs %}
 
 {% docs im_prezzo_carburante_eur %}
@@ -262,4 +262,16 @@ Momento del caricamento.
 
 {% docs ts_comunicazione %}
 Momento in cui il gestore ha comunicato il prezzo.
+{% enddocs %}
+
+{% docs ek_aci_modello %}
+Codice ACI del modello, facoltativo. Vale solo con l'anno: ACI può riassegnare un codice.
+{% enddocs %}
+
+{% docs de_modello_aci %}
+Marca e modello del codice ACI indicato, per controllare di aver scelto quello giusto. Null senza codice.
+{% enddocs %}
+
+{% docs cd_origine_costo_aci %}
+UTENTE se il costo ACI è scritto nello scenario, TABELLA se arriva dal codice del modello.
 {% enddocs %}

@@ -64,6 +64,17 @@ group by all
 order by all;
 ```
 
+## Codice ACI di un modello
+
+Il codice va nella colonna `EK_ACI_MODELLO` dello scenario. Cambia `PANDA` con il tuo modello e controlla l'alimentazione.
+
+```sql
+select EK_ACI_MODELLO, DE_MARCA, DE_MODELLO, DE_ALIMENTAZIONE, IM_COSTO_ACI_EUR_KM
+from rf.RF_COSTO_ACI
+where DE_MODELLO ilike '%PANDA%' and year(DT_VALIDITA_DA) = 2026
+order by DE_MODELLO;
+```
+
 ## Scarti
 
 ```sql

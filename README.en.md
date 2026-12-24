@@ -51,14 +51,14 @@ uv run tco-ingest scenari --file data/scenari.csv
 ./scripts/build.sh
 ```
 
-`l3.MT_TCO_SCENARIO` shows the yearly cost for the company and the net pay lost by the employee.
+`l3.MT_TCO_SCENARIO` shows the yearly cost for the company and the net pay lost by the employee. The ACI cost per km can be typed in, or looked up by writing the ACI model code in `EK_ACI_MODELLO` (ACI open data, CC BY 4.0).
 
 The [Italian README](README.md) also covers history backfill, Airflow and environment variables.
 
 ## Data quality
 
 - 8,663,908 real prices loaded; 0.7% are quarantined with a reason.
-- Cost scenarios: an independent Python script recomputes 14 invented cases (168 values) and matches to the cent in CI.
+- Cost scenarios: an independent Python script recomputes 16 invented cases (208 values) and matches to the cent in CI.
 - Every build checks that input rows equal valid rows plus quarantined rows, and fails when a day exceeds 2% rejects.
 - Regional averages match the ones published by the Ministry within 0.4 euro cents for petrol and diesel, and 1.4 for natural gas (74 values compared).
 

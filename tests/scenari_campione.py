@@ -1,4 +1,7 @@
-"""INVENTED scenarios for tests, CI and `esempi/scenari.csv`. No value comes from a real offer."""
+"""INVENTED scenarios for tests, CI and `esempi/scenari.csv`. No value comes from a real offer.
+
+Only the ACI model code is real: it exercises the lookup in RF_COSTO_ACI.
+"""
 
 import csv
 import sys
@@ -49,6 +52,7 @@ EXAMPLES = {
     "ESEMPIO_BENZINA": {},
     "ESEMPIO_ELETTRICA": ELECTRIC,
     "ESEMPIO_PLUGIN": {**PLUGIN, "IM_TRATTENUTA_EUR": "600"},
+    "ESEMPIO_CODICE_ACI": {"IM_COSTO_ACI_EUR_KM": "", "EK_ACI_MODELLO": "31510"},
 }
 VALID = {
     **EXAMPLES,
@@ -66,6 +70,7 @@ VALID = {
         "NR_CONSUMO_L100KM": "",
         "NR_CONSUMO_KG100KM": "4",
     },
+    "CODICE_E_COSTO": {"IM_COSTO_ACI_EUR_KM": "0.60", "EK_ACI_MODELLO": "31510"},
     "RAL_BASSA": {"IM_RAL_EUR": "21500"},
     "RAL_CUNEO": {"IM_RAL_EUR": "36000"},
     "RAL_FASCIA": {"IM_RAL_EUR": "55000"},
@@ -104,6 +109,13 @@ REJECTED = {
     "X_PERCENTUALE": ({"PC_CONTRIBUTO_DATORE_ALTRO": "90"}, "PERCENTUALE_FUORI_INTERVALLO"),
     "X_REGIONE": ({"CD_REGIONE": "IT-99"}, "REGIONE_SCONOSCIUTA"),
     "X_ALIMENTAZIONE": ({"CD_ALIMENTAZIONE": "VAPORE"}, "ALIMENTAZIONE_SCONOSCIUTA"),
+    "X_ACI_ASSENTE": ({"IM_COSTO_ACI_EUR_KM": ""}, "CAMPO_OBBLIGATORIO_MANCANTE"),
+    "X_ACI_CODICE": ({"EK_ACI_MODELLO": "99999999"}, "MODELLO_ACI_SCONOSCIUTO"),
+    "X_ACI_ANNO": (
+        {"NR_ANNO_IMPOSTA": "2027", "EK_ACI_MODELLO": "31510"},
+        "MODELLO_ACI_SCONOSCIUTO",
+    ),
+    "X_ACI_ELETTRICA": ({**ELECTRIC, "EK_ACI_MODELLO": "31510"}, "ALIMENTAZIONE_INCOERENTE"),
     "X_CARBURANTE": ({"CD_CARBURANTE": "CARBONE"}, "CARBURANTE_SCONOSCIUTO"),
     "X_KM": ({"NR_PERCORRENZA_PRIVATA_KM": "30000"}, "PERCORRENZA_INCOERENTE"),
     "X_DATE": ({"DT_CONCESSIONE": "2025-01-01"}, "DATE_INCOERENTI"),
