@@ -86,6 +86,10 @@ resource "aws_budgets_budget" "mensile" {
   limit_amount = var.budget_mensile_usd
   limit_unit   = "USD"
   time_unit    = "MONTHLY"
+  # Spesa al lordo dei crediti gratuiti: al netto sarebbe zero finché durano.
+  cost_types {
+    include_credit = false
+  }
   notification {
     comparison_operator        = "GREATER_THAN"
     threshold                  = 50
