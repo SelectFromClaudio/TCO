@@ -15,4 +15,4 @@
 
 **Applicato il 24 dicembre 2026:** regola solo HTTPS, pulizia dei caricamenti interrotti, policy della pipeline, budget mensile con avviso.
 
-**Conseguenze.** Il versioning del bucket è spento, quindi lo stato di Terraform non ha versioni precedenti. Il nome del bucket contiene l'ID del progetto AWS: si passa come variabile e non si scrive nel repo. Le credenziali scadono, quindi per un'esecuzione pianificata servirà un ruolo dedicato. Il DAG Airflow non è ancora stato provato con S3.
+**Conseguenze.** Il versioning del bucket è spento, quindi lo stato di Terraform non ha versioni precedenti. Il nome del bucket contiene l'ID del progetto AWS: si passa come variabile e non si scrive nel repo. Le esecuzioni pianificate usano un ruolo dedicato ([ADR-011](ADR-011-dag-per-asset-e-ruolo-dedicato.md)).

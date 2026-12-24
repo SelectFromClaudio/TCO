@@ -69,6 +69,10 @@ Il prefisso **non dipende dal modo in cui la tabella è materializzata** (vista 
  
 ## Job
 Schema del nome: `<LAYER>_<NOME_TABELLA_PRODOTTA>`, per esempio `L0_T_EEA_VEICOLO` e `L1_ODS_EEA_VEICOLO`. Un job produce una sola tabella. Se ne produce di più, si usa il nome del gruppo di asset dell'orchestratore, per esempio `L0_MIMIT`.
+
+Casi risolti:
+- **Job che alimenta le stesse tabelle da un'altra origine:** nome del gruppo più l'origine, per esempio `L0_MIMIT_ARCHIVIO`.
+- **Job che attraversa più layer:** primo e ultimo layer più il nome del progetto, per esempio `L1_L3_TCO`. I suoi task portano il nome del passo: `RF`, `SNAPSHOT`, `L1`, `L2`, `L3`.
  
 ## Abbreviazioni ammesse
 - **Sorgenti:** `EEA`, `EEA_CAMPIONE` (solo test, dati sintetici), `UTENTE` (scenari forniti in CSV), `ACI`, `MIMIT`, `ARERA`, `PUN`, `ACEA`, `UNRAE`, `ISTAT`
