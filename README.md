@@ -80,6 +80,12 @@ uv run ruff check .
 DBT_PROFILES_DIR="$PWD/dbt" TCO_DUCKDB="$PWD/data/tco.duckdb" uv run sqlfluff lint dbt/models dbt/tests dbt/snapshots
 ```
 
+Confronto della mappa delle province con l'elenco ISTAT di oggi (serve la rete, quindi non è in CI):
+
+```bash
+uv run python scripts/confronto_province.py
+```
+
 Airflow, dalla cartella `airflow/`:
 
 ```bash
@@ -128,7 +134,7 @@ Fonti e licenze: [docs/sources.md](docs/sources.md).
 
 - Storia dei prezzi con un buco da ottobre al 21 dicembre 2026: l'archivio del quarto trimestre non è ancora pubblicato.
 - S3 è provato a mano, non ancora da Airflow; MotherDuck non è provato; la policy IAM della pipeline non è ancora assegnata a un ruolo.
-- La mappa provincia → regione è ferma alle 107 province del 2025: mancano le nuove province sarde. I prezzi non ne risentono, perché il MIMIT usa ancora le sigle precedenti.
+- Le province seguono le sigle del MIMIT, precedenti alla riforma sarda del 2026: i risultati per regione sono corretti, quelli per provincia in Sardegna non corrispondono ai confini attuali.
 - Consumi ed emissioni EEA sono valori di omologazione, non reali.
 - TCO: solo anno intero, auto a canone, periodo d'imposta 2026, reddito oltre 15.000 euro. Esclusi addizionali, IRAP, TFR, carichi di famiglia. Non è consulenza fiscale.
 - Acquisto non calcolato: senza valore residuo il costo sarebbe fuorviante.

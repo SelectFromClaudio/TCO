@@ -2,7 +2,7 @@ version: 2
 seeds:
 - name: RF_PROVINCIA
   description: Provincia → regione o provincia autonoma. Compilata a mano; coincide con ISTAT
-    SITUAS al 31/12/2025. Mancano le nuove province sarde del 2026.
+    SITUAS al 24/12/2026 (110 province). Le sigle precedenti restano valide.
   columns:
   - name: CD_PROVINCIA
     description: Sigla.
