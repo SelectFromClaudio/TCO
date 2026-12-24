@@ -6,5 +6,7 @@ cd "$(dirname "$0")/.."
 export AIRFLOW_HOME="${AIRFLOW_HOME:-$PWD/.airflow}"
 export AIRFLOW__CORE__DAGS_FOLDER="$PWD/airflow/dags"
 export AIRFLOW__CORE__LOAD_EXAMPLES=False
+# La pagina web risponde solo a questo computer, non alla rete locale.
+export AIRFLOW__API__HOST="${AIRFLOW__API__HOST:-127.0.0.1}"
 [ $# -gt 0 ] || set -- standalone
 exec uv run --project airflow airflow "$@"
