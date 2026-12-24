@@ -1,0 +1,5 @@
+CD_DETRAZIONE,IM_REDDITO_OLTRE_EUR,IM_REDDITO_FINO_EUR,IM_FISSO_EUR,IM_VARIABILE_EUR,NR_DECIMALE_RAPPORTO,DT_VALIDITA_DA,DT_VALIDITA_A,DE_FONTE,DE_URL_FONTE
+BASE,15000,28000,1910,1190,4,2026-01-01,2026-12-31,TUIR art. 13 c. 1 e 6,https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1986-12-22;917~art13
+BASE,28000,50000,0,1910,4,2026-01-01,2026-12-31,TUIR art. 13 c. 1 e 6,https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1986-12-22;917~art13
+BASE,50000,,0,0,4,2026-01-01,2026-12-31,TUIR art. 13 c. 1 e 6,https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1986-12-22;917~art13
+AUMENTO,25000,35000,65,0,4,2026-01-01,2026-12-31,TUIR art. 13 c. 1.1,https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1986-12-22;917~art13
