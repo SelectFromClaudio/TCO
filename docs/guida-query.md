@@ -1,0 +1,90 @@
+# Guida alle query
+
+Il database è un file DuckDB: niente server, utente o password. Si crea con i comandi del [README](../README.md#come-si-esegue).
+
+```bash
+duckdb -readonly data/tco.duckdb
+```
+
+Con DBeaver o DataGrip la stringa è `jdbc:duckdb:/percorso/TCO/data/tco.duckdb`. Chiudi la connessione prima di rilanciare `scripts/build.sh`: blocca il file.
+
+## Da dove partire
+
+| Schema | Contenuto |
+|---|---|
+| `l3` | Risultati: parti da qui |
+| `rf` | Regole fiscali e classificazioni |
+| `l2` | Passaggi intermedi e scarti (`SC_`) |
+| `l1` | Dati di origine tipizzati |
+
+## Che cosa contiene una tabella
+
+Le descrizioni sono nel database, anche in DBeaver.
+
+```sql
+select schema_name, table_name, comment
+from (
+    select schema_name, table_name, comment from duckdb_tables()
+    union all
+    select schema_name, view_name, comment from duckdb_views() where not internal
+)
+order by schema_name, table_name;
+```
+
+```sql
+select column_name, data_type, comment
+from duckdb_columns()
+where table_name = 'FT_PREZZO_CARBURANTE'
+order by column_index;
+```
+
+## Prezzi
+
+Benzina self per regione, all'ultima rilevazione:
+
+```sql
+select DE_REGIONE, IM_PREZZO_MEDIO_EUR, NR_PREZZO_N, DT_RILEVAZIONE
+from l3.MT_PREZZO_CARBURANTE_REGIONE
+where CD_CARBURANTE = 'BENZINA' and FL_SELF
+order by IM_PREZZO_MEDIO_EUR;
+```
+
+Andamento mensile. La media si calcola da somma e conteggio, mai come media di medie:
+
+```sql
+select
+    d.NR_ANNO,
+    d.NR_MESE,
+    f.CD_CARBURANTE,
+    round(sum(f.IM_PREZZO_SOMMA_EUR) / sum(f.NR_PREZZO_N), 3) as IM_PREZZO_MEDIO_EUR
+from l3.FT_PREZZO_CARBURANTE as f
+inner join l3.DM_DATA as d on f.FK_DATA = d.ID_DATA
+where f.CD_CARBURANTE in ('BENZINA', 'GASOLIO') and f.FL_SELF and f.CD_TIPO_IMPIANTO = 'STRADALE'
+group by all
+order by all;
+```
+
+## Scarti
+
+```sql
+select DE_MOTIVO_SCARTO, count(*) as NR_SCARTO_N
+from l2.SC_ODS_MIMIT_PREZZO_CARBURANTE
+group by DE_MOTIVO_SCARTO
+order by NR_SCARTO_N desc;
+```
+
+## Scenari di TCO
+
+Le tabelle esistono solo dopo aver caricato almeno uno scenario.
+
+```sql
+select CD_SCENARIO, IM_COSTO_AZIENDA_EUR, IM_COSTO_AZIENDA_NETTO_EUR, IM_COSTO_DIPENDENTE_EUR, DE_MOTIVO_ESCLUSIONE
+from l3.MT_TCO_SCENARIO
+order by CD_SCENARIO;
+```
+
+## Attenzione a
+
+- **Unità diverse:** METANO, GNL e LGNC sono al chilo, gli altri al litro (`CD_UNITA_MISURA`).
+- **Self e servito:** filtra sempre `FL_SELF`, o mescoli due prezzi diversi.
+- **Province sarde:** seguono i confini precedenti al 2026.

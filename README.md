@@ -57,6 +57,8 @@ uv run tco-ingest mimit-archive --year 2026 --quarter 3 --name prezzo_alle_8
 uv run tco-ingest mimit-archive --year 2026 --quarter 3 --name anagrafica_impianti_attivi --edges-only
 ```
 
+Per esplorare i dati: [guida alle query](docs/guida-query.md). Le descrizioni di tabelle e colonne sono salvate nel database.
+
 ## Calcolare uno scenario
 
 Copia [esempi/scenari.csv](esempi/scenari.csv) (valori **inventati**) nella cartella `data/`, che git ignora, e inserisci i tuoi. Poi:

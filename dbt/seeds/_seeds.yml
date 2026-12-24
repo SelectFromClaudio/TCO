@@ -54,6 +54,10 @@ seeds:
           values:
           - EUR_L
           - EUR_KG
+  - name: IM_PREZZO_MINIMO_EUR
+    description: Prezzo minimo plausibile; sotto, il prezzo va in quarantena.
+  - name: IM_PREZZO_MASSIMO_EUR
+    description: Prezzo massimo plausibile; sopra, il prezzo va in quarantena.
 - name: RF_REGIME_FRINGE_BENEFIT
   description: Quale regime si applica in base a data di concessione e di ordine. Validità riferita al
     periodo di imposta.
@@ -83,6 +87,14 @@ seeds:
     description: Link alla fonte.
     data_tests:
     - not_null
+  - name: DT_CONCESSIONE_DA
+    description: Prima data di concessione coperta.
+  - name: DT_CONCESSIONE_A
+    description: Ultima data di concessione coperta; vuoto = nessun limite.
+  - name: DT_ORDINE_A
+    description: Ultima data di ordine ammessa; vuoto = nessun limite.
+  - name: DT_VALIDITA_A
+    description: Fine validità; vuoto = ancora in vigore.
   config:
     column_types:
       DT_CONCESSIONE_DA: date
@@ -132,6 +144,18 @@ seeds:
     description: Link alla fonte.
     data_tests:
     - not_null
+  - name: NR_EMISSIONE_CO2_OLTRE_GKM
+    description: Limite inferiore di CO2 in g/km, escluso; vuoto = nessun limite.
+  - name: NR_EMISSIONE_CO2_FINO_GKM
+    description: Limite superiore di CO2 in g/km, incluso; vuoto = nessun limite.
+  - name: NR_PERCORRENZA_CONVENZIONALE_KM
+    description: Chilometri annui convenzionali su cui si calcola il valore.
+  - name: PC_MAGGIORAZIONE_ANZIANITA
+    description: Aumento percentuale per le auto oltre l'anzianità massima.
+  - name: PC_MAGGIORAZIONE_ACCESSORIO
+    description: Aumento percentuale per gli accessori.
+  - name: DT_VALIDITA_A
+    description: Fine validità; vuoto = ancora in vigore.
   config:
     column_types:
       DT_VALIDITA_DA: date

@@ -16,3 +16,69 @@ models:
     data_tests:
     - not_null
     - unique
+  - name: NR_ANNO_IMPOSTA
+    description: "{{ doc('nr_anno_imposta') }}"
+  - name: CD_REGIONE
+    description: "{{ doc('cd_regione') }}"
+  - name: CD_ALIMENTAZIONE
+    description: "{{ doc('cd_alimentazione') }}"
+  - name: CD_CARBURANTE
+    description: "{{ doc('cd_carburante') }}"
+  - name: DT_ORDINE
+    description: "{{ doc('dt_ordine') }}"
+  - name: DT_CONCESSIONE
+    description: "{{ doc('dt_concessione') }}"
+  - name: DT_PRIMA_IMMATRICOLAZIONE
+    description: "{{ doc('dt_prima_immatricolazione') }}"
+  - name: FL_ACCESSORIO
+    description: "{{ doc('fl_accessorio') }}"
+  - name: FL_CARBURANTE_PRIVATO_AZIENDA
+    description: "{{ doc('fl_carburante_privato_azienda') }}"
+  - name: FL_MASSIMALE
+    description: "{{ doc('fl_massimale') }}"
+  - name: FL_FIGLIO_CARICO
+    description: "{{ doc('fl_figlio_carico') }}"
+  - name: NR_EMISSIONE_CO2_GKM
+    description: "{{ doc('nr_emissione_co2_gkm') }}"
+  - name: NR_CONSUMO_L100KM
+    description: "{{ doc('nr_consumo_l100km') }}"
+  - name: NR_CONSUMO_KG100KM
+    description: "{{ doc('nr_consumo_kg100km') }}"
+  - name: NR_CONSUMO_KWH100KM
+    description: "{{ doc('nr_consumo_kwh100km') }}"
+  - name: IM_CANONE_EUR
+    description: "{{ doc('im_canone_eur') }}"
+  - name: IM_ALTRO_COSTO_IMPONIBILE_EUR
+    description: "{{ doc('im_altro_costo_imponibile_eur') }}"
+  - name: IM_ALTRO_COSTO_ESENTE_EUR
+    description: "{{ doc('im_altro_costo_esente_eur') }}"
+  - name: IM_COSTO_ACI_EUR_KM
+    description: "{{ doc('im_costo_aci_eur_km') }}"
+  - name: IM_PREZZO_CARBURANTE_EUR
+    description: "{{ doc('im_prezzo_carburante_eur') }}"
+  - name: IM_PREZZO_ENERGIA_EUR_KWH
+    description: "{{ doc('im_prezzo_energia_eur_kwh') }}"
+  - name: NR_PERCORRENZA_KM
+    description: "{{ doc('nr_percorrenza_km') }}"
+  - name: NR_PERCORRENZA_PRIVATA_KM
+    description: "{{ doc('nr_percorrenza_privata_km') }}"
+  - name: IM_RAL_EUR
+    description: "{{ doc('im_ral_eur') }}"
+  - name: PC_CONTRIBUTO_DIPENDENTE
+    description: "{{ doc('pc_contributo_dipendente') }}"
+  - name: IM_ALTRO_FRINGE_BENEFIT_EUR
+    description: "{{ doc('im_altro_fringe_benefit_eur') }}"
+  - name: IM_TRATTENUTA_EUR
+    description: "{{ doc('im_trattenuta_eur') }}"
+  - name: PC_CONTRIBUTO_DATORE_MASSIMALE
+    description: "{{ doc('pc_contributo_datore_massimale') }}"
+  - name: PC_CONTRIBUTO_DATORE_ALTRO
+    description: "{{ doc('pc_contributo_datore_altro') }}"
+  - name: DT_ESTRAZIONE
+    description: "{{ doc('dt_estrazione') }}"
+  - name: CD_SORGENTE
+    description: "{{ doc('cd_sorgente') }}"
+  - name: CD_RUN
+    description: "{{ doc('cd_run') }}"
+  - name: TS_CARICAMENTO
+    description: "{{ doc('ts_caricamento') }}"

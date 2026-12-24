@@ -8,6 +8,42 @@ models:
     data_tests:
     - not_null
     - unique
+  - name: DT_RILEVAZIONE
+    description: "{{ doc('dt_rilevazione') }}"
+  - name: EK_MIMIT_IMPIANTO
+    description: "{{ doc('ek_mimit_impianto') }}"
+  - name: DE_CARBURANTE
+    description: "{{ doc('de_carburante') }}"
+  - name: IM_PREZZO_EUR
+    description: "{{ doc('im_prezzo_eur') }}"
+  - name: FL_SELF
+    description: "{{ doc('fl_self') }}"
+  - name: TS_COMUNICAZIONE
+    description: "{{ doc('ts_comunicazione') }}"
+  - name: FL_FORMATO_VALIDO
+    description: "{{ doc('fl_formato_valido') }}"
+  - name: CD_HASH_RECORD
+    description: "{{ doc('cd_hash_record') }}"
+  - name: CD_SORGENTE
+    description: "{{ doc('cd_sorgente') }}"
+  - name: CD_RUN
+    description: "{{ doc('cd_run') }}"
+  - name: TS_CARICAMENTO
+    description: "{{ doc('ts_caricamento') }}"
+  - name: FK_IMPIANTO
+    description: "{{ doc('fk_impianto') }}"
+  - name: CD_TIPO_IMPIANTO
+    description: "{{ doc('cd_tipo_impianto') }}"
+  - name: CD_PROVINCIA
+    description: "{{ doc('cd_provincia') }}"
+  - name: CD_REGIONE
+    description: "{{ doc('cd_regione') }}"
+  - name: CD_CARBURANTE
+    description: "{{ doc('cd_carburante') }}"
+  - name: CD_UNITA_MISURA
+    description: "{{ doc('cd_unita_misura') }}"
+  - name: DE_MOTIVO_SCARTO
+    description: "{{ doc('de_motivo_scarto') }}"
 - name: WK_PREZZO_CARBURANTE_GIORNO
   description: Prezzi che hanno superato tutti i controlli.
   columns:
@@ -38,6 +74,34 @@ models:
           - BENZINA_SPECIALE
           - GASOLIO_SPECIALE
           - NON_CLASSIFICATO
+  - name: DT_RILEVAZIONE
+    description: "{{ doc('dt_rilevazione') }}"
+  - name: EK_MIMIT_IMPIANTO
+    description: "{{ doc('ek_mimit_impianto') }}"
+  - name: DE_CARBURANTE
+    description: "{{ doc('de_carburante') }}"
+  - name: IM_PREZZO_EUR
+    description: "{{ doc('im_prezzo_eur') }}"
+  - name: FL_SELF
+    description: "{{ doc('fl_self') }}"
+  - name: TS_COMUNICAZIONE
+    description: "{{ doc('ts_comunicazione') }}"
+  - name: CD_HASH_RECORD
+    description: "{{ doc('cd_hash_record') }}"
+  - name: CD_SORGENTE
+    description: "{{ doc('cd_sorgente') }}"
+  - name: CD_RUN
+    description: "{{ doc('cd_run') }}"
+  - name: TS_CARICAMENTO
+    description: "{{ doc('ts_caricamento') }}"
+  - name: FK_IMPIANTO
+    description: "{{ doc('fk_impianto') }}"
+  - name: CD_TIPO_IMPIANTO
+    description: "{{ doc('cd_tipo_impianto') }}"
+  - name: CD_PROVINCIA
+    description: "{{ doc('cd_provincia') }}"
+  - name: CD_UNITA_MISURA
+    description: "{{ doc('cd_unita_misura') }}"
 - name: SC_ODS_MIMIT_PREZZO_CARBURANTE
   description: Quarantena dei prezzi scartati.
   columns:
@@ -54,3 +118,39 @@ models:
           - COMUNICAZIONE_OBSOLETA
           - IMPIANTO_ASSENTE_IN_ANAGRAFICA
           - PROVINCIA_NON_VALIDA
+  - name: ID_PREZZO_CARBURANTE
+    description: "{{ doc('id_prezzo_carburante') }}"
+  - name: DT_RILEVAZIONE
+    description: "{{ doc('dt_rilevazione') }}"
+  - name: EK_MIMIT_IMPIANTO
+    description: "{{ doc('ek_mimit_impianto') }}"
+  - name: DE_CARBURANTE
+    description: "{{ doc('de_carburante') }}"
+  - name: IM_PREZZO_EUR
+    description: "{{ doc('im_prezzo_eur') }}"
+  - name: FL_SELF
+    description: "{{ doc('fl_self') }}"
+  - name: TS_COMUNICAZIONE
+    description: "{{ doc('ts_comunicazione') }}"
+  - name: FL_FORMATO_VALIDO
+    description: "{{ doc('fl_formato_valido') }}"
+  - name: CD_HASH_RECORD
+    description: "{{ doc('cd_hash_record') }}"
+  - name: CD_SORGENTE
+    description: "{{ doc('cd_sorgente') }}"
+  - name: CD_RUN
+    description: "{{ doc('cd_run') }}"
+  - name: TS_CARICAMENTO
+    description: "{{ doc('ts_caricamento') }}"
+  - name: FK_IMPIANTO
+    description: "{{ doc('fk_impianto') }}"
+  - name: CD_TIPO_IMPIANTO
+    description: "{{ doc('cd_tipo_impianto') }}"
+  - name: CD_PROVINCIA
+    description: "{{ doc('cd_provincia') }}"
+  - name: CD_REGIONE
+    description: "{{ doc('cd_regione') }}"
+  - name: CD_CARBURANTE
+    description: "{{ doc('cd_carburante') }}"
+  - name: CD_UNITA_MISURA
+    description: "{{ doc('cd_unita_misura') }}"

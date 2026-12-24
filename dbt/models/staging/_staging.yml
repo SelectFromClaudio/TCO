@@ -37,6 +37,10 @@ models:
     description: Momento del caricamento.
     data_tests:
     - not_null
+  - name: FL_FORMATO_VALIDO
+    description: "{{ doc('fl_formato_valido') }}"
+  - name: CD_SORGENTE
+    description: "{{ doc('cd_sorgente') }}"
 - name: ODS_MIMIT_IMPIANTO
   description: Anagrafica dei distributori, storicizzata (SCD2).
   columns:
@@ -76,3 +80,19 @@ models:
     description: Momento del caricamento.
     data_tests:
     - not_null
+  - name: DE_BANDIERA
+    description: "{{ doc('de_bandiera') }}"
+  - name: DE_IMPIANTO
+    description: "{{ doc('de_impianto') }}"
+  - name: DE_COMUNE
+    description: "{{ doc('de_comune') }}"
+  - name: NR_LATITUDINE
+    description: "{{ doc('nr_latitudine') }}"
+  - name: NR_LONGITUDINE
+    description: "{{ doc('nr_longitudine') }}"
+  - name: CD_HASH_RECORD
+    description: "{{ doc('cd_hash_record') }}"
+  - name: CD_SORGENTE
+    description: "{{ doc('cd_sorgente') }}"
+  - name: CD_RUN
+    description: "{{ doc('cd_run') }}"
