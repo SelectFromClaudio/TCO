@@ -78,6 +78,13 @@ export TCO_DATI=s3://NOME-BUCKET DBT_TARGET=s3
 ./scripts/con_aws.sh ./scripts/build.sh
 ```
 
+Terraform, dalla cartella `infra/terraform/` (variabili in un file `.tfvars` non versionato). `con_aws.sh` serve anche qui, perché il backend S3 non legge i profili di `aws login`:
+
+```bash
+../../scripts/con_aws.sh terraform init -backend-config=bucket=NOME-BUCKET
+../../scripts/con_aws.sh terraform plan
+```
+
 Variabili d'ambiente: `TCO_DATI` (cartella o `s3://...`; se locale, percorso assoluto), `TCO_DUCKDB` (file del database), `DBT_TARGET`, `MOTHERDUCK_TOKEN`.
 
 ## Qualità dei dati
@@ -101,7 +108,7 @@ Fonti e licenze: [docs/sources.md](docs/sources.md).
 ## Limiti noti
 
 - Storia dei prezzi con un buco da ottobre al 21 dicembre 2026: l'archivio del quarto trimestre non è ancora pubblicato.
-- S3 è provato a mano, non ancora da Airflow; MotherDuck non è provato; Terraform non è mai stato applicato.
+- S3 è provato a mano, non ancora da Airflow; MotherDuck non è provato; la policy IAM della pipeline non è ancora assegnata a un ruolo.
 - La mappa provincia → regione va confrontata con ISTAT.
 - Consumi ed emissioni EEA sono valori di omologazione, non reali.
 - Fuori ambito per scelta: valori residui, stima dei canoni, classifiche di convenienza.

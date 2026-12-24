@@ -53,7 +53,7 @@ The [Italian README](README.md) also covers history backfill, Airflow and enviro
 ## Known limits
 
 - Price history has a gap from October to 21 December 2026: the fourth quarter archive is not published yet.
-- Reading and writing raw data on S3 has been tested by hand, not yet from Airflow; MotherDuck is untested; Terraform has never been applied.
+- Reading and writing raw data on S3 has been tested by hand, not yet from Airflow; MotherDuck is untested; the pipeline IAM policy is not attached to a role yet.
 - The province to region map still needs a check against the official ISTAT list.
 - Out of scope by choice: residual values, lease price estimates, purchase rankings.
 

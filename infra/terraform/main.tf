@@ -1,5 +1,11 @@
 terraform {
-  required_version = ">= 1.9"
+  required_version = ">= 1.10"
+  # Il bucket contiene l'ID del progetto AWS: si passa con -backend-config.
+  backend "s3" {
+    key          = "terraform/tco.tfstate"
+    region       = "eu-north-1"
+    use_lockfile = true
+  }
   required_providers {
     aws = {
       source  = "hashicorp/aws"
@@ -62,9 +68,9 @@ data "aws_iam_policy_document" "pipeline" {
     resources = [data.aws_s3_bucket.dati.arn]
   }
   statement {
-    # L0 è append-only: la pipeline non può cancellare.
+    # L0 è append-only: la pipeline non può cancellare. Lo stato di Terraform resta escluso.
     actions   = ["s3:GetObject", "s3:PutObject"]
-    resources = ["${data.aws_s3_bucket.dati.arn}/*"]
+    resources = ["${data.aws_s3_bucket.dati.arn}/raw/*"]
   }
 }
 
