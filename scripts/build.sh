@@ -5,13 +5,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export DBT_PROFILES_DIR="$PWD/dbt"
-ultima="$(uv run python scripts/ultima_estrazione.py)"
+giorni="$(uv run python scripts/estrazioni_da_storicizzare.py)"
 cd dbt
 uv run dbt seed
-for cartella in "${TCO_DATI:-../data}"/raw/T_MIMIT_IMPIANTO/DT_ESTRAZIONE=*; do
-  giorno="${cartella##*=}"
-  if [[ "$giorno" > "$ultima" ]]; then
-    uv run dbt snapshot --vars "{data_estrazione_impianto: \"$giorno\"}"
-  fi
+for giorno in $giorni; do
+  uv run dbt snapshot --vars "{data_estrazione_impianto: \"$giorno\"}"
 done
 uv run dbt build "$@"

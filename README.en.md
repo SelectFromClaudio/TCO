@@ -46,14 +46,14 @@ The [Italian README](README.md) also covers history backfill, Airflow and enviro
 
 ## Data quality
 
-- 8,571,001 real prices loaded; 0.7% are quarantined with a reason.
+- 8,663,908 real prices loaded; 0.7% are quarantined with a reason.
 - Every build checks that input rows equal valid rows plus quarantined rows, and fails when a day exceeds 2% rejects.
 - Regional averages match the ones published by the Ministry within 0.4 euro cents for petrol and diesel, and 1.4 for natural gas (74 values compared).
 
 ## Known limits
 
 - Price history has a gap from October to 21 December 2026: the fourth quarter archive is not published yet.
-- S3 and MotherDuck are configured but untested; Terraform has never been applied.
+- Reading and writing raw data on S3 has been tested by hand, not yet from Airflow; MotherDuck is untested; Terraform has never been applied.
 - The province to region map still needs a check against the official ISTAT list.
 - Out of scope by choice: residual values, lease price estimates, purchase rankings.
 

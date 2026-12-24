@@ -1,3 +1,8 @@
+variable "bucket" {
+  type        = string
+  description = "Nome del bucket esistente per i dati"
+}
+
 variable "regione" {
   type    = string
   default = "eu-north-1"

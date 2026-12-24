@@ -61,7 +61,7 @@ Test e lint:
 ```bash
 uv run pytest
 uv run ruff check .
-DBT_PROFILES_DIR=dbt uv run sqlfluff lint dbt/models dbt/tests dbt/snapshots
+DBT_PROFILES_DIR="$PWD/dbt" TCO_DUCKDB="$PWD/data/tco.duckdb" uv run sqlfluff lint dbt/models dbt/tests dbt/snapshots
 ```
 
 Airflow, dalla cartella `airflow/`:
@@ -70,11 +70,19 @@ Airflow, dalla cartella `airflow/`:
 AIRFLOW__CORE__DAGS_FOLDER="$PWD/dags" uv run airflow standalone
 ```
 
+Con L0 su S3 (serve un profilo della AWS CLI, predefinito `tco`):
+
+```bash
+export TCO_DATI=s3://NOME-BUCKET DBT_TARGET=s3
+./scripts/con_aws.sh uv run tco-ingest mimit-daily
+./scripts/con_aws.sh ./scripts/build.sh
+```
+
 Variabili d'ambiente: `TCO_DATI` (cartella o `s3://...`; se locale, percorso assoluto), `TCO_DUCKDB` (file del database), `DBT_TARGET`, `MOTHERDUCK_TOKEN`.
 
 ## Qualità dei dati
 
-- 8.571.001 prezzi reali caricati (1 luglio – 30 settembre 2026 e 22 dicembre 2026); lo 0,7% è in quarantena con il motivo.
+- 8.663.908 prezzi reali caricati (1 luglio – 30 settembre 2026, 22 e 23 dicembre 2026); lo 0,7% è in quarantena con il motivo.
 - Righe in ingresso = righe valide + quarantena, verificato a ogni build. Oltre il 2% di scarti in un giorno il build fallisce.
 - Confronto con le medie regionali pubblicate dal MIMIT il 23 dicembre 2026: 74 valori confrontati, scarto massimo 0,4 centesimi per benzina e gasolio, 1,4 per il metano. Restano fuori Trento e Bolzano, per un nome diverso nella pagina.
 
@@ -86,13 +94,14 @@ Variabili d'ambiente: `TCO_DATI` (cartella o `s3://...`; se locale, percorso ass
 4. [EEA offline](docs/decisions/ADR-004-eea-offline.md)
 5. [Regole fiscali nei seed](docs/decisions/ADR-005-regole-fiscali-nei-seed.md)
 6. [Costo ACI come input](docs/decisions/ADR-006-costo-aci-come-input.md)
+7. [L0 su S3](docs/decisions/ADR-007-l0-su-s3.md)
 
 Fonti e licenze: [docs/sources.md](docs/sources.md).
 
 ## Limiti noti
 
 - Storia dei prezzi con un buco da ottobre al 21 dicembre 2026: l'archivio del quarto trimestre non è ancora pubblicato.
-- S3 e MotherDuck sono configurati ma non provati; Terraform non è mai stato applicato.
+- S3 è provato a mano, non ancora da Airflow; MotherDuck non è provato; Terraform non è mai stato applicato.
 - La mappa provincia → regione va confrontata con ISTAT.
 - Consumi ed emissioni EEA sono valori di omologazione, non reali.
 - Fuori ambito per scelta: valori residui, stima dei canoni, classifiche di convenienza.

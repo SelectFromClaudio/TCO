@@ -29,6 +29,12 @@ class RawStore:
         selector = pafs.FileSelector(directory, allow_not_found=True)
         return [f.path for f in self.fs.get_file_info(selector) if f.path.endswith(".parquet")]
 
+    def extraction_dates(self, table: str) -> list[str]:
+        """Dates with at least one run, oldest first."""
+        selector = pafs.FileSelector(f"{self.base}/{table}", allow_not_found=True, recursive=True)
+        paths = [f.path for f in self.fs.get_file_info(selector) if f.path.endswith(".parquet")]
+        return sorted({p.split("DT_ESTRAZIONE=")[1].split("/")[0] for p in paths})
+
     def latest_hash(self, table: str, extraction_date: date) -> str | None:
         """Content hash of the newest run: run ids sort chronologically."""
         files = sorted(self._files(self._partition(table, extraction_date)))
@@ -44,10 +50,14 @@ class RawStore:
         if self.latest_hash(table, extraction_date) == content_hash:
             return False
         partition = self._partition(table, extraction_date)
-        self.fs.create_dir(partition, recursive=True)
         stamped = data.replace_schema_metadata({HASH_KEY: content_hash.encode()})
-        # The temporary name keeps an interrupted local write out of the *.parquet glob.
         final = f"{partition}/{run_id}.parquet"
+        if not isinstance(self.fs, pafs.LocalFileSystem):
+            # An S3 object appears only when complete: no temporary name, no delete permission.
+            pq.write_table(stamped, final, filesystem=self.fs, compression="zstd")
+            return True
+        # The temporary name keeps an interrupted local write out of the *.parquet glob.
+        self.fs.create_dir(partition, recursive=True)
         pq.write_table(stamped, f"{final}.tmp", filesystem=self.fs, compression="zstd")
         self.fs.move(f"{final}.tmp", final)
         return True

@@ -16,28 +16,38 @@ provider "aws" {
   }
 }
 
-resource "aws_s3_bucket" "dati" {
-  bucket_prefix = "tco-dati-"
+# Il bucket esiste già ed è stato creato a mano: Terraform lo legge, non lo gestisce.
+# Accesso pubblico bloccato e cifratura SSE-S3 sono già attivi.
+data "aws_s3_bucket" "dati" {
+  bucket = var.bucket
 }
 
-resource "aws_s3_bucket_public_access_block" "dati" {
-  bucket                  = aws_s3_bucket.dati.id
-  block_public_acls       = true
-  block_public_policy     = true
-  ignore_public_acls      = true
-  restrict_public_buckets = true
-}
-
-resource "aws_s3_bucket_server_side_encryption_configuration" "dati" {
-  bucket = aws_s3_bucket.dati.id
-  rule {
-    apply_server_side_encryption_by_default { sse_algorithm = "AES256" }
+data "aws_iam_policy_document" "solo_https" {
+  statement {
+    sid       = "DenyInsecureTransport"
+    effect    = "Deny"
+    actions   = ["s3:*"]
+    resources = [data.aws_s3_bucket.dati.arn, "${data.aws_s3_bucket.dati.arn}/*"]
+    principals {
+      type        = "*"
+      identifiers = ["*"]
+    }
+    condition {
+      test     = "Bool"
+      variable = "aws:SecureTransport"
+      values   = ["false"]
+    }
   }
+}
+
+resource "aws_s3_bucket_policy" "solo_https" {
+  bucket = data.aws_s3_bucket.dati.id
+  policy = data.aws_iam_policy_document.solo_https.json
 }
 
 # I caricamenti interrotti occupano spazio senza comparire nel bucket.
 resource "aws_s3_bucket_lifecycle_configuration" "dati" {
-  bucket = aws_s3_bucket.dati.id
+  bucket = data.aws_s3_bucket.dati.id
   rule {
     id     = "caricamenti-incompleti"
     status = "Enabled"
@@ -49,12 +59,12 @@ resource "aws_s3_bucket_lifecycle_configuration" "dati" {
 data "aws_iam_policy_document" "pipeline" {
   statement {
     actions   = ["s3:ListBucket"]
-    resources = [aws_s3_bucket.dati.arn]
+    resources = [data.aws_s3_bucket.dati.arn]
   }
   statement {
-    # DeleteObject serve alla rinomina del file temporaneo dopo la scrittura.
-    actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
-    resources = ["${aws_s3_bucket.dati.arn}/*"]
+    # L0 è append-only: la pipeline non può cancellare.
+    actions   = ["s3:GetObject", "s3:PutObject"]
+    resources = ["${data.aws_s3_bucket.dati.arn}/*"]
   }
 }
 

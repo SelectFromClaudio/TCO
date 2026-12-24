@@ -37,6 +37,8 @@ def test_same_content_is_loaded_once_and_changes_are_appended(tmp_path):
     assert results == [True, False, True]
     files = sorted(p.name for p in tmp_path.rglob("*") if p.is_file())
     assert files == ["r1.parquet", "r3.parquet"]
+    assert store.extraction_dates("T_MIMIT_PREZZO_CARBURANTE") == ["2026-06-01"]
+    assert store.extraction_dates("T_ASSENTE") == []
 
 
 @pytest.mark.parametrize("content", [b"<html>errore</html>", b"Estrazione del 2026-06-01\na\n1\n"])
