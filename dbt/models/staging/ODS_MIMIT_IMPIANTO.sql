@@ -1,0 +1,20 @@
+{{ config(materialized='view') }}
+
+select
+    ID_IMPIANTO,
+    EK_MIMIT_IMPIANTO,
+    DE_BANDIERA,
+    CD_TIPO_IMPIANTO,
+    DE_IMPIANTO,
+    DE_COMUNE,
+    CD_PROVINCIA,
+    NR_LATITUDINE,
+    NR_LONGITUDINE,
+    TS_VALIDITA_DA::date as DT_VALIDITA_DA,
+    TS_VALIDITA_A::date as DT_VALIDITA_A,
+    TS_VALIDITA_A is null as FL_CORRENTE,
+    CD_HASH_RECORD,
+    CD_SORGENTE,
+    CD_RUN,
+    TS_CARICAMENTO
+from {{ ref('ODS_MIMIT_IMPIANTO_STORICO') }}

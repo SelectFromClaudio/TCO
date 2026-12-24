@@ -1,0 +1,49 @@
+version: 2
+models:
+- name: WK_SCENARIO_CONTROLLO
+  description: "Scenari con l'esito dei controlli sull'input."
+  config:
+    enabled: "{{ env_var('TCO_SCENARI_ATTIVI', 'false') == 'true' }}"
+  columns:
+  - name: DE_MOTIVO_SCARTO
+    description: Null se lo scenario è utilizzabile.
+- name: SC_ODS_UTENTE_SCENARIO
+  description: 'Quarantena degli scenari non utilizzabili.'
+  config:
+    enabled: "{{ env_var('TCO_SCENARI_ATTIVI', 'false') == 'true' }}"
+  columns:
+  - name: DE_MOTIVO_SCARTO
+    description: Primo controllo non superato.
+    data_tests:
+    - not_null
+- name: WK_SCENARIO_FRINGE_BENEFIT
+  description: 'Valore del fringe benefit e quota imponibile dopo la soglia di esenzione.'
+  config:
+    enabled: "{{ env_var('TCO_SCENARI_ATTIVI', 'false') == 'true' }}"
+  columns:
+  - name: CD_SCENARIO
+    description: Codice dello scenario.
+    data_tests:
+    - not_null
+    - unique
+  - name: IM_FRINGE_BENEFIT_EUR
+    description: Valore dell'auto al netto della trattenuta; null se nessun regime è applicabile.
+  - name: IM_IMPONIBILE_SENZA_AUTO_EUR
+    description: Fringe benefit imponibili senza l'auto.
+  - name: IM_IMPONIBILE_CON_AUTO_EUR
+    description: Fringe benefit imponibili con l'auto.
+- name: WK_SCENARIO_NETTO
+  description: "Netto annuo dello stesso dipendente con e senza l'auto."
+  config:
+    enabled: "{{ env_var('TCO_SCENARI_ATTIVI', 'false') == 'true' }}"
+  columns:
+  - name: CD_SCENARIO
+    description: Codice dello scenario.
+    data_tests:
+    - not_null
+  - name: FL_AUTO
+    description: "True: con l'auto."
+    data_tests:
+    - not_null
+  - name: IM_NETTO_EUR
+    description: Netto in denaro prima della trattenuta.

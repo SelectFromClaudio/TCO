@@ -1,0 +1,4 @@
+CD_REGIME,NR_PRIORITA,DT_CONCESSIONE_DA,DT_CONCESSIONE_A,DT_ORDINE_A,DT_VALIDITA_DA,DT_VALIDITA_A,DE_FONTE,DE_URL_FONTE
+EMISSIONI,1,2020-07-01,2024-12-31,,2026-01-01,,D.Lgs. 7 agosto 2026 n. 148 art. 2 c. 3 (L. 207/2024 art. 1 c. 48-bis),https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2026;148~art2
+EMISSIONI,1,2025-01-01,2025-12-31,2024-12-31,2026-01-01,,D.Lgs. 7 agosto 2026 n. 148 art. 2 c. 3 (L. 207/2024 art. 1 c. 48-bis),https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2026;148~art2
+ALIMENTAZIONE,2,2025-01-01,,,2026-01-01,,D.Lgs. 7 agosto 2026 n. 148 art. 2 c. 1 e 5 (TUIR art. 51 c. 4 lett. a),https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2026;148~art2

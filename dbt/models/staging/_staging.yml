@@ -1,0 +1,78 @@
+version: 2
+models:
+- name: ODS_MIMIT_PREZZO_CARBURANTE
+  description: Prezzi comunicati dai distributori, tipizzati. Una riga per impianto, carburante, modalità
+    e giorno.
+  columns:
+  - name: ID_PREZZO_CARBURANTE
+    description: Chiave surrogata.
+    data_tests:
+    - not_null
+    - unique
+  - name: DT_RILEVAZIONE
+    description: 'Data dell''estrazione MIMIT: prezzi in vigore alle 8.'
+    data_tests:
+    - not_null
+  - name: EK_MIMIT_IMPIANTO
+    description: Identificativo dell'impianto nella sorgente.
+    data_tests:
+    - not_null
+  - name: DE_CARBURANTE
+    description: Descrizione del carburante come comunicata dal gestore.
+  - name: IM_PREZZO_EUR
+    description: Prezzo; l'unità dipende dal carburante (vedi RF_CARBURANTE).
+  - name: FL_SELF
+    description: Vero per il self service.
+  - name: TS_COMUNICAZIONE
+    description: Momento in cui il gestore ha comunicato il prezzo.
+  - name: CD_HASH_RECORD
+    description: Hash della riga sorgente.
+    data_tests:
+    - not_null
+  - name: CD_RUN
+    description: Run di estrazione.
+    data_tests:
+    - not_null
+  - name: TS_CARICAMENTO
+    description: Momento del caricamento.
+    data_tests:
+    - not_null
+- name: ODS_MIMIT_IMPIANTO
+  description: Anagrafica dei distributori, storicizzata (SCD2).
+  columns:
+  - name: ID_IMPIANTO
+    description: Chiave surrogata della versione.
+    data_tests:
+    - not_null
+    - unique
+  - name: EK_MIMIT_IMPIANTO
+    description: Identificativo dell'impianto nella sorgente.
+    data_tests:
+    - not_null
+  - name: CD_TIPO_IMPIANTO
+    description: STRADALE o AUTOSTRADALE.
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - STRADALE
+          - AUTOSTRADALE
+  - name: CD_PROVINCIA
+    description: Sigla della provincia.
+    data_tests:
+    - not_null
+  - name: DT_VALIDITA_DA
+    description: Inizio validità della versione.
+    data_tests:
+    - not_null
+  - name: DT_VALIDITA_A
+    description: Fine validità (esclusa); null se corrente.
+  - name: FL_CORRENTE
+    description: Vero per la versione corrente.
+    data_tests:
+    - not_null
+  - name: TS_CARICAMENTO
+    description: Momento del caricamento.
+    data_tests:
+    - not_null

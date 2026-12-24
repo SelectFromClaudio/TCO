@@ -1,0 +1,18 @@
+version: 2
+models:
+- name: ODS_UTENTE_SCENARIO
+  description: "Scenari dell'utente, tipizzati. Di ogni scenario resta l'ultima run che lo contiene."
+  config:
+    enabled: "{{ env_var('TCO_SCENARI_ATTIVI', 'false') == 'true' }}"
+  columns:
+  - name: CD_SCENARIO
+    description: Codice dello scenario, scelto dall'utente. Mai un nome di persona.
+  - name: FL_VALORE_ILLEGGIBILE
+    description: Almeno un campo scritto non è interpretabile.
+    data_tests:
+    - not_null
+  - name: NR_RIGA
+    description: Numero di riga tecnico.
+    data_tests:
+    - not_null
+    - unique

@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+data/
+*.duckdb*
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+logs/
+.terraform/
+*.tfstate*
+*.tfvars
+.env
+.airflow/
+dbt/.user.yml

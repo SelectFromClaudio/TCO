@@ -1,0 +1,106 @@
+version: 2
+models:
+- name: MT_TCO_SCENARIO
+  description: "Costo annuo di un'auto a canone in uso promiscuo, per l'azienda e per il dipendente. Una riga per scenario. Canone, costi e retribuzione sono input dell'utente. Non è una classifica né una consulenza fiscale: addizionali, IRAP, TFR e carichi di famiglia sono esclusi."
+  config:
+    enabled: "{{ env_var('TCO_SCENARI_ATTIVI', 'false') == 'true' }}"
+  columns:
+  - name: ID_TCO_SCENARIO
+    description: Chiave surrogata.
+    data_tests:
+    - not_null
+    - unique
+  - name: CD_SCENARIO
+    description: Codice scelto dall'utente.
+    data_tests:
+    - not_null
+    - unique
+  - name: NR_ANNO_IMPOSTA
+    description: Anno d'imposta. Tutti gli importi sono annui.
+    data_tests:
+    - not_null
+  - name: FK_REGIONE
+    description: Regione usata per il prezzo del carburante.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('DM_REGIONE')
+          field: ID_REGIONE
+  - name: CD_REGIONE
+    description: Codice ISO 3166-2 della regione.
+    data_tests:
+    - not_null
+  - name: CD_ALIMENTAZIONE
+    description: ELETTRICA, PLUGIN o ALTRA.
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values: [ELETTRICA, PLUGIN, ALTRA]
+  - name: CD_CARBURANTE
+    description: Carburante; null per le elettriche.
+  - name: NR_PERCORRENZA_KM
+    description: Chilometri annui totali.
+    data_tests:
+    - not_null
+  - name: NR_PERCORRENZA_PRIVATA_KM
+    description: Di cui privati.
+    data_tests:
+    - not_null
+  - name: IM_RAL_EUR
+    description: Retribuzione annua lorda. Dato personale se riconducibile a una persona.
+    data_tests:
+    - not_null
+  - name: CD_REGIME
+    description: 'Regime del fringe benefit: EMISSIONI o ALIMENTAZIONE.'
+  - name: IM_FRINGE_BENEFIT_EUR
+    description: Valore convenzionale dell'auto, al netto della trattenuta.
+  - name: IM_FRINGE_IMPONIBILE_EUR
+    description: Imponibile in più causato dall'auto. È zero sotto la soglia di esenzione; può superare il valore dell'auto se rende imponibili anche gli altri benefit.
+  - name: IM_PREZZO_CARBURANTE_USATO_EUR
+    description: "Prezzo IVA inclusa: dell'utente oppure medio regionale. L'unità è in CD_UNITA_MISURA."
+  - name: CD_UNITA_MISURA
+    description: EUR_L o EUR_KG; null per le elettriche.
+  - name: DT_RILEVAZIONE_PREZZO
+    description: Data del prezzo regionale; null se il prezzo è dell'utente.
+  - name: IM_COSTO_ENERGIA_EUR_KM
+    description: Carburante ed elettricità per chilometro, IVA inclusa.
+  - name: IM_CANONE_EUR
+    description: Canone annuo senza IVA, input.
+    data_tests:
+    - not_null
+  - name: IM_ALTRO_COSTO_EUR
+    description: Altri costi annui senza IVA, input.
+    data_tests:
+    - not_null
+  - name: IM_ENERGIA_AZIENDA_EUR
+    description: Energia pagata dall'azienda, senza IVA.
+  - name: IM_IVA_INDETRAIBILE_EUR
+    description: IVA che resta un costo.
+  - name: IM_CONTRIBUTO_DATORE_EUR
+    description: Contributi del datore dovuti all'auto.
+  - name: IM_TRATTENUTA_EUR
+    description: Trattenuta annua al dipendente, input.
+    data_tests:
+    - not_null
+  - name: IM_COSTO_AZIENDA_EUR
+    description: "Costo annuo per l'azienda prima delle imposte: canone + altri costi + energia + IVA indetraibile + contributi − trattenuta."
+  - name: IM_RISPARMIO_IRES_EUR
+    description: IRES risparmiata. Presuppone un utile imponibile; IRAP esclusa.
+  - name: IM_COSTO_AZIENDA_NETTO_EUR
+    description: Costo azienda meno il risparmio IRES.
+  - name: IM_NETTO_SENZA_AUTO_EUR
+    description: Netto annuo senza l'auto.
+  - name: IM_NETTO_CON_AUTO_EUR
+    description: Netto annuo con l'auto, dopo la trattenuta.
+  - name: IM_COSTO_DIPENDENTE_EUR
+    description: Netto perso dal dipendente per avere l'auto, trattenuta compresa. Può essere leggermente negativo vicino a 20.000 e 25.000 euro di reddito, dove scattano detrazioni più alte.
+  - name: IM_ENERGIA_DIPENDENTE_EUR
+    description: Energia per i chilometri privati a carico del dipendente, IVA inclusa. Non è compresa in IM_COSTO_DIPENDENTE_EUR.
+  - name: DE_MOTIVO_ESCLUSIONE
+    description: Perché uno o più risultati sono null. Null se il calcolo è completo.
+  - name: TS_CARICAMENTO
+    description: Momento del calcolo.
+    data_tests:
+    - not_null

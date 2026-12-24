@@ -1,0 +1,23 @@
+# Nessuna credenziale qui: MotherDuck e S3 leggono le variabili d'ambiente.
+tco:
+  target: "{{ env_var('DBT_TARGET', 'locale') }}"
+  outputs:
+    locale:
+      type: duckdb
+      path: "{{ env_var('TCO_DUCKDB', '../data/tco.duckdb') }}"
+      threads: 4
+    s3: # L0 su S3, database locale; credenziali temporanee da scripts/con_aws.sh
+      type: duckdb
+      path: "{{ env_var('TCO_DUCKDB', '../data/tco_s3.duckdb') }}"
+      threads: 4
+      extensions: [httpfs]
+      secrets:
+        - type: s3
+          region: "{{ env_var('AWS_REGION', 'eu-north-1') }}"
+          key_id: "{{ env_var('AWS_ACCESS_KEY_ID', '') }}"
+          secret: "{{ env_var('AWS_SECRET_ACCESS_KEY', '') }}"
+          session_token: "{{ env_var('AWS_SESSION_TOKEN', '') }}"
+    motherduck: # non ancora provato: vedi ADR-001
+      type: duckdb
+      path: "md:tco?motherduck_token={{ env_var('MOTHERDUCK_TOKEN', '') }}"
+      threads: 4

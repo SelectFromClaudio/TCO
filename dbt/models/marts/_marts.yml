@@ -1,0 +1,232 @@
+version: 2
+models:
+- name: DM_REGIONE
+  description: Regioni italiane. Le province autonome di Trento e Bolzano sono due voci distinte, quindi
+    21 righe.
+  columns:
+  - name: ID_REGIONE
+    description: Chiave surrogata.
+    data_tests:
+    - not_null
+    - unique
+  - name: CD_REGIONE
+    description: Codice ISO 3166-2, per esempio IT-25.
+    data_tests:
+    - not_null
+    - unique
+  - name: DE_REGIONE
+    description: Nome della regione.
+    data_tests:
+    - not_null
+  - name: TS_CARICAMENTO
+    description: Momento del caricamento.
+    data_tests:
+    - not_null
+- name: DM_DATA
+  description: Calendario giornaliero.
+  columns:
+  - name: ID_DATA
+    description: Chiave nel formato AAAAMMGG.
+    data_tests:
+    - not_null
+    - unique
+  - name: DT_GIORNO
+    description: Data.
+    data_tests:
+    - not_null
+    - unique
+  - name: NR_ANNO
+    description: Anno.
+    data_tests:
+    - not_null
+  - name: NR_TRIMESTRE
+    description: Trimestre, da 1 a 4.
+    data_tests:
+    - not_null
+  - name: NR_MESE
+    description: Mese, da 1 a 12.
+    data_tests:
+    - not_null
+  - name: NR_GIORNO_SETTIMANA
+    description: 'Giorno ISO: 1 è lunedì.'
+    data_tests:
+    - not_null
+  - name: TS_CARICAMENTO
+    description: Momento del caricamento.
+    data_tests:
+    - not_null
+- name: FT_PREZZO_CARBURANTE
+  description: Prezzi giornalieri per provincia, carburante, modalità e tipo di impianto. Per medie su
+    più righe usare IM_PREZZO_SOMMA_EUR / NR_PREZZO_N, mai la media di IM_PREZZO_MEDIO_EUR.
+  columns:
+  - name: ID_PREZZO_CARBURANTE_PROVINCIA
+    description: Chiave surrogata.
+    data_tests:
+    - not_null
+    - unique
+  - name: FK_DATA
+    description: Collegamento a DM_DATA.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('DM_DATA')
+          field: ID_DATA
+  - name: FK_REGIONE
+    description: Collegamento a DM_REGIONE.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('DM_REGIONE')
+          field: ID_REGIONE
+  - name: DT_RILEVAZIONE
+    description: Giorno del prezzo.
+    data_tests:
+    - not_null
+  - name: CD_PROVINCIA
+    description: Sigla della provincia.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('RF_PROVINCIA')
+          field: CD_PROVINCIA
+  - name: CD_CARBURANTE
+    description: Tipo di carburante. BENZINA e GASOLIO sono i prodotti standard; le versioni premium stanno
+      in *_SPECIALE.
+    data_tests:
+    - not_null
+    - &id001
+      accepted_values:
+        arguments:
+          values:
+          - BENZINA
+          - GASOLIO
+          - GPL
+          - METANO
+          - GNL
+          - LGNC
+          - HVO
+          - BENZINA_SPECIALE
+          - GASOLIO_SPECIALE
+          - NON_CLASSIFICATO
+  - name: CD_UNITA_MISURA
+    description: 'Unità del prezzo: EUR_L (al litro) o EUR_KG (al chilo, per METANO, GNL e LGNC). Non
+      confrontare prezzi con unità diverse.'
+    data_tests:
+    - not_null
+    - &id002
+      accepted_values:
+        arguments:
+          values:
+          - EUR_L
+          - EUR_KG
+  - name: FL_SELF
+    description: Vero per il self service, falso per il servito.
+    data_tests:
+    - not_null
+  - name: CD_TIPO_IMPIANTO
+    description: STRADALE o AUTOSTRADALE.
+    data_tests:
+    - not_null
+  - name: IM_PREZZO_MEDIO_EUR
+    description: Media semplice tra gli impianti.
+    data_tests:
+    - not_null
+    - intervallo:
+        arguments:
+          minimo: 0.4
+          massimo: 4
+  - name: IM_PREZZO_MEDIANO_EUR
+    description: Mediana tra gli impianti.
+    data_tests:
+    - not_null
+    - intervallo:
+        arguments:
+          minimo: 0.4
+          massimo: 4
+  - name: IM_PREZZO_SOMMA_EUR
+    description: Somma dei prezzi, solo per calcolare medie pesate.
+    data_tests:
+    - not_null
+  - name: NR_PREZZO_N
+    description: Numero di prezzi rilevati.
+    data_tests:
+    - not_null
+    - intervallo:
+        arguments:
+          minimo: 1
+          massimo: 100000
+  - name: TS_CARICAMENTO
+    description: Momento del caricamento.
+    data_tests:
+    - not_null
+- name: MT_PREZZO_CARBURANTE_REGIONE
+  description: Prezzo medio per regione all'ultima rilevazione disponibile, sola rete stradale (autostrade
+    escluse).
+  columns:
+  - name: ID_PREZZO_CARBURANTE_REGIONE
+    description: Chiave surrogata.
+    data_tests:
+    - not_null
+    - unique
+  - name: FK_REGIONE
+    description: Collegamento a DM_REGIONE.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('DM_REGIONE')
+          field: ID_REGIONE
+  - name: CD_REGIONE
+    description: Codice ISO 3166-2.
+    data_tests:
+    - not_null
+  - name: DE_REGIONE
+    description: Nome della regione.
+    data_tests:
+    - not_null
+  - name: CD_CARBURANTE
+    description: Tipo di carburante. BENZINA e GASOLIO sono i prodotti standard; le versioni premium stanno
+      in *_SPECIALE.
+    data_tests:
+    - not_null
+    - *id001
+  - name: CD_UNITA_MISURA
+    description: 'Unità del prezzo: EUR_L (al litro) o EUR_KG (al chilo, per METANO, GNL e LGNC). Non
+      confrontare prezzi con unità diverse.'
+    data_tests:
+    - not_null
+    - *id002
+  - name: FL_SELF
+    description: Vero per il self service, falso per il servito.
+    data_tests:
+    - not_null
+  - name: DT_RILEVAZIONE
+    description: Giorno a cui si riferisce il prezzo.
+    data_tests:
+    - not_null
+  - name: IM_PREZZO_MEDIO_EUR
+    description: Media pesata sul numero di prezzi.
+    data_tests:
+    - not_null
+    - intervallo:
+        arguments:
+          minimo: 0.4
+          massimo: 4
+  - name: NR_PREZZO_N
+    description: 'Numero di prezzi nella media: con pochi prezzi il valore è poco rappresentativo.'
+    data_tests:
+    - not_null
+  - name: TS_CARICAMENTO
+    description: Momento del caricamento.
+    data_tests:
+    - not_null
+  data_tests:
+  - combinazione_unica:
+      arguments:
+        colonne:
+        - CD_REGIONE
+        - CD_CARBURANTE
+        - FL_SELF

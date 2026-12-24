@@ -1,0 +1,5 @@
+IM_REDDITO_OLTRE_EUR,IM_REDDITO_FINO_EUR,PC_SOMMA,IM_FISSO_EUR,IM_VARIABILE_EUR,DT_VALIDITA_DA,DT_VALIDITA_A,DE_FONTE,DE_URL_FONTE
+15000,20000,4.8,0,0,2026-01-01,2026-12-31,L. 30 dicembre 2024 n. 207 art. 1 c. 4,https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2024-12-30;207~art1-com4
+20000,32000,0,1000,0,2026-01-01,2026-12-31,L. 30 dicembre 2024 n. 207 art. 1 c. 6,https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2024-12-30;207~art1-com6
+32000,40000,0,0,1000,2026-01-01,2026-12-31,L. 30 dicembre 2024 n. 207 art. 1 c. 6,https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2024-12-30;207~art1-com6
+40000,,0,0,0,2026-01-01,2026-12-31,L. 30 dicembre 2024 n. 207 art. 1 c. 6,https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2024-12-30;207~art1-com6

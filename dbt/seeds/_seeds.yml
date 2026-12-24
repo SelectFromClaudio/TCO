@@ -1,0 +1,417 @@
+version: 2
+seeds:
+- name: RF_PROVINCIA
+  description: Provincia → regione o provincia autonoma. Compilata a mano, confronto con ISTAT ancora
+    da fare.
+  columns:
+  - name: CD_PROVINCIA
+    description: Sigla.
+    data_tests:
+    - not_null
+    - unique
+  - name: CD_REGIONE
+    description: Codice ISO 3166-2.
+    data_tests:
+    - not_null
+  - name: DE_REGIONE
+    description: Nome.
+    data_tests:
+    - not_null
+- name: RF_CARBURANTE
+  description: Descrizioni commerciali MIMIT → carburante base, con intervallo di prezzo plausibile (soglie
+    di progetto).
+  columns:
+  - name: DE_CARBURANTE
+    description: Descrizione nella sorgente.
+    data_tests:
+    - not_null
+    - unique
+  - name: CD_CARBURANTE
+    description: Tipo di carburante. BENZINA e GASOLIO sono i prodotti standard; le versioni premium stanno
+      in *_SPECIALE.
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - BENZINA
+          - GASOLIO
+          - GPL
+          - METANO
+          - GNL
+          - LGNC
+          - HVO
+          - BENZINA_SPECIALE
+          - GASOLIO_SPECIALE
+          - NON_CLASSIFICATO
+  - name: CD_UNITA_MISURA
+    description: 'Unità del prezzo: EUR_L (al litro) o EUR_KG (al chilo, per METANO, GNL e LGNC). Non
+      confrontare prezzi con unità diverse.'
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - EUR_L
+          - EUR_KG
+- name: RF_REGIME_FRINGE_BENEFIT
+  description: Quale regime si applica in base a data di concessione e di ordine. Validità riferita al
+    periodo di imposta.
+  columns:
+  - name: CD_REGIME
+    description: EMISSIONI (previgente) o ALIMENTAZIONE.
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - EMISSIONI
+          - ALIMENTAZIONE
+  - name: NR_PRIORITA
+    description: Il numero più basso prevale.
+    data_tests:
+    - not_null
+  - name: DT_VALIDITA_DA
+    description: Inizio validità.
+    data_tests:
+    - not_null
+  - name: DE_FONTE
+    description: Atto normativo di riferimento.
+    data_tests:
+    - not_null
+  - name: DE_URL_FONTE
+    description: Link alla fonte.
+    data_tests:
+    - not_null
+  config:
+    column_types:
+      DT_CONCESSIONE_DA: date
+      DT_CONCESSIONE_A: date
+      DT_ORDINE_A: date
+      DT_VALIDITA_DA: date
+      DT_VALIDITA_A: date
+- name: RF_REGOLA_FRINGE_BENEFIT
+  description: Percentuali e maggiorazioni del fringe benefit per regime, alimentazione e fascia di CO2.
+  columns:
+  - name: CD_REGIME
+    description: Regime.
+    data_tests:
+    - not_null
+  - name: CD_ALIMENTAZIONE
+    description: ELETTRICA, PLUGIN, ALTRA o TUTTE.
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - ELETTRICA
+          - PLUGIN
+          - ALTRA
+          - TUTTE
+  - name: PC_FRINGE_BENEFIT
+    description: Percentuale dell'importo convenzionale.
+    data_tests:
+    - not_null
+    - intervallo:
+        arguments:
+          minimo: 0
+          massimo: 100
+  - name: NR_ANZIANITA_MASSIMA
+    description: Anni dopo quello di prima immatricolazione oltre i quali scatta la maggiorazione.
+    data_tests:
+    - not_null
+  - name: DT_VALIDITA_DA
+    description: Inizio validità.
+    data_tests:
+    - not_null
+  - name: DE_FONTE
+    description: Atto normativo di riferimento.
+    data_tests:
+    - not_null
+  - name: DE_URL_FONTE
+    description: Link alla fonte.
+    data_tests:
+    - not_null
+  config:
+    column_types:
+      DT_VALIDITA_DA: date
+      DT_VALIDITA_A: date
+      NR_EMISSIONE_CO2_OLTRE_GKM: double
+      NR_EMISSIONE_CO2_FINO_GKM: double
+- name: RF_SCAGLIONE_IRPEF
+  description: Scaglioni e aliquote IRPEF.
+  columns:
+  - name: IM_REDDITO_OLTRE_EUR
+    description: Limite inferiore del reddito, escluso.
+    data_tests:
+    - not_null
+  - name: IM_REDDITO_FINO_EUR
+    description: Limite superiore, incluso; vuoto = nessun limite.
+  - name: PC_IRPEF
+    description: Aliquota dello scaglione.
+    data_tests:
+    - not_null
+    - intervallo:
+        arguments:
+          minimo: 0
+          massimo: 100
+  - name: DT_VALIDITA_DA
+    description: Inizio validità, riferita al periodo di imposta.
+    data_tests:
+    - not_null
+  - name: DT_VALIDITA_A
+    description: Fine validità; oltre, il calcolo dà null.
+    data_tests:
+    - not_null
+  - name: DE_FONTE
+    description: Atto di riferimento.
+    data_tests:
+    - not_null
+  - name: DE_URL_FONTE
+    description: Link alla fonte.
+    data_tests:
+    - not_null
+  config:
+    column_types:
+      DT_VALIDITA_DA: date
+      DT_VALIDITA_A: date
+      IM_REDDITO_OLTRE_EUR: double
+      IM_REDDITO_FINO_EUR: double
+      PC_IRPEF: double
+- name: RF_DETRAZIONE_LAVORO
+  description: Detrazione per lavoro dipendente. Importo = fisso + variabile × (limite superiore − reddito) / ampiezza della fascia. I redditi fino a 15.000 euro non sono coperti.
+  columns:
+  - name: CD_DETRAZIONE
+    description: BASE o AUMENTO (i 65 euro aggiuntivi).
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values: [BASE, AUMENTO]
+  - name: IM_REDDITO_OLTRE_EUR
+    description: Limite inferiore del reddito, escluso.
+    data_tests:
+    - not_null
+  - name: IM_REDDITO_FINO_EUR
+    description: Limite superiore, incluso; vuoto = nessun limite.
+  - name: IM_FISSO_EUR
+    description: Parte fissa.
+    data_tests:
+    - not_null
+  - name: IM_VARIABILE_EUR
+    description: Parte che decresce con il reddito.
+    data_tests:
+    - not_null
+  - name: NR_DECIMALE_RAPPORTO
+    description: Cifre decimali a cui si tronca il rapporto.
+    data_tests:
+    - not_null
+  - name: DT_VALIDITA_DA
+    description: Inizio validità, riferita al periodo di imposta.
+    data_tests:
+    - not_null
+  - name: DT_VALIDITA_A
+    description: Fine validità; oltre, il calcolo dà null.
+    data_tests:
+    - not_null
+  - name: DE_FONTE
+    description: Atto di riferimento.
+    data_tests:
+    - not_null
+  - name: DE_URL_FONTE
+    description: Link alla fonte.
+    data_tests:
+    - not_null
+  config:
+    column_types:
+      DT_VALIDITA_DA: date
+      DT_VALIDITA_A: date
+      IM_REDDITO_OLTRE_EUR: double
+      IM_REDDITO_FINO_EUR: double
+      IM_FISSO_EUR: double
+      IM_VARIABILE_EUR: double
+- name: RF_CUNEO_FISCALE
+  description: 'Taglio del cuneo fiscale: somma esente fino a 20.000 euro di reddito, poi detrazione.'
+  columns:
+  - name: IM_REDDITO_OLTRE_EUR
+    description: Limite inferiore del reddito, escluso.
+    data_tests:
+    - not_null
+  - name: IM_REDDITO_FINO_EUR
+    description: Limite superiore, incluso; vuoto = nessun limite.
+  - name: PC_SOMMA
+    description: Somma esente, in percentuale del reddito di lavoro.
+    data_tests:
+    - not_null
+    - intervallo:
+        arguments:
+          minimo: 0
+          massimo: 100
+  - name: IM_FISSO_EUR
+    description: Detrazione fissa.
+    data_tests:
+    - not_null
+  - name: IM_VARIABILE_EUR
+    description: Detrazione che decresce con il reddito.
+    data_tests:
+    - not_null
+  - name: DT_VALIDITA_DA
+    description: Inizio validità, riferita al periodo di imposta.
+    data_tests:
+    - not_null
+  - name: DT_VALIDITA_A
+    description: Fine validità; oltre, il calcolo dà null.
+    data_tests:
+    - not_null
+  - name: DE_FONTE
+    description: Atto di riferimento.
+    data_tests:
+    - not_null
+  - name: DE_URL_FONTE
+    description: Link alla fonte.
+    data_tests:
+    - not_null
+  config:
+    column_types:
+      DT_VALIDITA_DA: date
+      DT_VALIDITA_A: date
+      IM_REDDITO_OLTRE_EUR: double
+      IM_REDDITO_FINO_EUR: double
+      PC_SOMMA: double
+      IM_FISSO_EUR: double
+      IM_VARIABILE_EUR: double
+- name: RF_SOGLIA_CONTRIBUTIVA
+  description: Limiti annui INPS per i contributi. Le aliquote ordinarie sono un input dello scenario.
+  columns:
+  - name: IM_PRIMA_FASCIA_EUR
+    description: Oltre questa retribuzione il dipendente paga il contributo aggiuntivo.
+    data_tests:
+    - not_null
+  - name: IM_MASSIMALE_EUR
+    description: Massimale della base contributiva.
+    data_tests:
+    - not_null
+  - name: PC_ALIQUOTA_AGGIUNTIVA
+    description: Contributo aggiuntivo.
+    data_tests:
+    - not_null
+  - name: PC_ALIQUOTA_DIPENDENTE_LIMITE
+    description: Il contributo aggiuntivo vale solo se quello ordinario è inferiore.
+    data_tests:
+    - not_null
+  - name: DT_VALIDITA_DA
+    description: Inizio validità, riferita al periodo di imposta.
+    data_tests:
+    - not_null
+  - name: DT_VALIDITA_A
+    description: Fine validità; oltre, il calcolo dà null.
+    data_tests:
+    - not_null
+  - name: DE_FONTE
+    description: Atto di riferimento.
+    data_tests:
+    - not_null
+  - name: DE_URL_FONTE
+    description: Link alla fonte.
+    data_tests:
+    - not_null
+  config:
+    column_types:
+      DT_VALIDITA_DA: date
+      DT_VALIDITA_A: date
+      IM_PRIMA_FASCIA_EUR: double
+      IM_MASSIMALE_EUR: double
+      PC_ALIQUOTA_AGGIUNTIVA: double
+      PC_ALIQUOTA_DIPENDENTE_LIMITE: double
+- name: RF_SOGLIA_FRINGE_BENEFIT
+  description: Soglia annua di esenzione dei fringe benefit. Se superata, è imponibile tutto il valore.
+  columns:
+  - name: FL_FIGLIO_CARICO
+    description: Dipendente con figli fiscalmente a carico.
+    data_tests:
+    - not_null
+  - name: IM_SOGLIA_EUR
+    description: Soglia.
+    data_tests:
+    - not_null
+  - name: DT_VALIDITA_DA
+    description: Inizio validità, riferita al periodo di imposta.
+    data_tests:
+    - not_null
+  - name: DT_VALIDITA_A
+    description: Fine validità; oltre, il calcolo dà null.
+    data_tests:
+    - not_null
+  - name: DE_FONTE
+    description: Atto di riferimento.
+    data_tests:
+    - not_null
+  - name: DE_URL_FONTE
+    description: Link alla fonte.
+    data_tests:
+    - not_null
+  config:
+    column_types:
+      DT_VALIDITA_DA: date
+      DT_VALIDITA_A: date
+      FL_FIGLIO_CARICO: boolean
+      IM_SOGLIA_EUR: double
+- name: RF_REGOLA_AUTO_AZIENDA
+  description: Regole per l'azienda sulle auto in uso promiscuo ai dipendenti.
+  columns:
+  - name: PC_DEDUCIBILITA_COSTO
+    description: Quota di costo deducibile.
+    data_tests:
+    - not_null
+    - intervallo:
+        arguments:
+          minimo: 0
+          massimo: 100
+  - name: PC_IRES
+    description: Aliquota IRES.
+    data_tests:
+    - not_null
+    - intervallo:
+        arguments:
+          minimo: 0
+          massimo: 100
+  - name: PC_IVA
+    description: Aliquota IVA ordinaria.
+    data_tests:
+    - not_null
+    - intervallo:
+        arguments:
+          minimo: 0
+          massimo: 100
+  - name: PC_DETRAZIONE_IVA
+    description: Quota di IVA detraibile.
+    data_tests:
+    - not_null
+    - intervallo:
+        arguments:
+          minimo: 0
+          massimo: 100
+  - name: DT_VALIDITA_DA
+    description: Inizio validità, riferita al periodo di imposta.
+    data_tests:
+    - not_null
+  - name: DT_VALIDITA_A
+    description: Fine validità; oltre, il calcolo dà null.
+    data_tests:
+    - not_null
+  - name: DE_FONTE
+    description: Atto di riferimento.
+    data_tests:
+    - not_null
+  - name: DE_URL_FONTE
+    description: Link alla fonte.
+    data_tests:
+    - not_null
+  config:
+    column_types:
+      DT_VALIDITA_DA: date
+      DT_VALIDITA_A: date
+      PC_DEDUCIBILITA_COSTO: double
+      PC_IRES: double
+      PC_IVA: double
+      PC_DETRAZIONE_IVA: double
