@@ -27,17 +27,17 @@
 <noscript><p class="fascia">Questa pagina richiede JavaScript. This page needs JavaScript.</p></noscript>
 
 <section id="prezzi" hidden>
-  <div class="cartello fascia">
-    <div>
-      <h1 id="prezzo-titolo"></h1>
-      <p id="prezzo-sottotitolo"></p>
+  <div class="banda sporge fascia">
+    <div class="testata">
+      <div>
+        <h1 data-t="prezzi.titolo"></h1>
+        <p id="prezzo-sottotitolo"></p>
+      </div>
+      <label for="regione"><span data-t="prezzi.regione"></span><select id="regione"></select></label>
     </div>
     <div class="totem" id="totem" role="group" data-t-label="prezzi.totem"></div>
   </div>
   <div class="fascia">
-    <div class="filtri">
-      <label for="regione"><span data-t="prezzi.regione"></span><select id="regione"></select></label>
-    </div>
     <div class="grafici">
       <figure>
         <figcaption><h2 id="andamento-titolo"></h2><p id="andamento-nota"></p></figcaption>
@@ -58,19 +58,22 @@
 </section>
 
 <section id="calcolatore" hidden>
-  <div class="fascia">
+  <div class="banda fascia">
     <h1 data-t="calc.titolo"></h1>
-    <p class="intro" data-t="calc.intro"></p>
-    <p class="avviso" data-t="calc.avviso"></p>
+    <p data-t="calc.intro"></p>
+  </div>
+  <div class="fascia">
     <div class="attesa" data-attesa hidden></div>
     <form id="modulo" autocomplete="off" hidden></form>
   </div>
 </section>
 
 <section id="query" hidden>
-  <div class="fascia">
+  <div class="banda fascia">
     <h1 data-t="query.titolo"></h1>
-    <p class="intro" data-t="query.intro"></p>
+    <p data-t="query.intro"></p>
+  </div>
+  <div class="fascia">
     <div class="attesa" data-attesa hidden></div>
     <div id="banco" hidden>
       <div class="pronte" id="pronte"></div>
@@ -91,6 +94,10 @@
 </section>
 
 <section id="informazioni" hidden>
+  <div class="banda fascia">
+    <h1 data-t="informazioni.titolo"></h1>
+    <p data-t="informazioni.sottotitolo"></p>
+  </div>
   <div class="fascia testo" id="testo-informazioni"></div>
 </section>
 </main>

@@ -148,3 +148,11 @@ def test_texts_cover_guide_queries_fuels_and_reasons():
     )
     assert len(used) > 60
     assert used <= TEXTS["it"].keys(), used - TEXTS["it"].keys()
+
+
+def test_every_region_has_one_tile_on_the_map():
+    seed = (page.ROOT / "dbt/seeds/RF_PROVINCIA.csv").read_text("utf-8").splitlines()[1:]
+    script = (page.ROOT / "web/prezzi.js").read_text("utf-8")
+    tiles = re.findall(r'"(IT-\w\w)": \["(\w+)", (\d), (\d)\]', script)
+    assert sorted(tile[0] for tile in tiles) == sorted({line.split(",")[1] for line in seed})
+    assert len({tile[2:] for tile in tiles}) == len({tile[1] for tile in tiles}) == len(tiles)
