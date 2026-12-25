@@ -14,3 +14,4 @@ logs/
 .airflow/
 dbt/.user.yml
 _site/
+_dati/

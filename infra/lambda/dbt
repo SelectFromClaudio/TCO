@@ -1,0 +1,17 @@
+#!/opt/venv/bin/python
+"""dbt for AWS Lambda, where shared memory (/dev/shm) does not exist.
+
+dbt creates its locks with `multiprocessing`, which needs shared memory, but only shares them
+between threads of the same process: `threading` locks do the same job.
+"""
+
+import sys
+import threading
+from multiprocessing.context import BaseContext
+
+BaseContext.Lock = lambda self: threading.Lock()
+BaseContext.RLock = lambda self: threading.RLock()
+
+from dbt.cli.main import cli  # noqa: E402
+
+sys.exit(cli())

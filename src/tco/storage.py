@@ -10,7 +10,8 @@ import pyarrow.parquet as pq
 HASH_KEY = b"tco_content_hash"
 
 
-def _resolve(root: str) -> tuple[pafs.FileSystem, str]:
+def resolve(root: str) -> tuple[pafs.FileSystem, str]:
+    """File system and path of a local folder or of an `s3://bucket/prefix` URI."""
     if "://" in root:
         return pafs.FileSystem.from_uri(root)
     return pafs.LocalFileSystem(), str(Path(root).resolve())
@@ -20,7 +21,7 @@ class RawStore:
     """One directory per table and extraction date, one immutable file per run."""
 
     def __init__(self, root: str) -> None:
-        self.fs, self.base = _resolve(root)
+        self.fs, self.base = resolve(root)
 
     def _partition(self, table: str, extraction_date: date) -> str:
         return f"{self.base}/{table}/DT_ESTRAZIONE={extraction_date.isoformat()}"
@@ -52,6 +53,22 @@ class RawStore:
             return None
         metadata = pq.read_schema(files[-1], filesystem=self.fs).metadata or {}
         return metadata.get(HASH_KEY, b"").decode() or None
+
+    def copy_to(self, target: "RawStore") -> list[str]:
+        """Add these runs to another store, except those already there. Returns the new files."""
+        copied = []
+        selector = pafs.FileSelector(self.base, allow_not_found=True, recursive=True)
+        for path in sorted(f.path for f in self.fs.get_file_info(selector)):
+            if not path.endswith(".parquet"):
+                continue
+            relative = path.removeprefix(f"{self.base}/")
+            table, partition, name = relative.split("/")
+            day = date.fromisoformat(partition.removeprefix("DT_ESTRAZIONE="))
+            data = pq.read_table(path, filesystem=self.fs, partitioning=None)
+            content_hash = data.schema.metadata[HASH_KEY].decode()
+            if target.append(table, day, name.removesuffix(".parquet"), data, content_hash):
+                copied.append(relative)
+        return copied
 
     def append(
         self, table: str, extraction_date: date, run_id: str, data: pa.Table, content_hash: str

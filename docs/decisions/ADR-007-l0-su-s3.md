@@ -1,6 +1,6 @@
 # ADR-007: L0 su S3 con un bucket esistente
 
-**Stato:** accettata.
+**Stato:** accettata. Dal 25 dicembre 2026 il bucket contiene anche i risultati per la pagina, in `pagina/` ([ADR-014](ADR-014-job-giornaliero-su-lambda.md)).
 
 **Contesto.** Il bucket nella regione del progetto AWS (`eu-north-1`) è stato creato a mano: vuoto, privato e cifrato (SSE-S3).
 

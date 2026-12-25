@@ -11,6 +11,8 @@ tco:
       path: "{{ env_var('TCO_DUCKDB', '../data/tco_s3.duckdb') }}"
       threads: 4
       extensions: [httpfs]
+      settings:
+        memory_limit: "{{ env_var('TCO_MEMORIA_DUCKDB', '80%') }}"
       secrets:
         - type: s3
           region: "{{ env_var('AWS_REGION', 'eu-north-1') }}"

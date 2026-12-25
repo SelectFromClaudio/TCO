@@ -1,6 +1,6 @@
 # ADR-013: pagina web pubblica con DuckDB nel browser
 
-**Stato:** accettata il 25 dicembre 2026.
+**Stato:** accettata il 25 dicembre 2026. Dove si calcolano i dati è cambiato con [ADR-014](ADR-014-job-giornaliero-su-lambda.md): il percorso descritto in «Aggiornamento quotidiano» resta come riserva.
 
 **Contesto.** I risultati si vedevano solo installando il progetto. Serve una pagina pubblica, a costo zero, con i prezzi, un calcolatore del TCO e le query della guida.
 
