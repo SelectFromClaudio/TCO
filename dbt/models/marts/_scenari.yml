@@ -111,6 +111,8 @@ models:
     description: Netto perso dal dipendente per avere l'auto, trattenuta compresa. Può essere leggermente negativo vicino a 20.000 e 25.000 euro di reddito, dove scattano detrazioni più alte.
   - name: IM_ENERGIA_DIPENDENTE_EUR
     description: Energia per i chilometri privati a carico del dipendente, IVA inclusa. Non è compresa in IM_COSTO_DIPENDENTE_EUR.
+  - name: IM_COSTO_DIPENDENTE_TOTALE_EUR
+    description: "Costo annuo totale per il dipendente: netto perso + energia dei chilometri privati a suo carico."
   - name: DE_MOTIVO_ESCLUSIONE
     description: Perché uno o più risultati sono null. Null se il calcolo è completo.
   - name: TS_CARICAMENTO

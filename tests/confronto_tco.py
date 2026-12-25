@@ -102,6 +102,7 @@ def expected(s: dict[str, str], regional_price: float | None) -> dict[str, float
         "IM_NETTO_CON_AUTO_EUR": net_with,
         "IM_COSTO_DIPENDENTE_EUR": net_without - net_with,
         "IM_ENERGIA_DIPENDENTE_EUR": per_km * private_km,
+        "IM_COSTO_DIPENDENTE_TOTALE_EUR": net_without - net_with + per_km * private_km,
     }
 
 
