@@ -6,6 +6,7 @@ import { preparaCalcolo } from "./calcolo.js";
 const VEICOLO = "2025-078-08";
 const MODELLO_ACI = "31284";
 const A_MANO = "";
+const DA_SCEGLIERE = "?"; // no ACI make matches the car: the user picks one
 
 export async function avvia(banca, prezzi) {
   const { esempio, calcola } = await preparaCalcolo(banca);
@@ -40,8 +41,10 @@ export async function avvia(banca, prezzi) {
     CD_VEICOLO: auto?.CD_VEICOLO ?? "",
     marcaAci: aci?.DE_MARCA ?? A_MANO,
     EK_ACI_MODELLO: aci?.EK_ACI_MODELLO ?? "",
+    IM_COSTO_ACI_EUR_KM: "",
     canoneMensile: "",
-    consumo: esempio.NR_CONSUMO_L100KM,
+    consumo: "",
+    NR_EMISSIONE_CO2_GKM: "",
   };
   const modulo = document.getElementById("modulo");
   let esito, turno = 0;
@@ -52,18 +55,22 @@ export async function avvia(banca, prezzi) {
   const marche = (elenco) => [...new Set(elenco.map((v) => v.DE_MARCA))];
   const modelliAci = () => modelli.filter((m) => m.CD_ALIMENTAZIONE === alimentazione());
 
-  /** Keeps dependent choices possible: a model of the brand, an ACI entry with the same power. */
+  /** The choice still missing. A model is never picked for the user: it could be another car. */
+  function manca() {
+    if (valori.marca && !scelto()) return "auto";
+    if (valori.marcaAci && !valori.EK_ACI_MODELLO) return "aci";
+    return valori.canoneMensile === "" ? "canone" : null;
+  }
+
+  /** Empties the choices that no longer fit; the ACI make follows the car when it has the same name. */
   function allinea(cambiato) {
-    if (cambiato === "marca" && valori.marca) {
-      valori.CD_VEICOLO = veicoli.find((v) => v.DE_MARCA === valori.marca).CD_VEICOLO;
-    }
+    if (cambiato === "marca") valori.CD_VEICOLO = "";
     if (["marca", "CD_VEICOLO", "CD_ALIMENTAZIONE"].includes(cambiato)) {
-      const uguale = marche(modelliAci()).find((m) => m === valori.marca);
-      if (uguale) valori.marcaAci = uguale;
+      valori.marcaAci = marche(modelliAci()).includes(valori.marca) && valori.marca ? valori.marca : DA_SCEGLIERE;
+      valori.EK_ACI_MODELLO = "";
+      valori.IM_COSTO_ACI_EUR_KM = "";
     }
-    const possibili = modelliAci().filter((m) => m.DE_MARCA === valori.marcaAci);
-    if (!possibili.length) valori.marcaAci = A_MANO;
-    else if (!possibili.some((m) => m.EK_ACI_MODELLO === valori.EK_ACI_MODELLO)) valori.EK_ACI_MODELLO = possibili[0].EK_ACI_MODELLO;
+    if (cambiato === "marcaAci") valori.EK_ACI_MODELLO = "";
   }
 
   /** The row that the dbt models expect. Fields that do not apply to the car stay empty. */
@@ -134,11 +141,14 @@ export async function avvia(banca, prezzi) {
 
   function sezioneAuto() {
     const v = scelto();
-    const figli = [scelta("marca", [[A_MANO, t("a.mano")], ...marche(veicoli).map((m) => [m, m])], { classe: v ? "" : "intero" })];
-    if (v) {
-      figli.push(scelta("CD_VEICOLO", veicoli.filter((x) => x.DE_MARCA === valori.marca).map((x) => [x.CD_VEICOLO, `${x.DE_MODELLO} (${descrivi(x)})`]), {
-        sotto: el("small", {}, descrivi(v)),
+    const figli = [scelta("marca", [[A_MANO, t("a.mano")], ...marche(veicoli).map((m) => [m, m])], { classe: valori.marca ? "" : "intero" })];
+    if (valori.marca) {
+      figli.push(scelta("CD_VEICOLO", [...(v ? [] : [["", t("scegli.modello")]]), ...veicoli.filter((x) => x.DE_MARCA === valori.marca).map((x) => [x.CD_VEICOLO, `${x.DE_MODELLO} (${descrivi(x)})`])], {
+        classe: v ? "" : "evidenza",
+        sotto: v && el("small", {}, descrivi(v)),
       }));
+      // The ACI list depends on the power of the car, unknown until the model is chosen.
+      if (!v) return gruppo("calc.auto", ...figli);
     } else {
       figli.push(scelta("CD_ALIMENTAZIONE", ["ALTRA", "PLUGIN", "ELETTRICA"].map((a) => [a, t(`alimentazione.${a}`)]), { classe: "intero" }));
       if (alimentazione() !== "ELETTRICA") {
@@ -147,15 +157,20 @@ export async function avvia(banca, prezzi) {
       }
       if (alimentazione() !== "ALTRA") figli.push(campo("NR_CONSUMO_KWH100KM"));
     }
-    if (alimentazione() !== "ALTRA") figli.push(campo("IM_PREZZO_ENERGIA_EUR_KWH", { nota: "nota.energia" }));
+    if (alimentazione() !== "ALTRA") figli.push(campo("IM_PREZZO_ENERGIA_EUR_KWH", { nota: "nota.energia", classe: "intero" }));
 
     const disponibili = modelliAci();
-    figli.push(scelta("marcaAci", [[A_MANO, t("a.mano")], ...marche(disponibili).map((m) => [m, m])], { nota: "nota.aci" }));
-    if (valori.marcaAci) {
-      figli.push(scelta("EK_ACI_MODELLO", disponibili.filter((m) => m.DE_MARCA === valori.marcaAci).map((m) => [m.EK_ACI_MODELLO, m.DE_MODELLO]), {
-        sotto: el("small", {}, `${euro(modelli.find((m) => m.EK_ACI_MODELLO === valori.EK_ACI_MODELLO).IM_COSTO_ACI_EUR_KM, 4)}/km`),
+    const marcaAci = marche(disponibili).includes(valori.marcaAci);
+    figli.push(scelta("marcaAci", [
+      ...(valori.marcaAci === DA_SCEGLIERE ? [[DA_SCEGLIERE, t("scegli.marca")]] : []), [A_MANO, t("a.mano")], ...marche(disponibili).map((m) => [m, m]),
+    ], { nota: "nota.aci", classe: valori.marcaAci === DA_SCEGLIERE ? "evidenza" : "" }));
+    if (marcaAci) {
+      const costo = modelli.find((m) => m.EK_ACI_MODELLO === valori.EK_ACI_MODELLO)?.IM_COSTO_ACI_EUR_KM;
+      figli.push(scelta("EK_ACI_MODELLO", [...(costo == null ? [["", t("scegli.modello")]] : []), ...disponibili.filter((m) => m.DE_MARCA === valori.marcaAci).map((m) => [m.EK_ACI_MODELLO, m.DE_MODELLO])], {
+        classe: costo == null ? "evidenza" : "",
+        sotto: costo == null ? null : el("small", {}, `${euro(costo, 4)}/km`),
       }));
-    } else figli.push(campo("IM_COSTO_ACI_EUR_KM"));
+    } else if (valori.marcaAci === A_MANO) figli.push(campo("IM_COSTO_ACI_EUR_KM"));
     return gruppo("calc.auto", ...figli);
   }
 
@@ -185,20 +200,25 @@ export async function avvia(banca, prezzi) {
     aggiorna();
   }
 
-  function tabella(titolo, voci) {
-    const massimo = Math.max(...voci.map(([, v]) => Math.abs(v ?? 0)), 1);
-    return el("table", {}, el("caption", {}, t(titolo)), el("tbody", {}, voci.map(([chiave, valore, somma]) => {
-      const barra = el("span", { class: `barra ${valore < 0 ? "meno" : ""}` });
-      barra.style.width = `${(Math.abs(valore ?? 0) / massimo) * 100}%`;
-      return el("tr", { class: somma && "somma", "data-voce": chiave }, el("th", { scope: "row" }, t(`voce.${chiave}`), somma ? null : barra), el("td", { class: "n" }, valore == null ? "–" : euro(valore)));
+  /** Amounts with their share of the total cost of the table. */
+  function tabella(titolo, totale, voci) {
+    const quota = (valore) => {
+      if (valore == null || !(totale > 0)) return "";
+      const intera = Math.round((valore / totale) * 100);
+      return intera === 0 && valore !== 0 ? "< 1%" : `${numero(intera)}%`;
+    };
+    const testata = ["voce", "importo", "quota"].map((c) => el("th", { scope: "col", class: c === "voce" ? "" : "n" }, t(`colonna.${c}`)));
+    return el("table", {}, el("caption", {}, t(titolo)), el("thead", {}, el("tr", {}, testata)), el("tbody", {}, voci.map(([chiave, valore, somma]) => {
+      return el("tr", { class: somma && "somma", "data-voce": chiave }, el("th", { scope: "row" }, t(`voce.${chiave}`)), el("td", { class: "n" }, valore == null ? "–" : euro(valore)), el("td", { class: "n" }, quota(valore)));
     })));
   }
 
   function mostra() {
     const pannello = document.getElementById("esiti");
     if (!pannello) return;
-    if (valori.canoneMensile === "") {
-      return pannello.replaceChildren(el("h2", {}, t("esito.manca")), el("p", {}, t("esito.manca.nota")));
+    const mancante = manca();
+    if (mancante) {
+      return pannello.replaceChildren(el("h2", {}, t(`esito.manca.${mancante}`)), el("p", {}, t(`esito.manca.${mancante}.nota`)));
     }
     if (!esito) return;
     if (esito.errore) return pannello.replaceChildren(el("p", { class: "errore" }, t("calc.errore")), el("p", {}, esito.errore));
@@ -216,13 +236,13 @@ export async function avvia(banca, prezzi) {
     pannello.replaceChildren(
       ...motivi.map((m) => el("p", { class: "errore" }, t(`motivo.${m}`))),
       el("div", { class: "totali" }, totale("azienda", r.IM_COSTO_AZIENDA_NETTO_EUR), totale("dipendente", r.IM_COSTO_DIPENDENTE_TOTALE_EUR)),
-      tabella("esito.azienda", [
+      tabella("esito.azienda", r.IM_COSTO_AZIENDA_EUR, [
         ["canone", r.IM_CANONE_EUR], ["altri", r.IM_ALTRO_COSTO_EUR], ["energia", r.IM_ENERGIA_AZIENDA_EUR],
         ["iva", r.IM_IVA_INDETRAIBILE_EUR], ["contributi", r.IM_CONTRIBUTO_DATORE_EUR],
         ...(r.IM_TRATTENUTA_EUR ? [["trattenuta", -r.IM_TRATTENUTA_EUR]] : []),
         ["azienda", r.IM_COSTO_AZIENDA_EUR, true], ["ires", r.IM_RISPARMIO_IRES_EUR == null ? null : -r.IM_RISPARMIO_IRES_EUR],
         ["netto", r.IM_COSTO_AZIENDA_NETTO_EUR, true]]),
-      tabella("esito.dipendente", [
+      tabella("esito.dipendente", r.IM_COSTO_DIPENDENTE_TOTALE_EUR, [
         ["busta", r.IM_COSTO_DIPENDENTE_EUR], ["energiaPrivata", r.IM_ENERGIA_DIPENDENTE_EUR],
         ["dipendente", r.IM_COSTO_DIPENDENTE_TOTALE_EUR, true]]),
       ...note.map((testo) => el("p", { class: "fonte" }, testo)),
@@ -233,8 +253,11 @@ export async function avvia(banca, prezzi) {
   let attesa;
   function aggiorna() {
     clearTimeout(attesa);
-    if (valori.canoneMensile === "") return mostra();
-    const mio = ++turno;
+    const mio = ++turno; // also discards a calculation under way
+    if (manca()) {
+      delete document.getElementById("esiti").dataset.stato;
+      return mostra();
+    }
     document.getElementById("esiti").dataset.stato = "calcolo";
     attesa = setTimeout(async () => {
       let nuovo;

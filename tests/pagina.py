@@ -104,8 +104,24 @@ def sections(page: Page, name: str) -> None:
     page.locator("#campo-FL_CARBURANTE_PRIVATO_AZIENDA").uncheck()
     page.wait_for_function("old => document.getElementById('esiti').innerText !== old", arg=first)
     check(f"{name}: calculator", empty)
+    shares = page.locator("#esiti tr.somma td:last-child").all_inner_texts()
+    check(f"{name}: shares of the total", shares[0] == "100%" and shares[-1] == "100%", str(shares))
+    # No model is ever picked for the visitor: no total until both are chosen.
+    total = page.locator("#esiti [data-totale]")
+    page.select_option("#campo-marca", index=2)
+    waits = page.input_value("#campo-CD_VEICOLO") == "" and total.count() == 0
+    page.select_option("#campo-CD_VEICOLO", index=1)
+    waits = waits and total.count() == 0
+    if page.input_value("#campo-marcaAci") == "?":
+        page.select_option("#campo-marcaAci", index=2)
+    waits = waits and page.input_value("#campo-EK_ACI_MODELLO") == "" and total.count() == 0
+    page.select_option("#campo-EK_ACI_MODELLO", index=1)
+    page.wait_for_selector("#esiti [data-totale=azienda]")
+    check(f"{name}: no model picked for the visitor", waits)
     page.select_option("#campo-marca", "")
     page.select_option("#campo-CD_ALIMENTAZIONE", "ELETTRICA")
+    page.select_option("#campo-marcaAci", "")
+    page.fill("#campo-IM_COSTO_ACI_EUR_KM", "0.5")
     page.fill("#campo-NR_CONSUMO_KWH100KM", "17")
     page.wait_for_function("() => document.getElementById('esiti').dataset.stato === 'pronto'")
     result = page.locator("#esiti [data-totale=dipendente]")

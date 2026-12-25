@@ -91,7 +91,7 @@ legend{font-size:22px;font-weight:700;padding:0;margin-bottom:10px}
 .campo small{display:block;font-weight:400;color:var(--testo-2);font-size:14px;line-height:1.35;margin-top:4px}
 .spunta{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400}
 .spunta input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--azione)}
-.evidenza input{border:2px solid var(--azione)}
+.evidenza input,.evidenza select{border:2px solid var(--azione)}
 form details{margin:0 0 20px}
 form details fieldset{margin-top:8px}
 #esiti{background:var(--fondo-2);border-radius:14px;padding:clamp(18px,2.500vw,32px);position:sticky;top:16px}
@@ -101,10 +101,8 @@ form details fieldset{margin-top:8px}
 #esiti table{margin-bottom:20px}
 #esiti caption{text-align:start;font-weight:700;font-size:18px;padding-bottom:4px}
 #esiti th{font-weight:400;padding-inline-start:0}
-#esiti td{padding-inline-end:0}
+#esiti td,#esiti thead .n{padding-inline-end:0}
 #esiti tr.somma>*{font-weight:700;border-bottom-color:var(--bordo)}
-.barra{display:block;height:6px;border-radius:0 3px 3px 0;background:var(--serie);margin-top:4px}
-.barra.meno{background:var(--contesto)}
 
 .pronte{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px!important}
 .pronte button{background:var(--fondo-2);border:1px solid var(--riga);border-radius:8px;min-height:44px;padding:6px 14px;text-align:start}
