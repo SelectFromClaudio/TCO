@@ -92,6 +92,8 @@ Confronto della mappa delle province con l'elenco ISTAT di oggi (serve la rete, 
 uv run python scripts/confronto_province.py
 ```
 
+Norme, costi ACI, province e carburanti stanno nelle tabelle `RF_`, che si aggiornano a mano: [come fare](docs/aggiornamento-rf.md).
+
 Aggiornamento annuale dei costi ACI, con l'indirizzo dello zip preso dalla [pagina Open Data](https://aci.gov.it/attivita-e-progetti/studi-e-ricerche/open-data/):
 
 ```bash

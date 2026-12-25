@@ -61,6 +61,13 @@ seeds:
 - name: RF_REGIME_FRINGE_BENEFIT
   description: Quale regime si applica in base a data di concessione e di ordine. Validità riferita al
     periodo di imposta.
+  data_tests:
+  - validita_rf:
+      arguments:
+        chiave: [NR_PRIORITA]
+        da: DT_CONCESSIONE_DA
+        a: DT_CONCESSIONE_A
+        da_incluso: true
   columns:
   - name: CD_REGIME
     description: EMISSIONI (previgente) o ALIMENTAZIONE.
@@ -94,7 +101,7 @@ seeds:
   - name: DT_ORDINE_A
     description: Ultima data di ordine ammessa; vuoto = nessun limite.
   - name: DT_VALIDITA_A
-    description: Fine validità; vuoto = ancora in vigore.
+    description: Fine validità, inclusa; 9999-12-31 = senza scadenza.
   config:
     column_types:
       DT_CONCESSIONE_DA: date
@@ -104,6 +111,13 @@ seeds:
       DT_VALIDITA_A: date
 - name: RF_REGOLA_FRINGE_BENEFIT
   description: Percentuali e maggiorazioni del fringe benefit per regime, alimentazione e fascia di CO2.
+  data_tests:
+  - validita_rf:
+      arguments:
+        chiave: [CD_REGIME, CD_ALIMENTAZIONE]
+        tutte: [CD_ALIMENTAZIONE]
+        da: NR_EMISSIONE_CO2_OLTRE_GKM
+        a: NR_EMISSIONE_CO2_FINO_GKM
   columns:
   - name: CD_REGIME
     description: Regime.
@@ -155,7 +169,7 @@ seeds:
   - name: PC_MAGGIORAZIONE_ACCESSORIO
     description: Aumento percentuale per gli accessori.
   - name: DT_VALIDITA_A
-    description: Fine validità; vuoto = ancora in vigore.
+    description: Fine validità, inclusa; 9999-12-31 = senza scadenza.
   config:
     column_types:
       DT_VALIDITA_DA: date
@@ -164,6 +178,11 @@ seeds:
       NR_EMISSIONE_CO2_FINO_GKM: double
 - name: RF_SCAGLIONE_IRPEF
   description: Scaglioni e aliquote IRPEF.
+  data_tests:
+  - validita_rf:
+      arguments:
+        da: IM_REDDITO_OLTRE_EUR
+        a: IM_REDDITO_FINO_EUR
   columns:
   - name: IM_REDDITO_OLTRE_EUR
     description: Limite inferiore del reddito, escluso.
@@ -184,7 +203,7 @@ seeds:
     data_tests:
     - not_null
   - name: DT_VALIDITA_A
-    description: Fine validità; oltre, il calcolo dà null.
+    description: Fine validità, inclusa; oltre, il calcolo dà null.
     data_tests:
     - not_null
   - name: DE_FONTE
@@ -204,6 +223,12 @@ seeds:
       PC_IRPEF: double
 - name: RF_DETRAZIONE_LAVORO
   description: Detrazione per lavoro dipendente. Importo = fisso + variabile × (limite superiore − reddito) / ampiezza della fascia. I redditi fino a 15.000 euro non sono coperti.
+  data_tests:
+  - validita_rf:
+      arguments:
+        chiave: [CD_DETRAZIONE]
+        da: IM_REDDITO_OLTRE_EUR
+        a: IM_REDDITO_FINO_EUR
   columns:
   - name: CD_DETRAZIONE
     description: BASE o AUMENTO (i 65 euro aggiuntivi).
@@ -235,7 +260,7 @@ seeds:
     data_tests:
     - not_null
   - name: DT_VALIDITA_A
-    description: Fine validità; oltre, il calcolo dà null.
+    description: Fine validità, inclusa; oltre, il calcolo dà null.
     data_tests:
     - not_null
   - name: DE_FONTE
@@ -256,6 +281,11 @@ seeds:
       IM_VARIABILE_EUR: double
 - name: RF_CUNEO_FISCALE
   description: 'Taglio del cuneo fiscale: somma esente fino a 20.000 euro di reddito, poi detrazione.'
+  data_tests:
+  - validita_rf:
+      arguments:
+        da: IM_REDDITO_OLTRE_EUR
+        a: IM_REDDITO_FINO_EUR
   columns:
   - name: IM_REDDITO_OLTRE_EUR
     description: Limite inferiore del reddito, escluso.
@@ -284,7 +314,7 @@ seeds:
     data_tests:
     - not_null
   - name: DT_VALIDITA_A
-    description: Fine validità; oltre, il calcolo dà null.
+    description: Fine validità, inclusa; oltre, il calcolo dà null.
     data_tests:
     - not_null
   - name: DE_FONTE
@@ -306,6 +336,8 @@ seeds:
       IM_VARIABILE_EUR: double
 - name: RF_SOGLIA_CONTRIBUTIVA
   description: Limiti annui INPS per i contributi. Le aliquote ordinarie sono un input dello scenario.
+  data_tests:
+  - validita_rf
   columns:
   - name: IM_PRIMA_FASCIA_EUR
     description: Oltre questa retribuzione il dipendente paga il contributo aggiuntivo.
@@ -328,7 +360,7 @@ seeds:
     data_tests:
     - not_null
   - name: DT_VALIDITA_A
-    description: Fine validità; oltre, il calcolo dà null.
+    description: Fine validità, inclusa; oltre, il calcolo dà null.
     data_tests:
     - not_null
   - name: DE_FONTE
@@ -349,6 +381,10 @@ seeds:
       PC_ALIQUOTA_DIPENDENTE_LIMITE: double
 - name: RF_SOGLIA_FRINGE_BENEFIT
   description: Soglia annua di esenzione dei fringe benefit. Se superata, è imponibile tutto il valore.
+  data_tests:
+  - validita_rf:
+      arguments:
+        chiave: [FL_FIGLIO_CARICO]
   columns:
   - name: FL_FIGLIO_CARICO
     description: Dipendente con figli fiscalmente a carico.
@@ -363,7 +399,7 @@ seeds:
     data_tests:
     - not_null
   - name: DT_VALIDITA_A
-    description: Fine validità; oltre, il calcolo dà null.
+    description: Fine validità, inclusa; oltre, il calcolo dà null.
     data_tests:
     - not_null
   - name: DE_FONTE
@@ -382,6 +418,8 @@ seeds:
       IM_SOGLIA_EUR: double
 - name: RF_REGOLA_AUTO_AZIENDA
   description: Regole per l'azienda sulle auto in uso promiscuo ai dipendenti.
+  data_tests:
+  - validita_rf
   columns:
   - name: PC_DEDUCIBILITA_COSTO
     description: Quota di costo deducibile.
@@ -420,7 +458,7 @@ seeds:
     data_tests:
     - not_null
   - name: DT_VALIDITA_A
-    description: Fine validità; oltre, il calcolo dà null.
+    description: Fine validità, inclusa; oltre, il calcolo dà null.
     data_tests:
     - not_null
   - name: DE_FONTE
@@ -442,6 +480,9 @@ seeds:
 - name: RF_COSTO_ACI
   description: "Costi chilometrici ACI per il fringe benefit, a 15.000 km l'anno: autovetture, un anno per periodo di validità. Fonte: Automobile Club d'Italia, Open Data, https://aci.gov.it/attivita-e-progetti/studi-e-ricerche/open-data/, licenza CC BY 4.0. Modifiche: solo autovetture con codice, categorie di alimentazione uniformate, date di validità aggiunte."
   data_tests:
+  - validita_rf:
+      arguments:
+        chiave: [EK_ACI_MODELLO]
   - unique:
       arguments:
         column_name: "concat_ws('|', EK_ACI_MODELLO, DT_VALIDITA_DA)"
