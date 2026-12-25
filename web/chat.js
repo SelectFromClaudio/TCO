@@ -32,6 +32,7 @@ export function avvia() {
   }
 
   function traduci() {
+    nodo("query-intro").textContent = t("chat.intro");
     nodo("chat-esempi").replaceChildren(
       ...Array.from({ length: ESEMPI }, (_, i) => t(`chat.esempio.${i + 1}`)).map((testo) =>
         el("button", { type: "button", disabled: occupata, onclick: () => chiedi(testo) }, testo),
@@ -81,6 +82,7 @@ export function avvia() {
     chiedi(campo.value.trim());
   });
   traduci();
+  nodo("query").classList.add("con-chat");
   nodo("chat").hidden = false;
   return { traduci };
 }

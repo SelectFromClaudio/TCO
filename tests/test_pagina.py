@@ -168,3 +168,11 @@ def test_chat_address_opens_the_page_only_to_it(tmp_path):
     for wrong in ("http://example.com/x", 'https://a.it/x"><script>', "https://a.it; img-src *"):
         with pytest.raises(RuntimeError, match="TCO_CHAT"):
             page.connect_chat(html, wrong)
+
+
+def test_every_region_has_one_tile_on_the_map():
+    seed = (page.ROOT / "dbt/seeds/RF_PROVINCIA.csv").read_text("utf-8").splitlines()[1:]
+    script = (page.ROOT / "web/prezzi.js").read_text("utf-8")
+    tiles = re.findall(r'"(IT-\w\w)": \["(\w+)", (\d), (\d)\]', script)
+    assert sorted(tile[0] for tile in tiles) == sorted({line.split(",")[1] for line in seed})
+    assert len({tile[2:] for tile in tiles}) == len({tile[1] for tile in tiles}) == len(tiles)

@@ -16,7 +16,7 @@ h3{font-size:18px;margin:0}
 p{margin-block:0 12px}
 a{color:var(--azione)}
 :focus-visible{outline:3px solid var(--serie);outline-offset:2px}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding:8px max(5vw,16px);border-bottom:1px solid var(--riga)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding:8px max(5vw,16px,calc((100vw - 1240px)/2));border-bottom:1px solid var(--riga)}
 header a{color:var(--testo);text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
 .marchio{font-weight:800}
 nav{display:flex;flex-wrap:wrap;gap:0 20px;flex:1}
@@ -25,24 +25,29 @@ button,select,input{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer}
 #lingua{min-height:44px;padding:0 14px;background:none;border:1px solid var(--bordo);border-radius:8px}
 
-.cartello{background:var(--cartello);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:32px max(5vw,24px);align-items:center;
-  padding-inline:max(5vw,16px,calc((100vw - 1240px)/2))}
-.cartello>*{margin:0;max-width:none}
-.cartello p{font-size:18px;margin:0}
-.totem{background:#101418;border-radius:14px;padding:10px;display:grid;gap:4px;box-shadow:0 14px 0 -6px #0006}
-.totem button{display:flex;justify-content:space-between;align-items:center;gap:12px;background:none;border:2px solid transparent;border-radius:8px;color:#fff;padding:10px 14px;text-align:start;min-height:64px}
+/* Low band at the top of every section; with .sporge its last element hangs over the page. */
+.banda{background:var(--cartello);color:#fff;padding-block:28px}
+.banda h1{font-size:clamp(28px,3vw,38px);margin-bottom:4px}
+.banda p{color:#dbe7f6;font-size:16px;margin-bottom:0}
+.banda.sporge{background:linear-gradient(var(--cartello) calc(100% - 44px),var(--fondo) 0);padding-bottom:0}
+.banda+.fascia{padding-top:36px}
+.testata{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 32px}
+.testata label{width:240px;font-size:14px}
+.banda select{background:#ffffff1a;color:#fff;border-color:#ffffff80}
+.banda select option{background:var(--fondo);color:var(--testo)}
+.banda :focus-visible{outline-color:#fff}
+.totem{background:#101418;border-radius:14px;padding:8px;margin-top:22px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;box-shadow:0 10px 24px -12px #0009}
+.totem button{display:flex;justify-content:space-between;align-items:center;gap:12px;background:none;border:2px solid transparent;border-radius:8px;color:#fff;padding:8px 14px;text-align:start;min-height:72px}
 .totem button:hover{background:#ffffff14}
 .totem button[aria-pressed=true]{background:#fff;color:#101418}
 .totem span{line-height:1.25}
 .totem small{display:block;font-size:14px;opacity:.8}
-.totem b{padding-top:.12em;font-size:clamp(34px,4vw,44px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.totem b{padding-top:.12em;font-size:clamp(28px,2.7vw,36px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 
-.filtri{margin-bottom:20px}
 label{display:block;font-weight:600}
 label span,.campo>span{display:block}
 select,input{width:100%;min-height:44px;padding:8px 10px;background:var(--fondo);border:1px solid var(--bordo);border-radius:8px;font-weight:400}
-.filtri label{max-width:320px}
-.grafici{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px 48px;align-items:start}
+.grafici{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:32px 56px;align-items:start}
 figure{margin:0}
 figcaption p,.fonte{color:var(--testo-2);font-size:15px}
 .legenda{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;margin-bottom:4px}
@@ -53,17 +58,24 @@ svg text{font:14px Overpass,system-ui,sans-serif;fill:var(--testo-2)}
 svg .forte{fill:var(--testo);font-weight:700}
 svg .griglia{stroke:var(--riga)}
 svg .vuoto{fill:var(--fondo-2)}
-svg .rif{stroke:var(--testo-2);stroke-width:1.5;stroke-dasharray:6 4}
 svg .l-serie{fill:none;stroke:var(--serie);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 svg .l-contesto{fill:none;stroke:var(--contesto);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 svg .p-serie{fill:var(--serie);stroke:var(--fondo);stroke-width:2}
 svg .p-contesto{fill:var(--contesto);stroke:var(--fondo);stroke-width:2}
 svg .mirino{stroke:var(--testo-2)}
-svg g.regione{cursor:pointer}
-svg g.regione rect{fill:transparent}
-svg g.regione:hover rect,svg g.regione[aria-pressed=true] rect{fill:var(--fondo-2)}
-svg g.regione text{fill:var(--testo)}
-svg g.regione[aria-pressed=true] text{font-weight:700}
+.mappa{max-width:400px}
+.mappa text{font-size:13px;text-anchor:middle;fill:#10233d}
+.mappa .sigla{font-size:12px;font-weight:700}
+.tinta-0 rect{fill:#d9e8fa}.tinta-1 rect{fill:#aecff4}.tinta-2 rect{fill:#79b0ec}.tinta-3 rect{fill:#2f74c9}.tinta-4 rect{fill:#0b4c9c}
+.mappa .tinta-3 text,.mappa .tinta-4 text{fill:#fff}
+.mappa .assente rect{fill:var(--fondo-2)}
+.mappa .assente text{fill:var(--testo-2)}
+.mappa .regione{cursor:pointer}
+.mappa .regione:hover rect{stroke:var(--testo-2);stroke-width:2}
+.mappa .regione[aria-pressed=true] rect{stroke:var(--testo);stroke-width:3}
+.mappa .regione:focus-visible{outline-offset:0}
+.scala{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--testo-2);font-size:14px;font-variant-numeric:tabular-nums}
+.grafico .scala svg{width:120px}
 #suggerimento{position:fixed;z-index:9;pointer-events:none;background:var(--fondo);border:1px solid var(--bordo);border-radius:8px;padding:8px 12px;font-size:15px;line-height:1.4;box-shadow:0 4px 14px #0003;max-width:260px}
 #suggerimento div{display:flex;align-items:center;gap:8px}
 #suggerimento i{width:14px;border-top:3px solid}
@@ -77,9 +89,6 @@ th,td{padding:7px 12px;text-align:start;border-bottom:1px solid var(--riga);vert
 thead th{position:sticky;top:0;background:var(--fondo-2);white-space:nowrap}
 .n{text-align:end;white-space:nowrap}
 
-.intro{max-width:70ch!important;margin-inline:auto}
-.fascia>.intro,.fascia>.avviso{margin-inline:max(0px,calc((100% - 1240px)/2)) 0}
-.avviso{font-weight:600}
 .attesa{padding:28px 0;font-weight:600}
 .attesa progress{display:block;width:min(420px,100%);height:10px;margin-top:10px;accent-color:var(--serie)}
 .errore{color:var(--errore);font-weight:600}
@@ -109,35 +118,46 @@ legend{font-size:22px;font-weight:700;padding:0;margin-bottom:10px}
 .scheda dt{font-weight:700}
 .scheda dd{margin:0 0 12px}
 .chiudi{float:inline-end;width:44px;height:44px;margin:-10px -14px 0 0;background:none;border:0;font-size:24px}
-#esiti{background:var(--fondo-2);border-radius:14px;padding:clamp(18px,2.500vw,32px);position:sticky;top:16px}
-.totali{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:20px}
-.totali b{display:block;font-size:clamp(28px,3.2vw,40px);line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
-.totali small{color:var(--testo-2);font-size:15px}
+#esiti{border:1px solid var(--riga);border-radius:14px;padding:24px;position:sticky;top:16px;overflow:clip}
+.totali{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#101418;color:#fff;margin:0 -24px 20px;padding:20px 24px;gap:16px}
+.totali:first-child{margin-top:-24px}
+.totali b{display:block;font-size:clamp(26px,3vw,38px);line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
+.totali small{color:#c9ced5;font-size:15px}
 #esiti table{margin-bottom:20px}
+#esiti thead th{background:none}
 #esiti caption{text-align:start;font-weight:700;font-size:18px;padding-bottom:4px}
 #esiti th{font-weight:400;padding-inline-start:0}
 #esiti td,#esiti thead .n{padding-inline-end:0}
 #esiti tr.somma>*{font-weight:700;border-bottom-color:var(--bordo)}
 
 .pronte{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px!important}
-.pronte button{background:var(--fondo-2);border:1px solid var(--riga);border-radius:8px;min-height:44px;padding:6px 14px;text-align:start}
+.pronte button{background:none;border:1px solid var(--bordo);border-radius:22px;min-height:44px;padding:6px 16px;font-size:15px;text-align:start}
 .pronte button:hover{border-color:var(--azione)}
 pre{margin:0;padding:12px 14px;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace}
 .pronte button[aria-pressed=true]{background:var(--azione);color:var(--su-azione);border-color:var(--azione)}
-#chat{margin-bottom:12px}
-#chat .riga{display:flex;gap:8px;margin:6px 0 12px}
+/* With the chat, the question box hangs over the band. */
+.con-chat .banda{padding-bottom:78px}
+.con-chat .banda+.fascia{padding-top:0}
+#chat{margin-block:-50px 12px}
+#chat-modulo{background:var(--fondo);border:1px solid var(--riga);border-radius:14px;padding:18px 20px 20px;box-shadow:0 10px 24px -12px #0009;margin-bottom:16px}
+#chat .riga{display:flex;gap:8px;margin-top:8px}
+#chat-domanda{min-height:56px;font-size:18px;padding-inline:16px}
+#chat .invia{min-height:56px;padding-inline:28px;flex:none}
+#chat .avviso{font-weight:600}
 .invia{background:var(--azione);color:var(--su-azione);border:0;border-radius:8px;padding:0 20px;font-weight:600;min-height:44px}
 #chat button:disabled{opacity:.55;cursor:default}
 #chat article{border-top:1px solid var(--riga);padding:18px 0 4px}
 #chat h3{margin-bottom:6px;overflow-wrap:anywhere}
 #chat .risposta{font-size:19px;line-height:1.45;max-width:70ch;white-space:pre-line;overflow-wrap:anywhere}
 #chat article .scorri{margin-bottom:8px;max-height:340px}
-#chat>h2{margin-top:28px}
+#chat>h2{margin-top:36px}
 #esito{white-space:pre-wrap;overflow-wrap:anywhere}
 #risultato{margin-bottom:12px}
-.testo>*{max-width:70ch;margin-inline:max(0px,calc((100% - 1240px)/2)) auto}
-.testo h2{margin-top:32px}
+.testo .riga{display:grid;grid-template-columns:280px minmax(0,70ch);gap:8px 56px;padding-block:24px;border-top:1px solid var(--riga)}
+.testo .riga:first-child{border:0;padding-top:0}
+.testo ul{margin:0 0 12px;padding-inline-start:18px}
 .testo li{margin-bottom:6px}
 footer{border-top:1px solid var(--riga);color:var(--testo-2);font-size:15px}
-@media(max-width:900px){.cartello,.grafici,#modulo{grid-template-columns:minmax(0,1fr)}#esiti{position:static}.scheda{position:static;width:auto!important;max-height:none;box-shadow:none}}
-@media(max-width:520px){body{font-size:16px}nav{order:3;flex-basis:100%;gap:0 16px;font-size:15px}.marchio{flex:1}fieldset,.calc-auto,.totali{grid-template-columns:minmax(0,1fr)}th,td{padding:6px 8px}}
+@media(max-width:1100px){.totem{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.grafici,#modulo,.testo .riga{grid-template-columns:minmax(0,1fr)}#esiti{position:static}.scheda{position:static;width:auto!important;max-height:none;box-shadow:none}}
+@media(max-width:520px){body{font-size:16px}nav{order:3;flex-basis:100%;gap:0 16px;font-size:15px}.marchio{flex:1}fieldset,.calc-auto{grid-template-columns:minmax(0,1fr)}.banda{padding-block:20px}.testata label{width:100%}.totem button{flex-direction:column;align-items:start;gap:4px;padding:8px 12px}.totem b{font-size:30px}#esiti{padding:16px}.totali{margin-inline:-16px;padding:16px;gap:12px}.totali:first-child{margin-top:-16px}.totali b{font-size:23px}th,td{padding:6px 8px}#chat-modulo{padding:14px}#chat-domanda{font-size:16px}#chat .invia{padding-inline:16px}}

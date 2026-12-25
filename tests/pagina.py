@@ -95,6 +95,16 @@ def sections(page: Page, name: str) -> None:
     fuel = page.locator("#totem button").nth(1)
     fuel.click()
     check(f"{name}: region and fuel", page.input_value("#regione") == chosen)
+    pressed = page.locator("#regioni [aria-pressed=true]")
+    check(f"{name}: tile chosen on the map", pressed.get_attribute("data-regione") == chosen)
+    # The band with the prices must leave room for the charts in the first screen.
+    top = page.evaluate("document.querySelector('.grafici').getBoundingClientRect().top + scrollY")
+    height = page.evaluate("innerHeight")
+    check(
+        f"{name}: charts in the first screen",
+        top < height * (0.75 if name.startswith("desktop") else 1),
+        f"{top:.0f} of {height} px",
+    )
     page.click('nav a[href="#calcolatore"]')
     page.wait_for_selector("#modulo:not([hidden])")
     empty = page.locator("#esiti [data-totale]").count() == 0
@@ -232,6 +242,11 @@ def chat(browser, address: str) -> None:
         "giorno": "2026-12-24",
     }
     page.wait_for_selector("#chat:not([hidden])")
+    size = page.viewport_size
+    page.set_viewport_size({"width": 1440, "height": 900})
+    left = [page.locator(f"#{name}").bounding_box()["x"] for name in ("query-intro", "chat")]
+    check("chat: aligned with the title", left[0] == left[1], str(left))
+    page.set_viewport_size(size)
     shown = ask("Quanto costa?", 200, **good)
     markup = page.locator("#chat-risposte img, #chat-risposte b").count()
     check("chat: text is never markup", markup == 0 and "<img" in shown and "<b>" in shown)
