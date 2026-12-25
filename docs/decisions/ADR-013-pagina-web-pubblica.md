@@ -17,5 +17,5 @@
 **Limiti.**
 - DuckDB-Wasm segue la versione 1.5, il progetto la 2.0: il file si scrive nel formato 1.5 e il confronto in CI scopre eventuali differenze.
 - Le query della guida non possono usare estensioni di DuckDB (fusi orari, lettura di JSON): la pagina non le scarica.
-- Lo storico conserva la classificazione del giorno in cui è stato caricato. Se cambiano `RF_PROVINCIA`, `RF_CARBURANTE` o le colonne dei prezzi, il job va rilanciato con `da_zero`: riparte dall'ultimo archivio trimestrale e **perde i giorni non coperti**, finché non esce l'archivio successivo.
+- Lo storico conserva la classificazione del giorno in cui è stato caricato. Se cambiano `RF_PROVINCIA`, `RF_CARBURANTE` o le colonne dei prezzi, il job va rilanciato con `da_zero`: riparte dall'ultimo archivio trimestrale e **perde i giorni non coperti**, finché non esce l'archivio successivo. Con ADR-014 questo vale solo per il percorso solo GitHub: su AWS si riparte dall'intero L0.
 - GitHub sospende i job programmati dopo 60 giorni senza attività nel repository.

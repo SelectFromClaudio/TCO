@@ -17,6 +17,7 @@ What does a company car really cost, for the company and for its driver? This pr
 | Car consumption and CO₂ | 2,319 versions from the MIMIT CO₂ guide, 2025 edition. Used while the EEA source is offline ([ADR-012](docs/decisions/ADR-012-guida-co2-come-riserva.md)) |
 | EEA vehicles | Code ready, tested on a synthetic sample. **No real data** ([ADR-004](docs/decisions/ADR-004-eea-offline.md)) |
 | Web page | Prices, calculator and queries in the browser, in Italian and English, updated daily ([ADR-013](docs/decisions/ADR-013-pagina-web-pubblica.md)) |
+| Daily job on AWS | Scheduled Lambda function, data on S3, released from GitHub without stored keys ([ADR-014](docs/decisions/ADR-014-job-giornaliero-su-lambda.md)) |
 | TCO by scenario | Yearly cost for company and employee, tax year 2026, leased or rented cars |
 
 ## Architecture
@@ -33,17 +34,76 @@ flowchart LR
     L2 --> L3[L3 marts]
     L3 --> W[Web page<br/>GitHub Pages]
     L3 -. "v1.5" .-> AI[AI bot]
-    A[Airflow, on your computer] --> P
-    A --> L1
-    J[AWS Lambda, daily] --> P
-    J --> L1
 ```
 
 Table and column names are in Italian by design: see [standard_naming.md](standard_naming.md).
 
+## What runs where
+
+The same code runs in two independent places: in the cloud, for the public page, and on the computer of anyone who installs it.
+
+```mermaid
+flowchart TB
+    M[MIMIT<br/>prices and stations]
+    subgraph AWS[AWS: collection and computation]
+        SC[Scheduler<br/>daily at 10:15] --> LA[Lambda<br/>tco-ingest and dbt]
+        LA --> RAW[(S3 raw/<br/>original files)]
+        LA --> RIS[(S3 pagina/<br/>results)]
+    end
+    subgraph GH[GitHub: code, tests and publication]
+        R[Repository] -->|on every PR| CI[CI<br/>tests]
+        R -->|on every merge| J[Pagina job<br/>daily from 9:37 UTC]
+        J --> GP[GitHub Pages]
+    end
+    subgraph PC[Your computer: personal use]
+        AF[Airflow or commands<br/>tco-ingest and dbt] --> DB[(Local<br/>DuckDB)]
+        CSV[Your scenarios] --> AF
+        DB --> U[Queries, TCO and page<br/>on your computer]
+    end
+    M --> LA
+    M --> AF
+    J -->|updates and starts| LA
+    RIS -->|ready data| J
+    R -->|git clone| AF
+    GP --> B[Visitor's browser]
+```
+
+| Where | What it does | When |
+|---|---|---|
+| **AWS** | Downloads prices from MIMIT, keeps the original files on S3, runs dbt with its tests, stores the results | Daily at 10:15 Italian time, or when GitHub asks |
+| **GitHub** | Holds and tests the code (CI). Updates Lambda, checks that no day disappears, tests the page in a browser and publishes it | CI on every PR and merge; publication daily and on every merge |
+| **Visitor's browser** | Runs the calculator and the queries with DuckDB. Values typed in never leave the browser | On use |
+| **Your computer** | The whole pipeline with your own scenarios, no AWS or GitHub account needed | Whenever you like, or daily with Airflow |
+
+If AWS is unavailable, the Pagina job can compute everything on GitHub: start it by hand with `origine: github`.
+
+### What you can do on your computer
+
+| What | Command | Also needed |
+|---|---|---|
+| Download today's prices or a whole quarter | `uv run tco-ingest …` | |
+| Build the database and run the data tests | `./scripts/build.sh` | |
+| Compute your own scenarios, with real pay and lease figures | `uv run tco-ingest scenari …` | |
+| Explore every table, writing your own SQL | `./scripts/vista.sh` | |
+| Open the page with your data, never your scenarios | `./scripts/pagina.sh` | |
+| Automate the collection | `./scripts/airflow.sh` | Computer switched on |
+| Keep raw data on S3 | `./scripts/con_aws.sh …` | An AWS account |
+
+- Data stays in the git-ignored `data/` folder. Unless `TCO_DATI` points to S3 nothing reaches AWS, and nothing ever reaches the public page.
+- The local database and the public page are not synchronised: they may hold different days.
+- Scenarios are saved and computed in bulk only on your computer. The page has a calculator, which saves nothing.
+
 ## Run it
 
-You need [uv](https://docs.astral.sh/uv/).
+Linux or macOS; Windows needs WSL2. You need git and [uv](https://docs.astral.sh/uv/).
+
+```bash
+git clone https://github.com/SelectFromClaudio/TCO.git
+```
+
+```bash
+cd TCO
+```
 
 ```bash
 uv sync
@@ -66,12 +126,6 @@ The [Italian README](README.md) also covers history backfill, S3 and environment
 
 `./scripts/airflow.sh` starts Airflow locally with four DAGs: the daily extraction (retried when the source is late), the quarterly archive, the manual EEA load, and the build. The build starts when raw data changes and runs one task per layer, each with its own tests.
 
-The public page is refreshed every day: a scheduled AWS Lambda function stores the raw files on S3 and runs dbt, then GitHub Actions tests the page in a browser and publishes it. No AWS key is stored on GitHub ([ADR-014](docs/decisions/ADR-014-job-giornaliero-su-lambda.md)).
-
-`./scripts/pagina.sh` serves the web page locally with your data, never your scenarios.
-
-`./scripts/vista.sh` opens a copy of the results in the DuckDB web UI.
-
 ## Data quality
 
 - 8,663,908 real prices loaded; 0.7% are quarantined with a reason.
@@ -85,6 +139,7 @@ The public page is refreshed every day: a scheduled AWS Lambda function stores t
 - Web page: the calculator and the queries download about 10 MB and need a recent browser. Tested with Chromium, not yet with Safari and Firefox.
 - Price history has a gap from October to 21 December 2026: the fourth quarter archive is not published yet.
 - MotherDuck is untested. Airflow has been run on Linux and on an Intel Mac with local data, with S3 on Linux only; it only runs while the computer is on.
+- Lambda: a full recomputation with a quarter uses almost all the available memory (3 GB). If it were not enough, `origine: github` remains.
 - Provinces follow the codes used by the Ministry, which predate the 2026 reform in Sardinia: regional results are correct, provincial ones there do not match current borders.
 - Consumption and CO₂ are type-approval values, usually lower than real ones.
 - Cost scenarios cover full-year leased or rented cars, tax year 2026 and taxable income above €15,000; local surcharges, IRAP and family allowances are excluded. Not tax advice.
