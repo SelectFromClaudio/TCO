@@ -18,7 +18,7 @@ What does a company car really cost, for the company and for its driver? This pr
 | EEA vehicles | Code ready, tested on a synthetic sample. **No real data** ([ADR-004](docs/decisions/ADR-004-eea-offline.md)) |
 | Web page | Prices, calculator and queries in the browser, in Italian and English, updated daily ([ADR-013](docs/decisions/ADR-013-pagina-web-pubblica.md)) |
 | Daily job on AWS | Scheduled Lambda function, data on S3, released from GitHub without stored keys ([ADR-014](docs/decisions/ADR-014-job-giornaliero-su-lambda.md)) |
-| Chat about the data | Code and tests ready, **not active yet** ([ADR-015](docs/decisions/ADR-015-chat-della-pagina.md)) |
+| Chat about the data | Code and tests ready, **not active yet**; 86% correct answers in tests ([ADR-015](docs/decisions/ADR-015-chat-della-pagina.md)) |
 | TCO by scenario | Yearly cost for company and employee, tax year 2026, leased or rented cars |
 
 ## Architecture

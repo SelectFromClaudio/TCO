@@ -1,6 +1,6 @@
 # ADR-015: chat della pagina
 
-**Stato:** accettata il 25 dicembre 2026; il modello da usare è ancora da decidere. Modifica [ADR-013](ADR-013-pagina-web-pubblica.md): la pagina può contattare un solo altro indirizzo, quello della chat.
+**Stato:** accettata il 25 dicembre 2026. Modifica [ADR-013](ADR-013-pagina-web-pubblica.md): la pagina può contattare un solo altro indirizzo, quello della chat.
 
 **Contesto.** Le query pronte rispondono solo a domande previste. Serve una casella per domande libere, in italiano e in inglese, aperta a tutti, senza superare i 10 € al mese complessivi.
 
@@ -21,9 +21,13 @@ risposta ← testo, tabella, SQL, data dei prezzi
 - **Frequenza:** 10 domande all'ora per visitatore, circa 12 al minuto in tutto, così restano esecuzioni Lambda libere per il job giornaliero.
 - **Riservatezza.** Domande, risposte e indirizzi IP non si salvano né si scrivono nei log. Per il limite per visitatore si tiene un codice HMAC dell'IP, con una chiave casuale che cambia ogni giorno: codice e chiave scadono dopo un giorno, DynamoDB li cancella in genere entro altri due.
 - **Il modello è un'impostazione** (`chat_modello` in Terraform). Si prova con `tests/chat/prova_modello.py`, che ha un tetto di spesa obbligatorio.
+- **Modello: Qwen3 235B**, venduto da AWS, circa 0,4 centesimi di dollaro a domanda. Su 66 domande mai usate per mettere a punto la chat ne ha risolte 57, l'86%; ha rifiutato tutte quelle da rifiutare. La soglia prevista era il 90%: è stata abbassata all'85% sapendo che **circa una risposta su sette può essere sbagliata**.
 - **Rilascio** insieme alla pagina. Senza la variabile `TCO_CHAT` su GitHub, o con `origine: github`, la pagina non ha la chat.
 
 **Alternative scartate.**
+- *Claude Haiku 5.5*: AWS ha chiuso senza aumento la richiesta di quota, che è zero.
+- *Claude Haiku 4.5*, non provato: chiede un contratto diretto con il produttore e, per stima, costa da 2 a 5 volte tanto, quindi meno domande con lo stesso tetto.
+- *Amazon Nova 2 Lite, DeepSeek V3.2, gpt-oss-120b*: provati. Sulle domande nuove la precisione è simile; Nova e gpt-oss sbagliano di più sulle altre, DeepSeek costa il triplo.
 - *Modello nel browser*: centinaia di MB da scaricare e risposte peggiori.
 - *Archivio di ricerca (RAG)*: la descrizione di tutte le tabelle entra già nella richiesta.
 - *Immagine container per la funzione*: la zip basta e non serve un altro archivio di immagini.

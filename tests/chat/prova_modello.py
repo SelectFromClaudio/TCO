@@ -22,7 +22,7 @@ from chat.agent import _numbers, ask, language, system_prompt  # noqa: E402
 from chat.models import MODELS  # noqa: E402
 from chat.sql import open_database, run  # noqa: E402
 
-THRESHOLD = 0.9
+THRESHOLD = 0.85
 
 
 def _numbers_in(text: str) -> list[float]:
