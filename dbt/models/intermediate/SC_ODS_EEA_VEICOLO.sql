@@ -6,5 +6,5 @@ select
 from {{ ref('ODS_EEA_VEICOLO') }} as o
 where not exists (
     select 1 from {{ ref('WK_VEICOLO') }} as w
-    where w.CD_HASH_RECORD = o.CD_HASH_RECORD
+    where w.CD_VEICOLO = o.CD_VEICOLO
 )

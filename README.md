@@ -10,8 +10,9 @@ Quanto costa davvero un'auto aziendale, per l'azienda e per chi la usa? Questo p
 |---|---|
 | Prezzi carburanti MIMIT | Dalla fonte al mart, su dati reali |
 | Fringe benefit | Regole 2026 in seed con fonti citate, 18 casi verificati |
-| Veicoli EEA | Codice pronto, provato su un campione sintetico. **Nessun dato reale**: la fonte è offline ([ADR-004](docs/decisions/ADR-004-eea-offline.md)) |
-| Calcolo del TCO completo | Da fare |
+| Consumi e CO₂ delle auto | 2.319 versioni dalla guida CO₂ del MIMIT, edizione 2025. Sostituisce EEA finché la fonte è offline ([ADR-012](docs/decisions/ADR-012-guida-co2-come-riserva.md)) |
+| Veicoli EEA | Codice pronto, provato su un campione sintetico. **Nessun dato reale** ([ADR-004](docs/decisions/ADR-004-eea-offline.md)) |
+| TCO per scenario | Costo annuo per azienda e dipendente, anno 2026, auto a canone |
 
 ## Architettura
 
@@ -23,7 +24,7 @@ flowchart LR
     L0 --> L1[L1 staging<br/>tipi, SCD2]
     L1 --> L2[L2 intermediate<br/>controlli]
     L2 --> SC[Quarantena SC_]
-    S[Seed RF_<br/>norme, province] --> L2
+    S[Seed RF_<br/>norme, costi ACI, auto] --> L2
     L2 --> L3[L3 mart]
     L3 -. "v1.5" .-> AI[Bot AI]
     A[Airflow] --> P
@@ -38,7 +39,7 @@ L1, L2 e L3 vivono in DuckDB e sono costruiti da dbt. I nomi seguono [standard_n
 | `MT_PREZZO_CARBURANTE_REGIONE` | regione, carburante, self/servito, all'ultima data |
 | `DM_REGIONE`, `DM_DATA` | regione; giorno |
 | `MT_TCO_SCENARIO` | scenario dell'utente: costo annuo per l'azienda e per il dipendente |
-| `DM_VEICOLO`, `MT_PROFILO_COSTO_VEICOLO` | veicolo; veicolo e regione (spenti finché manca EEA) |
+| `DM_VEICOLO`, `MT_PROFILO_COSTO_VEICOLO` | auto con consumi e CO₂; costo del carburante per auto e regione |
 
 ## Come si esegue
 
@@ -75,6 +76,7 @@ uv run tco-ingest scenari --file data/scenari.csv
 - Importi annui. Canone e altri costi senza IVA, prezzi dell'energia con IVA. Se manca il prezzo del carburante si usa la media regionale MIMIT.
 - `PC_CONTRIBUTO_DATORE_MASSIMALE` è l'aliquota del datore che si ferma al massimale INPS, `PC_CONTRIBUTO_DATORE_ALTRO` quella che continua oltre.
 - Costo ACI: scrivi il codice del modello in `EK_ACI_MODELLO` ([come trovarlo](docs/guida-query.md#codice-aci-di-un-modello)) oppure il valore in `IM_COSTO_ACI_EUR_KM`, che ha la precedenza.
+- Consumo e CO₂: scrivi il codice dell'auto in `CD_VEICOLO` ([come trovarlo](docs/guida-query.md#codice-di-unauto)) e lascia vuoti alimentazione, carburante, consumo e CO₂; oppure scrivili tu, e avranno la precedenza.
 - Per correggere uno scenario, ricaricalo con lo stesso codice. L0 è append-only: uno scenario tolto dal file resta nel mart.
 - Non inserire nomi: la retribuzione è un dato personale se riconducibile a qualcuno. Con `TCO_DATI` su S3, il file finisce nel bucket.
 
@@ -92,7 +94,7 @@ Confronto della mappa delle province con l'elenco ISTAT di oggi (serve la rete, 
 uv run python scripts/confronto_province.py
 ```
 
-Norme, costi ACI, province e carburanti stanno nelle tabelle `RF_`, che si aggiornano a mano: [come fare](docs/aggiornamento-rf.md).
+Norme, costi ACI, consumi delle auto, province e carburanti stanno nelle tabelle `RF_`, che si aggiornano a mano: [come fare](docs/aggiornamento-rf.md).
 
 Aggiornamento annuale dei costi ACI, con l'indirizzo dello zip preso dalla [pagina Open Data](https://aci.gov.it/attivita-e-progetti/studi-e-ricerche/open-data/):
 
@@ -173,7 +175,8 @@ Variabili d'ambiente: `TCO_DATI` (cartella o `s3://...`; se locale, percorso ass
 ## Qualità dei dati
 
 - 8.663.908 prezzi reali caricati (1 luglio – 30 settembre 2026, 22 e 23 dicembre 2026); lo 0,7% è in quarantena con il motivo.
-- Scenari di TCO: 16 casi inventati ricalcolati da uno script Python indipendente, 224 valori uguali al centesimo a ogni CI.
+- Scenari di TCO: 21 casi inventati ricalcolati da uno script Python indipendente, 294 valori uguali al centesimo a ogni CI.
+- Guida CO₂: 2.347 auto lette dal PDF, 28 in quarantena per errori della fonte o alimentazioni non gestite.
 - Righe in ingresso = righe valide + quarantena, verificato a ogni build. Oltre il 2% di scarti in un giorno il build fallisce.
 - Confronto con le medie regionali pubblicate dal MIMIT il 23 dicembre 2026: 74 valori confrontati, scarto massimo 0,4 centesimi per benzina e gasolio, 1,4 per il metano. Restano fuori Trento e Bolzano, per un nome diverso nella pagina.
 
@@ -190,6 +193,7 @@ Variabili d'ambiente: `TCO_DATI` (cartella o `s3://...`; se locale, percorso ass
 9. [Licenze e dati pubblici senza licenza](docs/decisions/ADR-009-licenze-e-open-data-by-default.md)
 10. [Costo ACI dal codice del modello](docs/decisions/ADR-010-costo-aci-dal-codice.md)
 11. [DAG collegati dagli asset e ruolo AWS](docs/decisions/ADR-011-dag-per-asset-e-ruolo-dedicato.md)
+12. [Guida CO₂ come riserva di EEA](docs/decisions/ADR-012-guida-co2-come-riserva.md)
 
 Fonti e licenze: [docs/sources.md](docs/sources.md).
 
@@ -198,14 +202,14 @@ Fonti e licenze: [docs/sources.md](docs/sources.md).
 - Storia dei prezzi con un buco da ottobre al 21 dicembre 2026: l'archivio del quarto trimestre non è ancora pubblicato. `L0_MIMIT_ARCHIVIO` lo caricherà quando esce.
 - MotherDuck non è provato. Airflow è provato su Linux e su un Mac Intel con dati locali, con S3 solo su Linux; gira solo quando il computer è acceso.
 - Le province seguono le sigle del MIMIT, precedenti alla riforma sarda del 2026: i risultati per regione sono corretti, quelli per provincia in Sardegna non corrispondono ai confini attuali.
-- Consumi ed emissioni EEA sono valori di omologazione, non reali.
+- Consumi ed emissioni sono valori di omologazione, di solito più bassi di quelli reali.
 - TCO: solo anno intero, auto a canone, periodo d'imposta 2026, reddito oltre 15.000 euro. Esclusi addizionali, IRAP, TFR, carichi di famiglia. Non è consulenza fiscale.
 - Acquisto non calcolato: senza valore residuo il costo sarebbe fuorviante.
 - Fuori ambito per scelta: valori residui, stima dei canoni, classifiche di convenienza.
 
 ## Prossimi passi
 
-1. Caricare EEA quando la fonte torna disponibile.
+1. Caricare EEA quando la fonte torna disponibile, confrontarla con la guida MIMIT e renderla fonte principale.
 2. Anno 2027 per `MT_TCO_SCENARIO`: costi ACI e regole fiscali, dopo la pubblicazione della legge di bilancio.
 3. Energia elettrica: dataset ARERA; ricarica pubblica come input finché i dati PUN non sono scaricabili.
 4. Bollo auto per regione.

@@ -57,7 +57,11 @@ Il prefisso **non dipende dal modo in cui la tabella è materializzata** (vista 
 | `TS_` | Timestamp | `TS_CARICAMENTO` |
 | `FL_` | Flag booleano | `FL_ELETTRICA` |
  
-**Unità di misura:** è un suffisso obbligatorio per le colonne `NR_` e `IM_`, e si usano solo le unità elencate in fondo al file. Quando l'unità varia per riga, il nome si ferma a `EUR` e la colonna `CD_UNITA_MISURA` la specifica (prezzi dei carburanti: `EUR_L` o `EUR_KG`). Coordinate, anni, mesi, decimali, fattori, priorità e numeri di riga non hanno unità.
+**Unità di misura:** è un suffisso obbligatorio per le colonne `NR_` e `IM_`, e si usano solo le unità elencate in fondo al file. Quando l'unità varia per riga, il nome si ferma a `EUR` e la colonna `CD_UNITA_MISURA` la specifica (prezzi dei carburanti: `EUR_L` o `EUR_KG`). Coordinate, anni, mesi, decimali, fattori, priorità, numeri di riga e di pagina non hanno unità.
+
+**Valori minimi e massimi:** se la fonte dà un intervallo, la colonna senza qualificatore contiene il massimo e quella con `MINIMO` o `MINIMA` prima dell'unità il minimo, per esempio `NR_CONSUMO_MINIMO_L100KM`.
+
+**Codici creati dal progetto:** se la fonte non ha una chiave, il codice assegnato prende `CD_`, non `EK_`, per esempio `CD_VEICOLO`.
  
 ## Colonne tecniche obbligatorie
  

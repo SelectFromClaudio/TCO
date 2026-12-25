@@ -1,6 +1,6 @@
 """INVENTED scenarios for tests, CI and `esempi/scenari.csv`. No value comes from a real offer.
 
-Only the ACI model code is real: it exercises the lookup in RF_COSTO_ACI.
+Only the ACI and vehicle codes are real: they exercise the lookups in the seeds.
 """
 
 import csv
@@ -48,11 +48,19 @@ PLUGIN = {
     "NR_CONSUMO_KWH100KM": "12",
     "IM_PREZZO_ENERGIA_EUR_KWH": "0.35",
 }
+# Filled by the vehicle code, so left empty in the file.
+FROM_CODE = {
+    "CD_ALIMENTAZIONE": "",
+    "CD_CARBURANTE": "",
+    "NR_EMISSIONE_CO2_GKM": "",
+    "NR_CONSUMO_L100KM": "",
+}
 EXAMPLES = {
     "ESEMPIO_BENZINA": {},
     "ESEMPIO_ELETTRICA": ELECTRIC,
     "ESEMPIO_PLUGIN": {**PLUGIN, "IM_TRATTENUTA_EUR": "600"},
     "ESEMPIO_CODICE_ACI": {"IM_COSTO_ACI_EUR_KM": "", "EK_ACI_MODELLO": "31510"},
+    "ESEMPIO_CODICE_VEICOLO": {**FROM_CODE, "CD_VEICOLO": "2025-078-08"},
 }
 VALID = {
     **EXAMPLES,
@@ -71,6 +79,18 @@ VALID = {
         "NR_CONSUMO_KG100KM": "4",
     },
     "CODICE_E_COSTO": {"IM_COSTO_ACI_EUR_KM": "0.60", "EK_ACI_MODELLO": "31510"},
+    "VEICOLO_ELETTRICO": {
+        **FROM_CODE,
+        "CD_VEICOLO": "2025-079-17",
+        "IM_PREZZO_ENERGIA_EUR_KWH": "0.35",
+    },
+    "VEICOLO_E_CONSUMO": {"CD_VEICOLO": "2025-078-08"},
+    "VEICOLO_PREMIUM": {
+        **FROM_CODE,
+        "CD_VEICOLO": "2025-078-08",
+        "CD_CARBURANTE": "BENZINA_SPECIALE",
+        "IM_PREZZO_CARBURANTE_EUR": "1.95",
+    },
     "RAL_BASSA": {"IM_RAL_EUR": "21500"},
     "RAL_CUNEO": {"IM_RAL_EUR": "36000"},
     "RAL_FASCIA": {"IM_RAL_EUR": "55000"},
@@ -83,6 +103,8 @@ VALID = {
         "FL_ACCESSORIO": "true",
     },
 }
+# Needs the EEA catalogue: rejected as an unknown vehicle when EEA is off.
+EEA_ONLY = {"VEICOLO_EEA": {**FROM_CODE, "CD_VEICOLO": "EEA-624849EE15A8"}}
 # Accepted as input, but no rule or price covers them: null results with a reason.
 UNCOVERED = {
     "ANNO_2027": ({"NR_ANNO_IMPOSTA": "2027"}, "REGOLE_ANNO_NON_CARICATE"),
@@ -116,6 +138,14 @@ REJECTED = {
         "MODELLO_ACI_SCONOSCIUTO",
     ),
     "X_ACI_ELETTRICA": ({**ELECTRIC, "EK_ACI_MODELLO": "31510"}, "ALIMENTAZIONE_INCOERENTE"),
+    "X_VEICOLO": ({**FROM_CODE, "CD_VEICOLO": "2025-999-01"}, "VEICOLO_SCONOSCIUTO"),
+    # in the guide its lowest consumption is above the highest one
+    "X_VEICOLO_SCARTATO": ({"CD_VEICOLO": "2025-060-09"}, "VEICOLO_SCONOSCIUTO"),
+    "X_VEICOLO_ELETTRICO": ({**ELECTRIC, "CD_VEICOLO": "2025-078-08"}, "ALIMENTAZIONE_INCOERENTE"),
+    "X_VEICOLO_GASOLIO": (
+        {"CD_VEICOLO": "2025-078-08", "CD_CARBURANTE": "GASOLIO"},
+        "CARBURANTE_INCOERENTE",
+    ),
     "X_CARBURANTE": ({"CD_CARBURANTE": "CARBONE"}, "CARBURANTE_SCONOSCIUTO"),
     "X_KM": ({"NR_PERCORRENZA_PRIVATA_KM": "30000"}, "PERCORRENZA_INCOERENTE"),
     "X_DATE": ({"DT_CONCESSIONE": "2025-01-01"}, "DATE_INCOERENTI"),
@@ -130,7 +160,7 @@ def row(code: str, changes: dict[str, str]) -> dict[str, str]:
 
 
 def rows() -> list[dict[str, str]]:
-    result = [row(code, changes) for code, changes in VALID.items()]
+    result = [row(code, changes) for code, changes in {**VALID, **EEA_ONLY}.items()]
     for group in (UNCOVERED, REJECTED):
         result += [row(code, changes) for code, (changes, _) in group.items()]
     return result + [row(DUPLICATE, {})] * 2

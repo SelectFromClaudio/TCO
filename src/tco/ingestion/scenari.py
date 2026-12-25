@@ -22,6 +22,7 @@ COLUMNS = [
     "CD_SCENARIO",
     "NR_ANNO_IMPOSTA",
     "CD_REGIONE",
+    "CD_VEICOLO",
     "CD_ALIMENTAZIONE",
     "CD_CARBURANTE",
     "NR_EMISSIONE_CO2_GKM",
@@ -51,8 +52,8 @@ COLUMNS = [
     "PC_CONTRIBUTO_DATORE_MASSIMALE",
     "PC_CONTRIBUTO_DATORE_ALTRO",
 ]
-# Added later: files written before it existed are still valid.
-OPTIONAL = {"EK_ACI_MODELLO"}
+# Added later: files written before they existed are still valid.
+OPTIONAL = {"CD_VEICOLO", "EK_ACI_MODELLO"}
 
 
 class InvalidScenarioFileError(ValueError):

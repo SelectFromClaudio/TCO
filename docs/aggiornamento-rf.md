@@ -1,12 +1,13 @@
 # Aggiornare le tabelle RF
 
-Le tabelle `RF_` contengono norme, costi ACI, province e carburanti. Ognuna è un CSV in `dbt/seeds/`. **Non si aggiornano da sole dalle fonti:** una regola fiscale va letta da una persona sulla fonte ufficiale. Il passo `RF` della build ricarica i CSV a ogni esecuzione, quindi basta modificare il file.
+Le tabelle `RF_` contengono norme, costi ACI, consumi delle auto, province e carburanti. Ognuna è un CSV in `dbt/seeds/`. **Non si aggiornano da sole dalle fonti:** una regola fiscale va letta da una persona sulla fonte ufficiale. Il passo `RF` della build ricarica i CSV a ogni esecuzione, quindi basta modificare il file.
 
 ## Cosa controllare e quando
 
 | Tabella | Quando | Fonte | Come |
 |---|---|---|---|
 | `RF_COSTO_ACI` | Ogni anno, quando ACI pubblica i nuovi file | [Open Data ACI](https://aci.gov.it/attivita-e-progetti/studi-e-ricerche/open-data/) | Script |
+| `RF_VEICOLO_MIMIT` | Ogni anno, quando esce la nuova edizione | Guida CO₂ del MIMIT | Script |
 | `RF_SCAGLIONE_IRPEF`, `RF_DETRAZIONE_LAVORO`, `RF_CUNEO_FISCALE`, `RF_REGOLA_AUTO_AZIENDA` | Ogni anno, dopo la legge di bilancio | [Normattiva](https://www.normattiva.it/) | A mano |
 | `RF_SOGLIA_CONTRIBUTIVA` | Ogni anno, dopo la circolare INPS sui minimali e massimali | [INPS](https://www.inps.it/) | A mano |
 | `RF_SOGLIA_FRINGE_BENEFIT` | Prima del 2028, o se cambia la norma | Normattiva | A mano |
@@ -14,7 +15,7 @@ Le tabelle `RF_` contengono norme, costi ACI, province e carburanti. Ognuna è u
 | `RF_PROVINCIA` | Se `scripts/confronto_province.py` trova differenze | [SITUAS](https://situas.istat.it/) (ISTAT) | A mano |
 | `RF_CARBURANTE` | Se compaiono scarti `CARBURANTE_NON_CLASSIFICATO` | Descrizioni del MIMIT | A mano |
 
-Gli articoli esatti sono nella colonna `DE_URL_FONTE` e in [sources.md](sources.md). `RF_PROVINCIA` e `RF_CARBURANTE` non hanno date di validità: lì si modifica la riga.
+Gli articoli esatti sono nella colonna `DE_URL_FONTE` e in [sources.md](sources.md). `RF_PROVINCIA` e `RF_CARBURANTE` non hanno date di validità: lì si modifica la riga. Nemmeno `RF_VEICOLO_MIMIT`: conta l'edizione.
 
 ## Le date di validità
 
@@ -81,6 +82,21 @@ uv run python scripts/aggiorna_costi_aci.py 2027 INDIRIZZO_DELLO_ZIP
 
 Gli altri anni restano. Se l'archivio non è come previsto lo script si ferma e non scrive nulla.
 
+## Aggiornare la guida CO₂
+
+Con l'anno dell'edizione e l'indirizzo del PDF:
+
+```bash
+uv run --group guida python scripts/aggiorna_guida_co2.py 2025 https://www.mimit.gov.it/images/stories/normativa/allegati/Guida_CO2_ed_2025.pdf
+```
+
+Il catalogo usa l'edizione più recente; le altre restano per gli scenari che ne citano i codici. Lo script si ferma se una tabella non è come previsto. Prima della PR:
+
+- confronta qualche pagina del PDF con il seed;
+- guarda gli scarti in `l2.SC_RF_VEICOLO_MIMIT`: oltre il 2% la build si ferma, di solito perché il PDF è stato letto male.
+
+**Non correggere a mano i valori sbagliati nella guida:** restano in quarantena e nello scenario si scrivono i valori giusti.
+
 ## Provare e pubblicare
 
 Quando nessun DAG è in esecuzione:
@@ -104,5 +120,6 @@ Infine PR, CI verde e merge. Sul computer con Airflow basta `git pull`: la build
 | `REGOLE_ANNO_NON_CARICATE` in `MT_TCO_SCENARIO` | Manca l'anno in `RF_REGOLA_AUTO_AZIENDA` |
 | `REDDITO_NON_COPERTO` in `MT_TCO_SCENARIO` | Reddito sotto il minimo coperto, oppure manca l'anno in una delle altre tabelle fiscali |
 | `MODELLO_ACI_SCONOSCIUTO` in `SC_ODS_UTENTE_SCENARIO` | Codice assente in `RF_COSTO_ACI` per quell'anno |
+| `VEICOLO_SCONOSCIUTO` in `SC_ODS_UTENTE_SCENARIO` | Codice assente in `RF_VEICOLO_MIMIT`, oppure auto in quarantena |
 | `CARBURANTE_NON_CLASSIFICATO` in `SC_ODS_MIMIT_PREZZO_CARBURANTE` | Descrizione assente in `RF_CARBURANTE`. La build si ferma solo oltre il 2% di scarti |
 | `PROVINCIA_NON_VALIDA` in `SC_ODS_MIMIT_PREZZO_CARBURANTE` | Sigla assente in `RF_PROVINCIA`, o errata nella fonte |

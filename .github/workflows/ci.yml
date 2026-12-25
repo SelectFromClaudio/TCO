@@ -29,8 +29,15 @@ jobs:
         run: "uv run python tests/build_a_passi.py --vars '{eea_attiva: true}'"
       - name: Confronto indipendente del TCO
         run: uv run python tests/confronto_tco.py
-      - name: Descrizioni nel database e query della guida
-        run: uv run python tests/documentazione_database.py "$TCO_DUCKDB"
+      - name: Descrizioni nel database
+        run: uv run python tests/documentazione_database.py "$TCO_DUCKDB" --solo-commenti
+      - name: Senza EEA, come nel progetto reale, con le query della guida
+        env:
+          TCO_DUCKDB: ${{ github.workspace }}/ci-data/senza_eea.duckdb
+        run: |
+          ./scripts/build.sh
+          uv run python tests/confronto_tco.py
+          uv run python tests/documentazione_database.py "$TCO_DUCKDB"
       - name: Copia per l'interfaccia web
         run: ./scripts/vista.sh -c "select count(*) from l3.MT_TCO_SCENARIO"
       - name: Lint SQL

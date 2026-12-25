@@ -40,6 +40,17 @@ models:
           values: [ELETTRICA, PLUGIN, ALTRA]
   - name: CD_CARBURANTE
     description: Carburante; null per le elettriche.
+  - name: CD_VEICOLO
+    description: "{{ doc('cd_veicolo') }}"
+  - name: DE_VEICOLO
+    description: "{{ doc('de_veicolo') }}"
+  - name: CD_ORIGINE_CONSUMO
+    description: "{{ doc('cd_origine_consumo') }}"
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values: [UTENTE, MIMIT, EEA, EEA_CAMPIONE]
   - name: NR_PERCORRENZA_KM
     description: Chilometri annui totali.
     data_tests:

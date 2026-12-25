@@ -53,7 +53,7 @@ Unità del prezzo del carburante: EUR_L (al litro) o EUR_KG (al chilo). Non conf
 {% enddocs %}
 
 {% docs de_alimentazione %}
-Alimentazione come descritta dalla fonte EEA, in minuscolo.
+Alimentazione come descritta dalla fonte: in minuscolo per EEA, in maiuscolo per la guida MIMIT.
 {% enddocs %}
 
 {% docs de_bandiera %}
@@ -274,4 +274,28 @@ Marca e modello del codice ACI indicato, per controllare di aver scelto quello g
 
 {% docs cd_origine_costo_aci %}
 UTENTE se il costo ACI è scritto nello scenario, TABELLA se arriva dal codice del modello.
+{% enddocs %}
+
+{% docs cd_veicolo %}
+Codice del veicolo, creato dal progetto. Guida MIMIT: edizione, pagina e riga del PDF, per esempio 2025-078-08. EEA: `EEA-` e una sigla ricavata dagli attributi.
+{% enddocs %}
+
+{% docs de_veicolo %}
+Marca e modello del codice veicolo indicato, per controllare di aver scelto quello giusto. Null senza codice.
+{% enddocs %}
+
+{% docs cd_origine_consumo %}
+UTENTE se almeno un consumo è scritto nello scenario; altrimenti la fonte del codice veicolo: MIMIT o EEA.
+{% enddocs %}
+
+{% docs nr_consumo_minimo_l100km %}
+Consumo più basso dichiarato per la versione, in litri ogni 100 km. Null se la fonte dà un solo valore.
+{% enddocs %}
+
+{% docs nr_consumo_minimo_kwh100km %}
+Consumo elettrico più basso dichiarato per la versione, in kWh ogni 100 km. Null se la fonte dà un solo valore.
+{% enddocs %}
+
+{% docs nr_emissione_co2_minima_gkm %}
+CO2 più bassa dichiarata per la versione, in g/km. Null se la fonte dà un solo valore.
 {% enddocs %}

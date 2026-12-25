@@ -8,6 +8,11 @@ models:
     data_tests:
     - not_null
     - unique
+  - name: CD_VEICOLO
+    description: "{{ doc('cd_veicolo') }}"
+    data_tests:
+    - not_null
+    - unique
   - name: NR_IMMATRICOLAZIONE_N
     description: Numero di immatricolazioni della configurazione.
     data_tests:
