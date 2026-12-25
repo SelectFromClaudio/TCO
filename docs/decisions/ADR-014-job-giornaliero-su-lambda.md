@@ -12,7 +12,7 @@
 a ogni merge      GitHub: nuova immagine → Lambda → test → pubblicazione
 ```
 
-- **Lambda con immagine container** (`infra/lambda/`): 4 GB di memoria, 10 GB di disco, massimo 15 minuti. Usa gli stessi script del progetto.
+- **Lambda con immagine container** (`infra/lambda/`): 3 GB di memoria (il massimo di questo progetto AWS), 10 GB di disco, massimo 15 minuti. Usa gli stessi script del progetto.
 - **dbt senza memoria condivisa.** Lambda non ha `/dev/shm` e dbt si blocca creando i lock di `multiprocessing`. Nell'immagine il comando `dbt` li sostituisce con quelli di `threading`: dbt li condivide solo fra thread. La CI esegue l'immagine con gli stessi limiti e confronta ogni tabella pubblicata con il calcolo normale.
 - **Risultati separati.** Ogni esecuzione scrive in una sua cartella; `pagina/ultimo.json`, scritto per ultimo, indica quella valida. Due esecuzioni insieme non si mescolano. Le cartelle scadono dopo 30 giorni, `raw/` mai.
 - **Storico.** Si riparte dall'ultimo risultato su S3; se manca o è scaduto, dalla pagina pubblicata.

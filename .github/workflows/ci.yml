@@ -71,7 +71,7 @@ jobs:
           chmod -R a+rwX ci-data
           # Come su Lambda: nessuna memoria condivisa, si scrive solo in /tmp, utente senza privilegi.
           docker run --rm --ipc none --read-only --tmpfs /tmp:size=4g,mode=1777,exec --user 1000 \
-            --cpus 2 --memory 4g -v "$TCO_DATI:/dati" -e TCO_DATI=/dati \
+            --cpus 2 --memory 3008m -v "$TCO_DATI:/dati" -e TCO_DATI=/dati \
             --entrypoint /opt/venv/bin/python tco -c \
             "import handler; print(handler.handler({'da_zero': True, 'solo_calcolo': True}, None))"
       - name: Stesso risultato del calcolo normale

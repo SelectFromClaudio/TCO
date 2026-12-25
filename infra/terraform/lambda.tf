@@ -106,7 +106,7 @@ resource "aws_lambda_function" "giornaliera" {
   package_type  = "Image"
   image_uri     = "${aws_ecr_repository.lambda.repository_url}:${var.immagine_iniziale}"
   architectures = ["x86_64"]
-  memory_size   = 4096
+  memory_size   = 3008 # massimo ammesso da questo progetto AWS
   timeout       = 900
   ephemeral_storage {
     size = 10240
