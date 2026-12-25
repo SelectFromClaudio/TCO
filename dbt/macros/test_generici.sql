@@ -59,3 +59,68 @@ inner join riga as y
         and (y.{{ da }} is null or x.{{ a }} is null or y.{{ da }} {{ confronto }} x.{{ a }})
         {% endif %}
 {% endtest %}
+
+{#
+  Fasce dimenticate nei seed RF_, controllate a ogni inizio o cambio di validità. Restituisce:
+  GRUPPO_ASSENTE   un gruppo di `sempre_presenti` manca mentre altre righe sono valide;
+  BUCO             due fasce consecutive non si toccano;
+  INIZIO_MANCANTE  la prima fascia non parte da zero (solo con da_zero);
+  FINE_MANCANTE    l'ultima fascia ha un limite, e il gruppo non è tra le `limitate`.
+  Un periodo senza nessuna riga valida è ammesso.
+
+  chiave:     colonne che identificano il gruppo di fasce; nelle liste i valori si uniscono con |.
+  da_incluso: true se la fascia parte il giorno dopo la fine della precedente (date).
+#}
+{% test fasce_complete(
+    model, da, a, chiave=[], sempre_presenti=[], limitate=[], da_zero=false, da_incluso=false
+) %}
+with riga as (
+    select
+        concat_ws('|', '' {%- for colonna in chiave %}, {{ colonna }}{% endfor %})[2:] as CD_GRUPPO,
+        {{ da }} as DA,
+        {{ a }} as A,
+        DT_VALIDITA_DA,
+        DT_VALIDITA_A
+    from {{ model }}
+),
+
+giorno as (
+    select DT_VALIDITA_DA as DT_CONTROLLO from riga
+    union
+    select DT_VALIDITA_A + 1 from riga where DT_VALIDITA_A < date '9999-12-31'
+),
+
+valida as (
+    select
+        g.DT_CONTROLLO,
+        r.*,
+        lag(r.A) over fascia as A_PRECEDENTE,
+        row_number() over fascia = 1 as FL_PRIMA,
+        lead(r.CD_GRUPPO) over fascia is null as FL_ULTIMA
+    from giorno as g
+    inner join riga as r on g.DT_CONTROLLO between r.DT_VALIDITA_DA and r.DT_VALIDITA_A
+    window fascia as (partition by g.DT_CONTROLLO, r.CD_GRUPPO order by r.DA nulls first)
+)
+
+select DT_CONTROLLO, CD_GRUPPO, 'BUCO' as DE_PROBLEMA
+from valida
+where DA > A_PRECEDENTE{{ ' + 1' if da_incluso }}
+union all
+select DT_CONTROLLO, CD_GRUPPO, 'FINE_MANCANTE'
+from valida
+where FL_ULTIMA and A is not null
+    {% if limitate %}and CD_GRUPPO not in ('{{ limitate | join("', '") }}'){% endif %}
+{% if da_zero %}
+union all
+select DT_CONTROLLO, CD_GRUPPO, 'INIZIO_MANCANTE'
+from valida
+where FL_PRIMA and DA > 0
+{% endif %}
+{% for gruppo in sempre_presenti %}
+union all
+select DT_CONTROLLO, '{{ gruppo }}', 'GRUPPO_ASSENTE'
+from valida
+group by DT_CONTROLLO
+having not bool_or(CD_GRUPPO = '{{ gruppo }}')
+{% endfor %}
+{% endtest %}

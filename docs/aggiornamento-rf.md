@@ -37,6 +37,21 @@ Un buco tra due periodi è ammesso: significa «non verificato» e il risultato 
 
 Ogni altra sovrapposizione è un errore e il test `validita_rf` ferma la build.
 
+## Fasce dimenticate
+
+Il test `fasce_complete` ferma la build se, in un periodo, manca una parte della regola:
+
+| Problema | Esempio |
+|---|---|
+| `BUCO` | Manca uno scaglione intermedio |
+| `INIZIO_MANCANTE` | Il primo scaglione IRPEF non parte da zero |
+| `FINE_MANCANTE` | Manca l'ultima fascia, quella senza limite superiore |
+| `GRUPPO_ASSENTE` | Non è stata ricopiata la detrazione `AUMENTO` |
+
+Non vede tutto: la prima fascia di `RF_CUNEO_FISCALE` e della detrazione `BASE` parte da 15.000 euro per scelta. Se manca, gli scenari in quella fascia danno `REDDITO_NON_COPERTO`. In `RF_REGIME_FRINGE_BENEFIT` non segnala un'estremità mancante del regime transitorio. Non controlla nemmeno che i valori siano giusti: per questo servono i casi calcolati a mano.
+
+Se una norma viene **abolita**, togli il suo gruppo da `sempre_presenti` in `dbt/seeds/_seeds.yml`. Se anche gli anni passati devono restare controllati, tieni il gruppo e aggiungi una riga con importi a zero.
+
 ## Aggiornare una norma
 
 1. Leggi il testo in vigore sulla fonte ufficiale. Una proposta o un articolo di giornale non bastano.
