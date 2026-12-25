@@ -1,0 +1,59 @@
+name: Pagina
+on:
+  schedule:
+    - cron: "37 9 * * *" # i prezzi delle 8 escono in mattinata; l'ora è UTC
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      da_zero:
+        description: Ignora lo storico pubblicato e riparte dall'ultimo archivio trimestrale
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  deployments: read
+concurrency:
+  group: pagina
+env:
+  TCO_DATI: ${{ github.workspace }}/data
+  TCO_DUCKDB: ${{ github.workspace }}/data/tco.duckdb
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: github-pages
+      url: ${{ steps.pubblica.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: pages
+        uses: actions/configure-pages@v5
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --group pagina
+      - name: Dati e pagina
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITO: ${{ steps.pages.outputs.base_url }}
+          DA_ZERO: ${{ inputs.da_zero }}
+        run: |
+          # Si parte da zero solo su richiesta o se nessuna pubblicazione è mai riuscita.
+          riuscite=0
+          for id in $(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=github-pages&per_page=100" -q '.[].id'); do
+            stati="$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" -q '.[].state')"
+            if grep -qx success <<< "$stati"; then riuscite=1; break; fi
+          done
+          if [ "$DA_ZERO" = true ] || [ "$riuscite" = 0 ]; then
+            uv run python scripts/aggiorna_pagina.py _site --da-zero
+          else
+            uv run python scripts/aggiorna_pagina.py _site --sito "$SITO"
+          fi
+      - name: Prova nel browser
+        run: uv run --group pagina python tests/pagina.py _site
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: pubblica
+        uses: actions/deploy-pages@v4

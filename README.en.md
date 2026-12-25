@@ -4,6 +4,10 @@
 
 What does a company car really cost, for the company and for its driver? This project builds the answer **on public data only**, with a modern ELT pipeline: Python, DuckDB, dbt, Airflow.
 
+**[Open the web page](https://selectfromclaudio.github.io/TCO/)**: today's prices, a cost calculator and ready-made queries, nothing to install.
+
+[![Fuel prices by region on the web page](docs/immagini/pagina.png)](https://selectfromclaudio.github.io/TCO/)
+
 ## Status
 
 | Component | Status |
@@ -12,6 +16,7 @@ What does a company car really cost, for the company and for its driver? This pr
 | Company car benefit taxation | 2026 rules in seeds with cited sources, 18 verified cases |
 | Car consumption and CO₂ | 2,319 versions from the MIMIT CO₂ guide, 2025 edition. Used while the EEA source is offline ([ADR-012](docs/decisions/ADR-012-guida-co2-come-riserva.md)) |
 | EEA vehicles | Code ready, tested on a synthetic sample. **No real data** ([ADR-004](docs/decisions/ADR-004-eea-offline.md)) |
+| Web page | Prices, calculator and queries in the browser, in Italian and English, updated daily ([ADR-013](docs/decisions/ADR-013-pagina-web-pubblica.md)) |
 | TCO by scenario | Yearly cost for company and employee, tax year 2026, leased or rented cars |
 
 ## Architecture
@@ -26,6 +31,7 @@ flowchart LR
     L2 --> SC[Quarantine SC_]
     S[RF_ seeds<br/>tax rules, ACI costs, cars] --> L2
     L2 --> L3[L3 marts]
+    L3 --> W[Web page<br/>GitHub Pages]
     L3 -. "v1.5" .-> AI[AI bot]
     A[Airflow] --> P
     A --> L1
@@ -58,6 +64,8 @@ The [Italian README](README.md) also covers history backfill, S3 and environment
 
 `./scripts/airflow.sh` starts Airflow locally with four DAGs: the daily extraction (retried when the source is late), the quarterly archive, the manual EEA load, and the build. The build starts when raw data changes and runs one task per layer, each with its own tests.
 
+`./scripts/pagina.sh` serves the web page locally with your data, never your scenarios.
+
 `./scripts/vista.sh` opens a copy of the results in the DuckDB web UI.
 
 ## Data quality
@@ -70,6 +78,7 @@ The [Italian README](README.md) also covers history backfill, S3 and environment
 
 ## Known limits
 
+- Web page: the calculator and the queries download about 10 MB and need a recent browser. Tested with Chromium, not yet with Safari and Firefox.
 - Price history has a gap from October to 21 December 2026: the fourth quarter archive is not published yet.
 - MotherDuck is untested. Airflow has been run on Linux and on an Intel Mac with local data, with S3 on Linux only; it only runs while the computer is on.
 - Provinces follow the codes used by the Ministry, which predate the 2026 reform in Sardinia: regional results are correct, provincial ones there do not match current borders.

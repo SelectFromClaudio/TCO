@@ -4,6 +4,10 @@
 
 Quanto costa davvero un'auto aziendale, per l'azienda e per chi la usa? Questo progetto costruisce la risposta **solo su dati pubblici**, con una pipeline ELT moderna: Python, DuckDB, dbt, Airflow.
 
+**[Apri la pagina web](https://selectfromclaudio.github.io/TCO/)**: prezzi di oggi, calcolatore e query pronte, senza installare nulla.
+
+[![Prezzi dei carburanti per regione nella pagina web](docs/immagini/pagina.png)](https://selectfromclaudio.github.io/TCO/)
+
 ## Stato
 
 | Componente | Stato |
@@ -12,6 +16,7 @@ Quanto costa davvero un'auto aziendale, per l'azienda e per chi la usa? Questo p
 | Fringe benefit | Regole 2026 in seed con fonti citate, 18 casi verificati |
 | Consumi e CO₂ delle auto | 2.319 versioni dalla guida CO₂ del MIMIT, edizione 2025. Sostituisce EEA finché la fonte è offline ([ADR-012](docs/decisions/ADR-012-guida-co2-come-riserva.md)) |
 | Veicoli EEA | Codice pronto, provato su un campione sintetico. **Nessun dato reale** ([ADR-004](docs/decisions/ADR-004-eea-offline.md)) |
+| Pagina web | Prezzi, calcolatore e query nel browser, aggiornata ogni giorno ([ADR-013](docs/decisions/ADR-013-pagina-web-pubblica.md)) |
 | TCO per scenario | Costo annuo per azienda e dipendente, anno 2026, auto a canone |
 
 ## Architettura
@@ -26,6 +31,7 @@ flowchart LR
     L2 --> SC[Quarantena SC_]
     S[Seed RF_<br/>norme, costi ACI, auto] --> L2
     L2 --> L3[L3 mart]
+    L3 --> W[Pagina web<br/>GitHub Pages]
     L3 -. "v1.5" .-> AI[Bot AI]
     A[Airflow] --> P
     A --> L1
@@ -106,6 +112,20 @@ Per esplorare i risultati nel browser ([guida alle query](docs/guida-query.md)):
 
 ```bash
 ./scripts/vista.sh
+```
+
+## Pagina web
+
+Per provarla con i tuoi dati, scenari esclusi, dopo `build.sh`:
+
+```bash
+./scripts/pagina.sh
+```
+
+Si apre su http://localhost:8090. Quella pubblica si aggiorna da sola con GitHub Actions, una volta al giorno e a ogni merge. Test nel browser, con Chrome installato:
+
+```bash
+uv run --group pagina python tests/pagina.py data/pagina
 ```
 
 ## Airflow sul proprio computer
@@ -194,11 +214,13 @@ Variabili d'ambiente: `TCO_DATI` (cartella o `s3://...`; se locale, percorso ass
 10. [Costo ACI dal codice del modello](docs/decisions/ADR-010-costo-aci-dal-codice.md)
 11. [DAG collegati dagli asset e ruolo AWS](docs/decisions/ADR-011-dag-per-asset-e-ruolo-dedicato.md)
 12. [Guida CO₂ come riserva di EEA](docs/decisions/ADR-012-guida-co2-come-riserva.md)
+13. [Pagina web con DuckDB nel browser](docs/decisions/ADR-013-pagina-web-pubblica.md)
 
 Fonti e licenze: [docs/sources.md](docs/sources.md).
 
 ## Limiti noti
 
+- Pagina web: calcolatore e query scaricano circa 10 MB e richiedono un browser recente. Provata con Chromium; Safari e Firefox non ancora.
 - Storia dei prezzi con un buco da ottobre al 21 dicembre 2026: l'archivio del quarto trimestre non è ancora pubblicato. `L0_MIMIT_ARCHIVIO` lo caricherà quando esce.
 - MotherDuck non è provato. Airflow è provato su Linux e su un Mac Intel con dati locali, con S3 solo su Linux; gira solo quando il computer è acceso.
 - Le province seguono le sigle del MIMIT, precedenti alla riforma sarda del 2026: i risultati per regione sono corretti, quelli per provincia in Sardegna non corrispondono ai confini attuali.

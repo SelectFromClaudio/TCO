@@ -113,6 +113,8 @@ Controlla i CSV e le date. Poi la build completa, che ricalcola anche i casi not
 
 Infine PR, CI verde e merge. Sul computer con Airflow basta `git pull`: la build successiva usa i nuovi valori.
 
+La pagina web si aggiorna da sola al merge. Solo se cambiano `RF_PROVINCIA` o `RF_CARBURANTE` rilancia il workflow *Pagina* con `da_zero`, dopo aver letto i limiti nell'[ADR-013](decisions/ADR-013-pagina-web-pubblica.md).
+
 ## Come accorgersi che manca qualcosa
 
 | Segnale | Causa |

@@ -44,6 +44,12 @@ jobs:
           ./scripts/build.sh
           uv run python tests/confronto_tco.py
           uv run python tests/documentazione_database.py "$TCO_DUCKDB"
+      - name: Pagina web nel browser, confrontata con dbt
+        env:
+          TCO_DUCKDB: ${{ github.workspace }}/ci-data/senza_eea.duckdb
+        run: |
+          uv run python scripts/esporta_pagina.py "$TCO_DUCKDB" _site
+          uv run --group pagina python tests/pagina.py _site "$TCO_DUCKDB"
       - name: Copia per l'interfaccia web
         run: ./scripts/vista.sh -c "select count(*) from l3.MT_TCO_SCENARIO"
       - name: Lint SQL
