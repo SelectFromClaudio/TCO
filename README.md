@@ -34,10 +34,6 @@ flowchart LR
     L2 --> L3[L3 mart]
     L3 --> W[Pagina web<br/>GitHub Pages]
     L3 -. "v1.5" .-> AI[Bot AI]
-    A[Airflow, in locale] --> P
-    A --> L1
-    J[AWS Lambda, ogni giorno] --> P
-    J --> L1
 ```
 
 L1, L2 e L3 vivono in DuckDB e sono costruiti da dbt. I nomi seguono [standard_naming.md](standard_naming.md).
@@ -50,9 +46,72 @@ L1, L2 e L3 vivono in DuckDB e sono costruiti da dbt. I nomi seguono [standard_n
 | `MT_TCO_SCENARIO` | scenario dell'utente: costo annuo per l'azienda e per il dipendente |
 | `DM_VEICOLO`, `MT_PROFILO_COSTO_VEICOLO` | auto con consumi e CO₂; costo del carburante per auto e regione |
 
+## Dove gira cosa
+
+Lo stesso codice gira in due posti indipendenti: nel cloud, per la pagina pubblica, e sul computer di chi lo installa.
+
+```mermaid
+flowchart TB
+    M[MIMIT<br/>prezzi e impianti]
+    subgraph AWS[AWS: raccolta e calcolo]
+        SC[Scheduler<br/>ogni giorno alle 10:15] --> LA[Lambda<br/>tco-ingest e dbt]
+        LA --> RAW[(S3 raw/<br/>file originali)]
+        LA --> RIS[(S3 pagina/<br/>risultati)]
+    end
+    subgraph GH[GitHub: codice, test e pubblicazione]
+        R[Repository] -->|a ogni PR| CI[CI<br/>test]
+        R -->|a ogni merge| J[Job Pagina<br/>ogni giorno dalle 9:37 UTC]
+        J --> GP[GitHub Pages]
+    end
+    subgraph PC[Il tuo computer: uso personale]
+        AF[Airflow o comandi<br/>tco-ingest e dbt] --> DB[(DuckDB<br/>locale)]
+        CSV[I tuoi scenari] --> AF
+        DB --> U[Query, TCO e pagina<br/>in locale]
+    end
+    M --> LA
+    M --> AF
+    J -->|aggiorna e avvia| LA
+    RIS -->|dati pronti| J
+    R -->|git clone| AF
+    GP --> B[Browser di chi visita]
+```
+
+| Dove | Che cosa fa | Quando |
+|---|---|---|
+| **AWS** | Scarica i prezzi dal MIMIT, conserva gli originali su S3, esegue dbt con i suoi test, salva i risultati | Ogni giorno alle 10:15 ora italiana, o quando lo chiede GitHub |
+| **GitHub** | Conserva il codice e lo prova (CI). Aggiorna Lambda, controlla che nessun giorno sparisca, prova la pagina nel browser e la pubblica | CI a ogni PR e merge; pubblicazione ogni giorno e a ogni merge |
+| **Browser di chi visita** | Esegue calcolatore e query con DuckDB. I valori inseriti non lasciano il browser | All'uso |
+| **Il tuo computer** | Tutta la pipeline con i tuoi scenari, senza account AWS o GitHub | Quando vuoi, o ogni giorno con Airflow |
+
+Se AWS non è disponibile, il job Pagina può calcolare tutto su GitHub: si avvia a mano con `origine: github`. Dettagli in [ADR-014](docs/decisions/ADR-014-job-giornaliero-su-lambda.md).
+
+### Che cosa puoi fare sul tuo computer
+
+| Che cosa | Comando | Serve anche |
+|---|---|---|
+| Scaricare i prezzi del giorno o un trimestre | `uv run tco-ingest …` | |
+| Costruire il database ed eseguire i test sui dati | `./scripts/build.sh` | |
+| [Calcolare i tuoi scenari](#calcolare-uno-scenario), con retribuzione e canone reali | `uv run tco-ingest scenari …` | |
+| Esplorare tutte le tabelle, anche scrivendo SQL | `./scripts/vista.sh` | |
+| [Aprire la pagina con i tuoi dati](#pagina-web) | `./scripts/pagina.sh` | |
+| [Automatizzare la raccolta](#airflow-sul-proprio-computer) | `./scripts/airflow.sh` | Computer acceso |
+| [Tenere i dati grezzi su S3](#s3-e-terraform-a-mano) | `./scripts/con_aws.sh …` | Un account AWS |
+
+- I dati restano nella cartella `data/`, che git ignora. Senza `TCO_DATI` su S3 nulla arriva ad AWS, e in nessun caso alla pagina pubblica.
+- Database locale e pagina pubblica non si sincronizzano: possono contenere giorni diversi.
+- Gli scenari si salvano e si calcolano in blocco solo in locale. Nella pagina c'è il calcolatore, che non salva nulla.
+
 ## Come si esegue
 
-Serve [uv](https://docs.astral.sh/uv/).
+Linux o macOS; su Windows serve WSL2. Servono git e [uv](https://docs.astral.sh/uv/).
+
+```bash
+git clone https://github.com/SelectFromClaudio/TCO.git
+```
+
+```bash
+cd TCO
+```
 
 ```bash
 uv sync
@@ -133,6 +192,8 @@ uv run --group pagina python tests/pagina.py data/pagina
 
 ## Airflow sul proprio computer
 
+Facoltativo e indipendente dal job su AWS: aggiorna solo i dati del tuo computer.
+
 Linux o macOS; su Windows serve WSL2. Sui Mac Intel tre librerie restano a versioni precedenti, le ultime già compilate: tra queste `cryptography` 48, con vulnerabilità note corrette solo dopo. Non esporre Airflow in rete: lo script fa rispondere la pagina web solo al tuo computer. Interfaccia su http://localhost:8080, con utente e password in `.airflow/simple_auth_manager_passwords.json.generated`.
 
 ```bash
@@ -203,7 +264,21 @@ La prima volta serve un'immagine prima della funzione. Si crea l'archivio, si ca
 docker build --provenance=false --platform linux/amd64 -f infra/lambda/Dockerfile -t ARCHIVIO:iniziale .
 ```
 
-`ARCHIVIO` è l'output `archivio_immagini`. Su GitHub servono due *secrets*: `AWS_RUOLO` (output `ruolo_github`) e `TCO_BUCKET` (nome del bucket). Senza, il job calcola tutto su GitHub.
+```bash
+aws ecr get-login-password --region eu-north-1 --profile tco | docker login --username AWS --password-stdin REGISTRO
+```
+
+```bash
+docker push ARCHIVIO:iniziale
+```
+
+```bash
+../../scripts/con_aws.sh terraform apply
+```
+
+`ARCHIVIO` è l'output `archivio_immagini`, `REGISTRO` la sua parte prima della barra. `docker build` va eseguito dalla cartella principale del progetto. Da qui in poi le immagini le carica GitHub, a ogni merge.
+
+Su GitHub servono due *secrets*: `AWS_RUOLO` (output `ruolo_github`) e `TCO_BUCKET` (nome del bucket). Senza, il job calcola tutto su GitHub.
 
 Variabili d'ambiente: `TCO_DATI` (cartella o `s3://...`; se locale, percorso assoluto), `TCO_DUCKDB` (file del database), `DBT_TARGET`, `MOTHERDUCK_TOKEN`, `TCO_AWS_PROFILE` (profilo usato da `con_aws.sh`), `TCO_WEBHOOK_AVVISI`.
 
@@ -237,8 +312,9 @@ Fonti e licenze: [docs/sources.md](docs/sources.md).
 ## Limiti noti
 
 - Pagina web: calcolatore e query scaricano circa 10 MB e richiedono un browser recente. Provata con Chromium; Safari e Firefox non ancora.
-- Storia dei prezzi con un buco da ottobre al 21 dicembre 2026: l'archivio del quarto trimestre non è ancora pubblicato. `L0_MIMIT_ARCHIVIO` lo caricherà quando esce.
+- Storia dei prezzi con un buco da ottobre al 21 dicembre 2026: l'archivio del quarto trimestre non è ancora pubblicato. Quando esce, lo caricheranno il job giornaliero e, in locale, `L0_MIMIT_ARCHIVIO`.
 - MotherDuck non è provato. Airflow è provato su Linux e su un Mac Intel con dati locali, con S3 solo su Linux; gira solo quando il computer è acceso.
+- Lambda: il ricalcolo completo con un trimestre usa quasi tutta la memoria disponibile (3 GB). Se non bastasse, resta `origine: github`.
 - Le province seguono le sigle del MIMIT, precedenti alla riforma sarda del 2026: i risultati per regione sono corretti, quelli per provincia in Sardegna non corrispondono ai confini attuali.
 - Consumi ed emissioni sono valori di omologazione, di solito più bassi di quelli reali.
 - TCO: solo anno intero, auto a canone, periodo d'imposta 2026, reddito oltre 15.000 euro. Esclusi addizionali, IRAP, TFR, carichi di famiglia. Non è consulenza fiscale.
