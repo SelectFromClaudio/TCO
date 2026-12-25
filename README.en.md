@@ -25,7 +25,7 @@ flowchart LR
     L2 --> SC[Quarantine SC_]
     S[RF_ seeds<br/>tax rules, provinces] --> L2
     L2 --> L3[L3 marts]
-    L3 -.v1.5.-> AI[AI bot]
+    L3 -. "v1.5" .-> AI[AI bot]
     A[Airflow] --> P
     A --> L1
 ```

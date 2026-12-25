@@ -25,7 +25,7 @@ flowchart LR
     L2 --> SC[Quarantena SC_]
     S[Seed RF_<br/>norme, province] --> L2
     L2 --> L3[L3 mart]
-    L3 -.v1.5.-> AI[Bot AI]
+    L3 -. "v1.5" .-> AI[Bot AI]
     A[Airflow] --> P
     A --> L1
 ```
