@@ -103,7 +103,7 @@ legend{font-size:22px;font-weight:700;padding:0;margin-bottom:10px}
 .aiuto span{flex:none;width:20px;height:20px;border:1.5px solid;border-radius:50%;font-size:13px;font-weight:700;line-height:18px;text-align:center}
 .aiuto:hover,.aiuto[aria-expanded=true]{text-decoration:underline}
 /* The shadow at the bottom shows only while there is more to scroll. */
-.scheda{position:fixed;z-index:8;max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(transparent,var(--fondo) 70%) bottom/100% 60px no-repeat local,linear-gradient(transparent,var(--contesto)) bottom/100% 28px no-repeat scroll,var(--fondo);border:1px solid var(--bordo);border-radius:14px;padding:18px 24px;box-shadow:0 4px 14px #0003;font-size:15px;line-height:1.45}
+.scheda{position:fixed;z-index:8;max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(transparent,var(--fondo) 70%) bottom/100% 60px no-repeat local,linear-gradient(transparent,var(--riga)) bottom/100% 28px no-repeat scroll,var(--fondo);border:1px solid var(--bordo);border-radius:14px;padding:18px 24px;box-shadow:0 4px 14px #0003;font-size:15px;line-height:1.45}
 .scheda p{margin:0 44px 14px 0}
 .scheda dl{margin:0}
 .scheda dt{font-weight:700}
