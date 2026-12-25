@@ -17,3 +17,8 @@ output "archivio_immagini" {
   description = "Indirizzo ECR per caricare la prima immagine; contiene l'ID del progetto"
   value       = aws_ecr_repository.lambda.repository_url
 }
+
+output "chat" {
+  description = "Valore della variabile TCO_CHAT su GitHub: è pubblico, compare nella pagina"
+  value       = "${aws_apigatewayv2_api.chat.api_endpoint}/chiedi"
+}

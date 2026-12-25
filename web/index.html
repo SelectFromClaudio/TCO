@@ -5,8 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quanto costa l'auto aziendale</title>
 <meta name="description" content="Prezzi dei carburanti per regione e costo totale di un'auto aziendale, calcolati su dati pubblici italiani. Fuel prices and company car costs from Italian open data.">
-<!-- The browser itself blocks any contact with other sites, also from the DuckDB worker. -->
+<!-- The browser itself blocks any contact with other sites, also from the DuckDB worker.
+     Only the address of the chat, if there is one, is added when the page is published. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self' blob:; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="chat" content="">
 <link rel="icon" href="icona.svg">
 <link rel="preload" href="lib/overpass.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="stile.css">
@@ -71,9 +73,24 @@
 <section id="query" hidden>
   <div class="banda fascia">
     <h1 data-t="query.titolo"></h1>
-    <p data-t="query.intro"></p>
+    <p id="query-intro" data-t="query.intro"></p>
   </div>
   <div class="fascia">
+    <div id="chat" hidden>
+      <form id="chat-modulo" autocomplete="off">
+        <label for="chat-domanda" data-t="chat.etichetta"></label>
+        <div class="riga">
+          <input id="chat-domanda" type="text" maxlength="300" required minlength="3" enterkeyhint="send">
+          <button class="invia" type="submit" data-t="chat.invia"></button>
+        </div>
+      </form>
+      <div class="pronte" id="chat-esempi"></div>
+      <p class="fonte" data-t="chat.avviso"></p>
+      <p id="chat-stato" role="status"></p>
+      <div id="chat-risposte"></div>
+      <h2 data-t="chat.pronte"></h2>
+      <p data-t="query.intro"></p>
+    </div>
     <div class="attesa" data-attesa hidden></div>
     <div id="banco" hidden>
       <div class="pronte" id="pronte"></div>

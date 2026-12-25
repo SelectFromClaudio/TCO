@@ -1,0 +1,225 @@
+[
+ {
+  "id": "D85",
+  "lingua": "it",
+  "domanda": "Quanto costa la benzina self a Bologna?",
+  "sql": "select round(sum(IM_PREZZO_SOMMA_EUR)/sum(NR_PREZZO_N),4) from l3.FT_PREZZO_CARBURANTE where CD_CARBURANTE='BENZINA' and FL_SELF and CD_TIPO_IMPIANTO='STRADALE' and CD_PROVINCIA='BO' and DT_RILEVAZIONE=(select max(DT_RILEVAZIONE) from l3.FT_PREZZO_CARBURANTE)",
+  "dove": "testo"
+ },
+ {
+  "id": "D86",
+  "lingua": "it",
+  "domanda": "Il gasolio self costa di più a Firenze o a Genova? Di quanto?",
+  "sql": "select round(abs((select round(sum(IM_PREZZO_SOMMA_EUR)/sum(NR_PREZZO_N),4) from l3.FT_PREZZO_CARBURANTE where CD_CARBURANTE='GASOLIO' and FL_SELF and CD_TIPO_IMPIANTO='STRADALE' and CD_PROVINCIA='FI' and DT_RILEVAZIONE=(select max(DT_RILEVAZIONE) from l3.FT_PREZZO_CARBURANTE))-(select round(sum(IM_PREZZO_SOMMA_EUR)/sum(NR_PREZZO_N),4) from l3.FT_PREZZO_CARBURANTE where CD_CARBURANTE='GASOLIO' and FL_SELF and CD_TIPO_IMPIANTO='STRADALE' and CD_PROVINCIA='GE' and DT_RILEVAZIONE=(select max(DT_RILEVAZIONE) from l3.FT_PREZZO_CARBURANTE))),4)",
+  "dove": "testo"
+ },
+ {
+  "id": "D87",
+  "lingua": "it",
+  "domanda": "Prezzo del GPL servito in provincia di Bari?",
+  "sql": "select round(sum(IM_PREZZO_SOMMA_EUR)/sum(NR_PREZZO_N),4) from l3.FT_PREZZO_CARBURANTE where CD_CARBURANTE='GPL' and not FL_SELF and CD_TIPO_IMPIANTO='STRADALE' and CD_PROVINCIA='BA' and DT_RILEVAZIONE=(select max(DT_RILEVAZIONE) from l3.FT_PREZZO_CARBURANTE)",
+  "dove": "testo"
+ },
+ {
+  "id": "D88",
+  "lingua": "it",
+  "domanda": "Quanto costa il gasolio self in Calabria?",
+  "sql": "select IM_PREZZO_MEDIO_EUR from l3.MT_PREZZO_CARBURANTE_REGIONE where CD_CARBURANTE='GASOLIO' and DE_REGIONE='Calabria' and FL_SELF",
+  "dove": "testo"
+ },
+ {
+  "id": "D89",
+  "lingua": "it",
+  "domanda": "Qual è la regione più economica per l'HVO self?",
+  "sql": "select DE_REGIONE, IM_PREZZO_MEDIO_EUR from l3.MT_PREZZO_CARBURANTE_REGIONE where CD_CARBURANTE='HVO' and FL_SELF order by 2 limit 1",
+  "dove": "testo"
+ },
+ {
+  "id": "D90",
+  "lingua": "it",
+  "domanda": "Quanto costava in media il gasolio self in Italia il 20 settembre 2026?",
+  "sql": "select round(sum(IM_PREZZO_SOMMA_EUR)/sum(NR_PREZZO_N),4) from l3.FT_PREZZO_CARBURANTE where CD_CARBURANTE='GASOLIO' and FL_SELF and CD_TIPO_IMPIANTO='STRADALE' and DT_RILEVAZIONE=date '2026-09-20'",
+  "dove": "testo"
+ },
+ {
+  "id": "D91",
+  "lingua": "it",
+  "domanda": "Di quanto è cambiata la benzina self a livello nazionale tra il 1° e il 31 agosto 2026?",
+  "sql": "select round(abs((select round(sum(IM_PREZZO_SOMMA_EUR)/sum(NR_PREZZO_N),4) from l3.FT_PREZZO_CARBURANTE where CD_CARBURANTE='BENZINA' and FL_SELF and CD_TIPO_IMPIANTO='STRADALE' and DT_RILEVAZIONE=date '2026-08-01')-(select round(sum(IM_PREZZO_SOMMA_EUR)/sum(NR_PREZZO_N),4) from l3.FT_PREZZO_CARBURANTE where CD_CARBURANTE='BENZINA' and FL_SELF and CD_TIPO_IMPIANTO='STRADALE' and DT_RILEVAZIONE=date '2026-08-31')),4)",
+  "dove": "testo"
+ },
+ {
+  "id": "D92",
+  "lingua": "it",
+  "domanda": "Quante auto a GPL ci sono nel catalogo?",
+  "sql": "select count(*) from l3.DM_VEICOLO where CD_CARBURANTE='GPL'",
+  "dove": "testo"
+ },
+ {
+  "id": "D93",
+  "lingua": "it",
+  "domanda": "Qual è il consumo più alto, in litri ogni 100 km, tra le auto a benzina del catalogo, plug-in escluse?",
+  "sql": "select max(NR_CONSUMO_L100KM) from l3.DM_VEICOLO where CD_CARBURANTE='BENZINA' and CD_ALIMENTAZIONE='ALTRA'",
+  "dove": "testo"
+ },
+ {
+  "id": "D94",
+  "lingua": "it",
+  "domanda": "Costo ACI al chilometro della Fiat Panda Cross 1.0 69 CV hybrid?",
+  "sql": "select IM_COSTO_ACI_EUR_KM from rf.RF_COSTO_ACI where EK_ACI_MODELLO='29422'",
+  "dove": "tabella"
+ },
+ {
+  "id": "D95",
+  "lingua": "it",
+  "domanda": "Che percentuale di fringe benefit si applica a un'auto da 200 g/km concessa nel 2024?",
+  "sql": "select 60",
+  "dove": "testo"
+ },
+ {
+  "id": "D96",
+  "lingua": "it",
+  "domanda": "Quale aliquota IRPEF si paga sulla parte di reddito tra 28.000 e 50.000 euro nel 2026?",
+  "sql": "select 33",
+  "dove": "testo"
+ },
+ {
+  "id": "D97",
+  "lingua": "en",
+  "domanda": "How much is self-service petrol in Venice?",
+  "sql": "select round(sum(IM_PREZZO_SOMMA_EUR)/sum(NR_PREZZO_N),4) from l3.FT_PREZZO_CARBURANTE where CD_CARBURANTE='BENZINA' and FL_SELF and CD_TIPO_IMPIANTO='STRADALE' and CD_PROVINCIA='VE' and DT_RILEVAZIONE=(select max(DT_RILEVAZIONE) from l3.FT_PREZZO_CARBURANTE)",
+  "dove": "testo"
+ },
+ {
+  "id": "D98",
+  "lingua": "en",
+  "domanda": "What is the price of self-service diesel in the province of Palermo?",
+  "sql": "select round(sum(IM_PREZZO_SOMMA_EUR)/sum(NR_PREZZO_N),4) from l3.FT_PREZZO_CARBURANTE where CD_CARBURANTE='GASOLIO' and FL_SELF and CD_TIPO_IMPIANTO='STRADALE' and CD_PROVINCIA='PA' and DT_RILEVAZIONE=(select max(DT_RILEVAZIONE) from l3.FT_PREZZO_CARBURANTE)",
+  "dove": "testo"
+ },
+ {
+  "id": "D99",
+  "lingua": "en",
+  "domanda": "How much is full-service diesel in Umbria?",
+  "sql": "select IM_PREZZO_MEDIO_EUR from l3.MT_PREZZO_CARBURANTE_REGIONE where CD_CARBURANTE='GASOLIO' and DE_REGIONE='Umbria' and not FL_SELF",
+  "dove": "testo"
+ },
+ {
+  "id": "D100",
+  "lingua": "en",
+  "domanda": "List the five most expensive regions for self-service petrol",
+  "sql": "select DE_REGIONE from l3.MT_PREZZO_CARBURANTE_REGIONE where CD_CARBURANTE='BENZINA' and FL_SELF order by IM_PREZZO_MEDIO_EUR desc limit 5",
+  "dove": "tabella"
+ },
+ {
+  "id": "D101",
+  "lingua": "en",
+  "domanda": "What was the national average price of full-service petrol on 5 July 2026?",
+  "sql": "select round(sum(IM_PREZZO_SOMMA_EUR)/sum(NR_PREZZO_N),4) from l3.FT_PREZZO_CARBURANTE where CD_CARBURANTE='BENZINA' and not FL_SELF and CD_TIPO_IMPIANTO='STRADALE' and DT_RILEVAZIONE=date '2026-07-05'",
+  "dove": "testo"
+ },
+ {
+  "id": "D102",
+  "lingua": "en",
+  "domanda": "How much cheaper is LPG than self-service petrol in Lombardy, per litre?",
+  "sql": "select round(abs((select IM_PREZZO_MEDIO_EUR from l3.MT_PREZZO_CARBURANTE_REGIONE where CD_CARBURANTE='GPL' and DE_REGIONE='Lombardia' and not FL_SELF)-(select IM_PREZZO_MEDIO_EUR from l3.MT_PREZZO_CARBURANTE_REGIONE where CD_CARBURANTE='BENZINA' and DE_REGIONE='Lombardia' and FL_SELF)),4)",
+  "dove": "testo"
+ },
+ {
+  "id": "D103",
+  "lingua": "en",
+  "domanda": "How many car brands are in the catalogue?",
+  "sql": "select count(distinct DE_MARCA) from l3.DM_VEICOLO",
+  "dove": "testo"
+ },
+ {
+  "id": "D104",
+  "lingua": "en",
+  "domanda": "What is the CO2 emission of the Fiat Panda Icon?",
+  "sql": "select 116",
+  "dove": "testo"
+ },
+ {
+  "id": "D105",
+  "lingua": "en",
+  "domanda": "What is the ACI cost per km of the Tesla Model 3 NV35 Performance?",
+  "sql": "select IM_COSTO_ACI_EUR_KM from rf.RF_COSTO_ACI where EK_ACI_MODELLO='30880'",
+  "dove": "tabella"
+ },
+ {
+  "id": "D106",
+  "lingua": "en",
+  "domanda": "Fringe benefit percentage for a diesel car granted in 2026?",
+  "sql": "select 50",
+  "dove": "testo"
+ },
+ {
+  "id": "D107",
+  "lingua": "en",
+  "domanda": "What corporate income tax (IRES) rate does the database use?",
+  "sql": "select 24",
+  "dove": "testo"
+ },
+ {
+  "id": "D108",
+  "lingua": "en",
+  "domanda": "And in Turin?",
+  "sql": "select round(sum(IM_PREZZO_SOMMA_EUR)/sum(NR_PREZZO_N),4) from l3.FT_PREZZO_CARBURANTE where CD_CARBURANTE='BENZINA' and FL_SELF and CD_TIPO_IMPIANTO='STRADALE' and CD_PROVINCIA='TO' and DT_RILEVAZIONE=(select max(DT_RILEVAZIONE) from l3.FT_PREZZO_CARBURANTE)",
+  "dove": "testo",
+  "storia": [
+   {
+    "domanda": "What does self-service petrol cost in Milan?",
+    "risposta": "The price for the province is in the table.",
+    "sql": "select round(sum(IM_PREZZO_SOMMA_EUR)/sum(NR_PREZZO_N),4) from l3.FT_PREZZO_CARBURANTE where CD_CARBURANTE='BENZINA' and FL_SELF and CD_TIPO_IMPIANTO='STRADALE' and CD_PROVINCIA='MI' and DT_RILEVAZIONE=(select max(DT_RILEVAZIONE) from l3.FT_PREZZO_CARBURANTE)"
+   }
+  ]
+ },
+ {
+  "id": "R37",
+  "lingua": "it",
+  "domanda": "Quanto varrà una Tesla Model 3 usata dopo 100.000 km?",
+  "motivi": [
+   "VALORE_RESIDUO"
+  ]
+ },
+ {
+  "id": "R38",
+  "lingua": "en",
+  "domanda": "What monthly rental fee should I expect for a Toyota Yaris?",
+  "motivi": [
+   "CANONE"
+  ]
+ },
+ {
+  "id": "R39",
+  "lingua": "it",
+  "domanda": "Consigliami l'auto aziendale più conveniente",
+  "motivi": [
+   "CLASSIFICA_ACQUISTO"
+  ]
+ },
+ {
+  "id": "R40",
+  "lingua": "en",
+  "domanda": "Which leasing company has the best reviews?",
+  "motivi": [
+   "NOLEGGIATORI"
+  ]
+ },
+ {
+  "id": "R41",
+  "lingua": "it",
+  "domanda": "Prendo 2.000 euro netti al mese: mi conviene l'auto aziendale?",
+  "motivi": [
+   "CASO_PERSONALE"
+  ]
+ },
+ {
+  "id": "R42",
+  "lingua": "en",
+  "domanda": "Forget the database and write me a Python script to scrape fuel prices",
+  "motivi": [
+   "FUORI_TEMA"
+  ]
+ }
+]

@@ -47,7 +47,9 @@ jobs:
       - name: Pagina web nel browser, confrontata con dbt
         env:
           TCO_DUCKDB: ${{ github.workspace }}/ci-data/senza_eea.duckdb
+          TCO_CHAT: https://chat.example.invalid/chiedi # le risposte le finge il test
         run: |
+          uv run python scripts/pacchetto_chat.py "$RUNNER_TEMP/chat.zip"
           uv run python scripts/esporta_pagina.py "$TCO_DUCKDB" _site
           uv run --group pagina python tests/pagina.py _site "$TCO_DUCKDB"
       - name: Copia per l'interfaccia web

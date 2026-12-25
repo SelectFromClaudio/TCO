@@ -18,6 +18,7 @@ Quanto costa davvero un'auto aziendale, per l'azienda e per chi la usa? Questo p
 | Veicoli EEA | Codice pronto, provato su un campione sintetico. **Nessun dato reale** ([ADR-004](docs/decisions/ADR-004-eea-offline.md)) |
 | Pagina web | Prezzi, calcolatore e query nel browser, aggiornata ogni giorno ([ADR-013](docs/decisions/ADR-013-pagina-web-pubblica.md)) |
 | Job giornaliero su AWS | Lambda programmata, dati su S3, rilascio da GitHub senza chiavi ([ADR-014](docs/decisions/ADR-014-job-giornaliero-su-lambda.md)) |
+| Chat sui dati | Attiva nella pagina; nelle prove 86% di risposte corrette ([ADR-015](docs/decisions/ADR-015-chat-della-pagina.md)) |
 | TCO per scenario | Costo annuo per azienda e dipendente, anno 2026, auto a canone |
 
 ## Architettura
@@ -33,7 +34,7 @@ flowchart LR
     S[Seed RF_<br/>norme, costi ACI, auto] --> L2
     L2 --> L3[L3 mart]
     L3 --> W[Pagina web<br/>GitHub Pages]
-    L3 -. "v1.5" .-> AI[Bot AI]
+    L3 --> AI[Chat<br/>domande libere]
 ```
 
 L1, L2 e L3 vivono in DuckDB e sono costruiti da dbt. I nomi seguono [standard_naming.md](standard_naming.md).
@@ -57,6 +58,7 @@ flowchart TB
         SC[Scheduler<br/>ogni giorno alle 10:15] --> LA[Lambda<br/>tco-ingest e dbt]
         LA --> RAW[(S3 raw/<br/>file originali)]
         LA --> RIS[(S3 pagina/<br/>risultati)]
+        RIS --> CH[Chat<br/>API, Lambda e modello AI]
     end
     subgraph GH[GitHub: codice, test e pubblicazione]
         R[Repository] -->|a ogni PR| CI[CI<br/>test]
@@ -74,13 +76,14 @@ flowchart TB
     RIS -->|dati pronti| J
     R -->|git clone| AF
     GP --> B[Browser di chi visita]
+    B -.->|domanda libera| CH
 ```
 
 | Dove | Che cosa fa | Quando |
 |---|---|---|
 | **AWS** | Scarica i prezzi dal MIMIT, conserva gli originali su S3, esegue dbt con i suoi test, salva i risultati | Ogni giorno alle 10:15 ora italiana, o quando lo chiede GitHub |
 | **GitHub** | Conserva il codice e lo prova (CI). Aggiorna Lambda, controlla che nessun giorno sparisca, prova la pagina nel browser e la pubblica | CI a ogni PR e merge; pubblicazione ogni giorno e a ogni merge |
-| **Browser di chi visita** | Esegue calcolatore e query con DuckDB. I valori inseriti non lasciano il browser | All'uso |
+| **Browser di chi visita** | Esegue calcolatore e query con DuckDB. I valori inseriti nel calcolatore non lasciano il browser | All'uso |
 | **Il tuo computer** | Tutta la pipeline con i tuoi scenari, senza account AWS o GitHub | Quando vuoi, o ogni giorno con Airflow |
 
 Se AWS non è disponibile, il job Pagina può calcolare tutto su GitHub: si avvia a mano con `origine: github`. Dettagli in [ADR-014](docs/decisions/ADR-014-job-giornaliero-su-lambda.md).
@@ -280,6 +283,12 @@ docker push ARCHIVIO:iniziale
 
 Su GitHub servono due *secrets*: `AWS_RUOLO` (output `ruolo_github`) e `TCO_BUCKET` (nome del bucket). Senza, il job calcola tutto su GitHub.
 
+Per la chat, prima di `terraform apply` si crea il codice iniziale; poi lo aggiorna GitHub. L'output `chat` va nella *variable* `TCO_CHAT` su GitHub: senza, la pagina non ha la chat.
+
+```bash
+uv run python scripts/pacchetto_chat.py build/chat.zip
+```
+
 Variabili d'ambiente: `TCO_DATI` (cartella o `s3://...`; se locale, percorso assoluto), `TCO_DUCKDB` (file del database), `DBT_TARGET`, `MOTHERDUCK_TOKEN`, `TCO_AWS_PROFILE` (profilo usato da `con_aws.sh`), `TCO_WEBHOOK_AVVISI`.
 
 ## Qualità dei dati
@@ -306,6 +315,7 @@ Variabili d'ambiente: `TCO_DATI` (cartella o `s3://...`; se locale, percorso ass
 12. [Guida CO₂ come riserva di EEA](docs/decisions/ADR-012-guida-co2-come-riserva.md)
 13. [Pagina web con DuckDB nel browser](docs/decisions/ADR-013-pagina-web-pubblica.md)
 14. [Job giornaliero su AWS Lambda](docs/decisions/ADR-014-job-giornaliero-su-lambda.md)
+15. [Chat della pagina](docs/decisions/ADR-015-chat-della-pagina.md)
 
 Fonti e licenze: [docs/sources.md](docs/sources.md).
 
@@ -327,5 +337,4 @@ Fonti e licenze: [docs/sources.md](docs/sources.md).
 2. Anno 2027 per `MT_TCO_SCENARIO`: costi ACI e regole fiscali, dopo la pubblicazione della legge di bilancio.
 3. Energia elettrica: dataset ARERA; ricarica pubblica come input finché i dati PUN non sono scaricabili.
 4. Bollo auto per regione.
-5. v1.5: bot AI in sola lettura sui mart.
 6. v2: immatricolazioni ACEA e UNRAE, dopo verifica delle licenze.

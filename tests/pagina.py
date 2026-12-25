@@ -184,16 +184,106 @@ def sections(page: Page, name: str) -> None:
         page.wait_for_function("() => document.getElementById('esito').textContent !== ''")
         failed = page.locator("#esito.errore").count()
         check(f"{name}: query {i + 1}", not failed and page.locator("#risultato td").count() > 0)
-    check(f"{name}: no SQL editor", page.locator("#query textarea, #query input").count() == 0)
+    check(
+        f"{name}: no SQL editor",
+        page.locator("#query textarea, #query input:not(#chat-domanda)").count() == 0,
+    )
     page.click('nav a[href="#informazioni"]')
     for section in ("prezzi", "calcolatore", "query", "informazioni"):
         page.click(f'nav a[href="#{section}"]')
         overflow = page.evaluate("document.documentElement.scrollWidth - innerWidth")
         raw = page.evaluate(
             r"document.body.innerText.match(/\b(campo|motivo|voce|nota|aiuto|guida|query|calc|esito|"
-            r"carburante|prezzi|andamento)\.[a-zA-Z_][\w.-]*/g)"
+            r"carburante|prezzi|andamento|chat|rifiuto)\.[a-zA-Z_][\w.-]*/g)"
         )
         check(f"{name}: {section}", overflow <= 0 and not raw, f"{overflow} px, {raw}")
+
+
+def chat(browser, address: str) -> None:
+    """Free questions, with answers prepared here: the real service is never called."""
+    page = browser.new_context(locale="it-IT", viewport={"width": 1280, "height": 900}).new_page()
+    page.on("pageerror", lambda error: problems.append(f"page error: {error}"))
+    page.goto(f"{address}#query")
+    page.wait_for_selector("html[data-pronta]")
+    service = page.get_attribute('meta[name="chat"]', "content")
+    if not service:
+        check("no chat without its address", page.locator("#chat").is_hidden())
+        return
+    asked, answers = [], []
+
+    def reply(route) -> None:
+        asked.append(json.loads(route.request.post_data))
+        status, body = answers.pop(0)
+        if status is None:
+            route.abort()
+            return
+        route.fulfill(
+            status=status,
+            body=json.dumps(body),
+            headers={"content-type": "application/json", "access-control-allow-origin": "*"},
+        )
+
+    page.route(service, reply)
+
+    def ask(question: str, status: int | None, **body) -> str:
+        answers.append((status, body))
+        page.fill("#chat-domanda", question)
+        page.click("#chat button.invia")
+        page.wait_for_selector("#chat button.invia:enabled")
+        return page.inner_text("#chat-stato" if status != 200 else "#chat-risposte article")
+
+    good = {
+        "testo": "Costa <img src=x onerror=alert(1)> 1,877 euro.",
+        "motivo": None,
+        "sql": "select 1.877 as IM_PREZZO_EUR",
+        "colonne": ["DE_PROVINCIA", "IM_PREZZO_EUR"],
+        "righe": [["<b>Bologna</b>", 1.877]],
+        "tagliato": False,
+        "giorno": "2026-12-24",
+    }
+    page.wait_for_selector("#chat:not([hidden])")
+    size = page.viewport_size
+    page.set_viewport_size({"width": 1440, "height": 900})
+    left = [page.locator(f"#{name}").bounding_box()["x"] for name in ("query-intro", "chat")]
+    check("chat: aligned with the title", left[0] == left[1], str(left))
+    page.set_viewport_size(size)
+    shown = ask("Quanto costa?", 200, **good)
+    markup = page.locator("#chat-risposte img, #chat-risposte b").count()
+    check("chat: text is never markup", markup == 0 and "<img" in shown and "<b>" in shown)
+    check("chat: table and day", "1,877" in shown and "24 dicembre 2026" in shown, shown[:90])
+    page.locator("#chat-risposte summary").first.click()
+    check("chat: SQL visible", page.locator("#chat-risposte pre").first.is_visible())
+    refused = {**good, "testo": None, "sql": None, "colonne": [], "righe": []}
+    shown = ask("Quanto costa a me?", 200, **{**refused, "motivo": "CASO_PERSONALE"})
+    link = page.locator('#chat-risposte article a[href="#calcolatore"]').count()
+    check("chat: personal case goes to the calculator", link == 1, shown[:90])
+    ask("E in Lombardia?", 200, **{**good, "testo": None})
+    history = [item["domanda"] for item in asked[-1]["storia"]]
+    check("chat: earlier questions sent, refusals not", history == ["Quanto costa?"], str(history))
+    messages = [
+        ask("Ancora", status, **({"errore": code} if code else {}))
+        for status, code in (
+            (429, "TROPPE_DOMANDE"),
+            (429, "TETTO_GIORNO"),
+            (429, "TETTO_MESE"),
+            (429, None),
+            (503, "NON_DISPONIBILE"),
+            (503, "constructor"),
+            (None, None),
+        )
+    ]
+    distinct = len(set(messages)) == 5 and not any("chat." in text for text in messages)
+    check("chat: a message for every failure", distinct, str([m[:25] for m in messages]))
+    check("chat: failed question is kept", page.input_value("#chat-domanda") == "Ancora")
+    page.click("#lingua")
+    page.wait_for_selector("html[lang=en]")
+    ask("How much?", 200, **good)
+    check("chat: page language", asked[-1]["lingua"] == "en")
+    wait = page.locator("#pronte button").first
+    wait.wait_for()
+    check("chat: ready-made queries still there", wait.is_enabled())
+    if folder := os.environ.get("TCO_IMMAGINI"):
+        page.screenshot(path=f"{folder}/chat.png", full_page=True)
 
 
 def calculator(page: Page, database: Path) -> None:
@@ -247,6 +337,7 @@ def main() -> int:
             if not query["locale"]:
                 check(f"guide {query['id']}", len(page.evaluate(QUERY, query["sql"])) > 0)
         no_way_out(browser, address)
+        chat(browser, address)
         if len(sys.argv) > 2:
             calculator(page, Path(sys.argv[2]))
         sections(page, "desktop, it")

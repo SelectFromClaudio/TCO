@@ -45,3 +45,18 @@ variable "immagine_iniziale" {
   default     = "iniziale"
   description = "Tag della prima immagine; poi la aggiorna GitHub a ogni merge"
 }
+
+variable "chat_zip" {
+  type        = string
+  default     = "../../build/chat.zip"
+  description = "Codice iniziale della chat, creato da scripts/pacchetto_chat.py; poi lo aggiorna GitHub"
+}
+
+variable "chat_modello" {
+  type        = object({ nome = string, risorse = list(string) })
+  description = "Modello della chat: nome in infra/chat/chat/models.py e ARN che la funzione può usare"
+  default = {
+    nome    = "qwen"
+    risorse = ["arn:aws:bedrock:eu-north-1::foundation-model/qwen.qwen3-235b-a22b-2507-v1:0"]
+  }
+}

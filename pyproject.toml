@@ -6,7 +6,8 @@ requires-python = ">=3.12,<3.14"
 dependencies = ["dbt-core~=1.12", "dbt-duckdb~=1.12", "pyarrow>=18"]
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.8", "sqlfluff~=4.6", "sqlfluff-templater-dbt~=4.6"]
+# boto3 and moto: tests of the chat; on AWS Lambda boto3 is already there
+dev = ["boto3>=1.40", "moto>=5", "pytest>=8", "ruff>=0.8", "sqlfluff~=4.6", "sqlfluff-templater-dbt~=4.6"]
 # Only for scripts/aggiorna_guida_co2.py, once a year: `uv run --group guida ...`
 guida = ["pdfplumber>=0.11"]
 # Only to test the web page in a real browser

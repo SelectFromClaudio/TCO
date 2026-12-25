@@ -108,6 +108,8 @@ function naviga() {
   }
   scrollTo(0, 0);
   if (attiva === "prezzi") prezzi?.disegna();
+  // The chat does not wait for the database, which is large.
+  if (attiva === "query") moduli.chat ??= import("./chat.js").then((chat) => chat.avvia());
   if (attiva === "calcolatore" || attiva === "query") moduli[attiva] ??= apri(attiva);
 }
 
