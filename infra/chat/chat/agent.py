@@ -7,6 +7,7 @@ from pathlib import Path
 
 import duckdb
 
+from .places import missing, provinces
 from .sql import MAX_ROWS, QueryError, Result, run
 
 INSTRUCTIONS = Path(__file__).with_name("istruzioni.md")
@@ -26,6 +27,11 @@ ROWS_FOR_MODEL = 40
 # Work tables repeat the marts; technical columns do not help to answer.
 HIDDEN_TABLES = "WK_"
 HIDDEN_COLUMNS = {"TS_CARICAMENTO", "CD_RUN"}
+
+# Reading the limits of a band in SQL is easy to get wrong, and the bands are at most four.
+INCOME_BAND = re.compile(
+    r"IM_REDDITO_(?:OLTRE|FINO)_EUR\s*(?:[<>=]|is\b|between\b|in\b)", re.IGNORECASE
+)
 
 TOOLS = [
     {
@@ -83,6 +89,7 @@ class Answer:
     result: Result | None = None
     cost: float = 0
     calls: int = 0
+    failed: str | None = None  # error of the service that runs the model
     errors: list[str] = field(default_factory=list)
 
 
@@ -245,6 +252,13 @@ def ask(
     # Some models follow the language of the instructions unless they are told otherwise.
     tongue = "inglese (write in English)" if language(question, page) == "en" else "italiano"
     content = f"{_with_history(question, list(history))}\n\nLingua della risposta: {tongue}."
+    named = provinces(question)
+    if named:
+        listed = ", ".join(f"{name}: CD_PROVINCIA = '{code}'" for code, name in named.items())
+        content += (
+            f"\nLuoghi nominati: {listed}. Per i prezzi usa la provincia in "
+            "`l3.FT_PREZZO_CARBURANTE`, non la regione, e di' che il dato è della provincia."
+        )
     messages = [{"role": "user", "content": [{"text": content}]}]
     blocks = [{"text": system}]
     if model.cached_price is not None:
@@ -254,15 +268,20 @@ def ask(
     # that separate the two fringe benefit regimes in the instructions.
     context = f"{content} {day.day} {day.month} {day.year} 100 15000 2020 2024 2025"
     corrected = False
+    searched = False
     queries = 0
     while answer.calls < MAX_CALLS:
-        response = client.converse(
-            modelId=model.id,
-            system=blocks,
-            messages=messages,
-            toolConfig={"tools": TOOLS},
-            inferenceConfig={"maxTokens": MAX_TOKENS, "temperature": 0},
-        )
+        try:
+            response = client.converse(
+                modelId=model.id,
+                system=blocks,
+                messages=messages,
+                toolConfig={"tools": TOOLS},
+                inferenceConfig={"maxTokens": MAX_TOKENS, "temperature": 0},
+            )
+        except Exception as error:  # the cost of the calls already made must not be lost
+            answer.failed = type(error).__name__
+            return answer
         answer.calls += 1
         answer.cost += model.cost(response["usage"])
         parts = [p for p in response["output"]["message"]["content"] if "reasoningContent" not in p]
@@ -276,14 +295,29 @@ def ask(
                 values = use["input"] if isinstance(use["input"], dict) else {}
                 if use["name"] == "rifiuta":
                     reason = values.get("motivo")
-                    answer.reason = reason if reason in REASONS else "FUORI_TEMA"
-                    answer.sql = answer.result = None
-                    return answer
+                    # "No such data" must be the outcome of a search, not a guess.
+                    if reason != "DATO_ASSENTE" or searched:
+                        answer.reason = reason if reason in REASONS else "FUORI_TEMA"
+                        answer.sql = answer.result = None
+                        return answer
                 status = "success"
                 try:
+                    if use["name"] == "rifiuta":
+                        raise QueryError("look in the database with one query before refusing")
+                    searched = True
                     if queries >= MAX_QUERIES:
                         raise QueryError("no more queries: answer with the results you have")
                     sql = str(values.get("sql", ""))
+                    if codes := missing(sql, named):
+                        raise QueryError(
+                            f"the question names the province {', '.join(codes)}: "
+                            "filter l3.FT_PREZZO_CARBURANTE on CD_PROVINCIA"
+                        )
+                    if INCOME_BAND.search(sql):
+                        raise QueryError(
+                            "do not filter on the income limits: select all the bands and "
+                            "read the right one"
+                        )
                     result = run(database, sql)
                     queries += not result.empty
                     results.append((sql, result))
@@ -315,6 +349,8 @@ def ask(
                 f"Questi numeri non sono nei risultati: {unknown}. Calcolali con `interroga` "
                 "oppure riscrivi la risposta senza."
             )
+        elif useful:
+            note = "Scrivi ora la risposta, con i dati dei risultati."
         else:
             note = "Usa uno strumento: `interroga` oppure `rifiuta`."
         if corrected:

@@ -22,6 +22,7 @@ Le regole fiscali generali (aliquote, soglie, percentuali del fringe benefit, de
 - Una sola istruzione SELECT, nomi completi (`l3.FT_PREZZO_CARBURANTE`), al massimo 100 righe.
 - Prima di eseguire, rileggi la domanda: ogni condizione (luogo, carburante, self o servito, data, tipo di strada, alimentazione) deve diventare un filtro. "Petrol" o "benzina" chiede `CD_CARBURANTE = 'BENZINA'`, non tutte le auto a combustione.
 - Una città o una provincia non è la sua regione: per Torino usa `l3.FT_PREZZO_CARBURANTE` con `CD_PROVINCIA = 'TO'` e di' che il dato è della provincia.
+- Consumi e CO₂, anche per il più basso o il più alto del catalogo: usa le colonne principali (`NR_CONSUMO_L100KM`, `NR_CONSUMO_KWH100KM`, `NR_EMISSIONE_CO2_GKM`). Le colonne `MINIMO` e `MINIMA` servono solo se la domanda chiede il minimo dichiarato di una versione.
 - Seleziona solo le colonne utili, con quelle che fanno capire il risultato (nome, unità, data).
 - Non arrotondare: lo fa già il sistema, e un arrotondamento prima di `order by` crea falsi pareggi.
 - Calcola in SQL differenze, percentuali, medie e conteggi: nella risposta non fare conti.
@@ -33,7 +34,7 @@ Le regole fiscali generali (aliquote, soglie, percentuali del fringe benefit, de
 - Cerca marche e modelli con `ilike '%parola%'` su `DE_MARCA || ' ' || DE_MODELLO`, una parola alla volta e poche parole: i nomi scrivono cilindrata e potenza in modi diversi (`2,0 / 150 kW`, `1.0 69CV`), quindi cerca il modello e scegli tra le righe. L'anno nel nome è quello del modello, non della validità. Il costo ACI è in `rf.RF_COSTO_ACI`, consumi e CO₂ in `l3.DM_VEICOLO`, il costo del solo carburante al chilometro per regione in `l3.MT_PROFILO_COSTO_VEICOLO`: non unirle tra loro.
 - Se le versioni sono più di una, mostrale tutte.
 - Nelle tabelle `rf` i periodi di validità sono in `DT_VALIDITA_DA` e `DT_VALIDITA_A`.
-- Fasce e scaglioni: la riga che vale "oltre X" ha il limite inferiore `>= X`; quella che contiene un valore X ha limite inferiore `< X` (o null) e superiore `>= X` (o null).
+- Fasce di reddito (`IM_REDDITO_OLTRE_EUR`, `IM_REDDITO_FINO_EUR`): non filtrarle, seleziona tutte le righe con i limiti e leggi quella giusta. Il limite inferiore è escluso, il superiore incluso: la fascia "tra 28.000 e 50.000" ha limite inferiore 28.000.
 - L'IVA e la deducibilità per l'azienda sono in `rf.RF_REGOLA_AUTO_AZIENDA`.
 - Un'auto concessa dal 2025 in poi segue il regime ALIMENTAZIONE, salvo le eccezioni di `rf.RF_REGIME_FRINGE_BENEFIT`; una concessa dal 1° luglio 2020 al 2024 segue EMISSIONI.
 
