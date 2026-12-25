@@ -68,6 +68,14 @@ seeds:
         da: DT_CONCESSIONE_DA
         a: DT_CONCESSIONE_A
         da_incluso: true
+  - fasce_complete:
+      arguments:
+        da: DT_CONCESSIONE_DA
+        a: DT_CONCESSIONE_A
+        chiave: [NR_PRIORITA]
+        sempre_presenti: [1, 2]
+        limitate: [1]
+        da_incluso: true
   columns:
   - name: CD_REGIME
     description: EMISSIONI (previgente) o ALIMENTAZIONE.
@@ -118,6 +126,13 @@ seeds:
         tutte: [CD_ALIMENTAZIONE]
         da: NR_EMISSIONE_CO2_OLTRE_GKM
         a: NR_EMISSIONE_CO2_FINO_GKM
+  - fasce_complete:
+      arguments:
+        da: NR_EMISSIONE_CO2_OLTRE_GKM
+        a: NR_EMISSIONE_CO2_FINO_GKM
+        chiave: [CD_REGIME, CD_ALIMENTAZIONE]
+        sempre_presenti: ['EMISSIONI|TUTTE', 'ALIMENTAZIONE|ELETTRICA', 'ALIMENTAZIONE|PLUGIN', 'ALIMENTAZIONE|ALTRA']
+        da_zero: true
   columns:
   - name: CD_REGIME
     description: Regime.
@@ -183,6 +198,11 @@ seeds:
       arguments:
         da: IM_REDDITO_OLTRE_EUR
         a: IM_REDDITO_FINO_EUR
+  - fasce_complete:
+      arguments:
+        da: IM_REDDITO_OLTRE_EUR
+        a: IM_REDDITO_FINO_EUR
+        da_zero: true
   columns:
   - name: IM_REDDITO_OLTRE_EUR
     description: Limite inferiore del reddito, escluso.
@@ -229,6 +249,13 @@ seeds:
         chiave: [CD_DETRAZIONE]
         da: IM_REDDITO_OLTRE_EUR
         a: IM_REDDITO_FINO_EUR
+  - fasce_complete:
+      arguments:
+        da: IM_REDDITO_OLTRE_EUR
+        a: IM_REDDITO_FINO_EUR
+        chiave: [CD_DETRAZIONE]
+        sempre_presenti: [BASE, AUMENTO]
+        limitate: [AUMENTO]
   columns:
   - name: CD_DETRAZIONE
     description: BASE o AUMENTO (i 65 euro aggiuntivi).
@@ -283,6 +310,10 @@ seeds:
   description: 'Taglio del cuneo fiscale: somma esente fino a 20.000 euro di reddito, poi detrazione.'
   data_tests:
   - validita_rf:
+      arguments:
+        da: IM_REDDITO_OLTRE_EUR
+        a: IM_REDDITO_FINO_EUR
+  - fasce_complete:
       arguments:
         da: IM_REDDITO_OLTRE_EUR
         a: IM_REDDITO_FINO_EUR
