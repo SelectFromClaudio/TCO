@@ -113,7 +113,8 @@ Versione dell'impianto valida in quel giorno: collegamento a ODS_MIMIT_IMPIANTO.
 {% enddocs %}
 
 {% docs fl_accessorio %}
-Vero se si applica la maggiorazione per accessori.
+Vero se l'auto ha accessori o allestimenti non valorizzati nelle tabelle ACI e non comprati dal
+dipendente: il fringe benefit aumenta della percentuale in `RF_REGOLA_FRINGE_BENEFIT`.
 {% enddocs %}
 
 {% docs fl_carburante_privato_azienda %}
@@ -129,7 +130,8 @@ Vero se la riga sorgente ha il numero di campi atteso.
 {% enddocs %}
 
 {% docs fl_massimale %}
-Vero se al dipendente si applica il massimale contributivo INPS.
+Vero se al dipendente si applica il massimale contributivo INPS: di norma, chi non ha contributi
+prima del 1996.
 {% enddocs %}
 
 {% docs fl_self %}

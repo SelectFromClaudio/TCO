@@ -92,8 +92,23 @@ legend{font-size:22px;font-weight:700;padding:0;margin-bottom:10px}
 .spunta{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400}
 .spunta input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--azione)}
 .evidenza input,.evidenza select{border:2px solid var(--azione)}
-form details{margin:0 0 20px}
-form details fieldset{margin-top:8px}
+.altro{margin:0 0 20px}
+.altro fieldset{margin-top:8px}
+.testa{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px}
+.apri,.aiuto{background:none;border:0;padding:0;min-height:44px;display:flex;align-items:center;gap:8px}
+.apri{font-weight:600;text-align:start}
+.apri::before{content:"+";font-weight:800;color:var(--azione);width:14px}
+.apri[aria-expanded=true]::before{content:"–"}
+.aiuto{color:var(--azione);font-size:15px}
+.aiuto span{flex:none;width:20px;height:20px;border:1.5px solid;border-radius:50%;font-size:13px;font-weight:700;line-height:18px;text-align:center}
+.aiuto:hover,.aiuto[aria-expanded=true]{text-decoration:underline}
+/* The shadow at the bottom shows only while there is more to scroll. */
+.scheda{position:fixed;z-index:8;max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(transparent,var(--fondo) 70%) bottom/100% 60px no-repeat local,linear-gradient(transparent,var(--riga)) bottom/100% 28px no-repeat scroll,var(--fondo);border:1px solid var(--bordo);border-radius:14px;padding:18px 24px;box-shadow:0 4px 14px #0003;font-size:15px;line-height:1.45}
+.scheda p{margin:0 44px 14px 0}
+.scheda dl{margin:0}
+.scheda dt{font-weight:700}
+.scheda dd{margin:0 0 12px}
+.chiudi{float:inline-end;width:44px;height:44px;margin:-10px -14px 0 0;background:none;border:0;font-size:24px}
 #esiti{background:var(--fondo-2);border-radius:14px;padding:clamp(18px,2.500vw,32px);position:sticky;top:16px}
 .totali{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:20px}
 .totali b{display:block;font-size:clamp(28px,3.2vw,40px);line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
@@ -115,5 +130,5 @@ pre{margin:0;padding:12px 14px;font:15px/1.5 ui-monospace,Menlo,Consolas,monospa
 .testo h2{margin-top:32px}
 .testo li{margin-bottom:6px}
 footer{border-top:1px solid var(--riga);color:var(--testo-2);font-size:15px}
-@media(max-width:900px){.cartello,.grafici,form{grid-template-columns:minmax(0,1fr)}#esiti{position:static}}
+@media(max-width:900px){.cartello,.grafici,form{grid-template-columns:minmax(0,1fr)}#esiti{position:static}.scheda{position:static;width:auto!important;max-height:none;box-shadow:none}}
 @media(max-width:520px){body{font-size:16px}nav{order:3;flex-basis:100%;gap:0 16px;font-size:15px}.marchio{flex:1}fieldset,.calc-auto,.totali{grid-template-columns:minmax(0,1fr)}th,td{padding:6px 8px}}

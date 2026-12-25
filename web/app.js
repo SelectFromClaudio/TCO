@@ -60,7 +60,7 @@ function informazioni() {
 }
 
 /** Turns [text](https://...) of our own text files into links. */
-function collega(testo) {
+export function collega(testo) {
   return testo.split(/(\[[^\]]+\]\(https:[^)]+\))/).map((parte) => {
     const trovato = parte.match(/^\[(.+)\]\((https:.+)\)$/);
     return trovato ? el("a", { href: trovato[2] }, trovato[1]) : parte;
