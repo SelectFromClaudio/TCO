@@ -21,8 +21,7 @@ header a{color:var(--testo);text-decoration:none;display:inline-flex;align-items
 .marchio{font-weight:800}
 nav{display:flex;flex-wrap:wrap;gap:0 20px;flex:1}
 nav a[aria-current]{box-shadow:inset 0 -3px var(--azione);font-weight:600}
-button,select,input,pre{margin:0;padding:12px 14px;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace}
-.pronte button[aria-pressed=true]{background:var(--azione);color:var(--su-azione);border-color:var(--azione)}
+button,select,input{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer}
 #lingua{min-height:44px;padding:0 14px;background:none;border:1px solid var(--bordo);border-radius:8px}
 
@@ -41,8 +40,7 @@ button{cursor:pointer}
 .filtri{margin-bottom:20px}
 label{display:block;font-weight:600}
 label span,.campo>span{display:block}
-select,input,pre{margin:0;padding:12px 14px;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace}
-.pronte button[aria-pressed=true]{background:var(--azione);color:var(--su-azione);border-color:var(--azione)}
+select,input{width:100%;min-height:44px;padding:8px 10px;background:var(--fondo);border:1px solid var(--bordo);border-radius:8px;font-weight:400}
 .filtri label{max-width:320px}
 .grafici{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px 48px;align-items:start}
 figure{margin:0}
