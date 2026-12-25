@@ -57,12 +57,10 @@ def run(bucket: str, from_zero: bool) -> dict:
     deadline = time.monotonic() + WAIT
     while time.monotonic() < deadline:
         time.sleep(PAUSE)
-        for name in ("ultimo.json", "ultimo_errore.json"):
-            result = read(bucket, name)
-            if result and result.get("richiesta") == request:
-                if "errore" in result:
-                    raise JobError(f"the function failed ({result['errore']}): see its logs on AWS")
-                return result
+        if result := read(bucket, f"esecuzioni/{request}.json"):
+            if "errore" in result:
+                raise JobError(f"the function failed ({result['errore']}): see its logs on AWS")
+            return result
     raise JobError("no result in time: see the logs of the function on AWS")
 
 

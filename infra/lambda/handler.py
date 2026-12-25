@@ -6,7 +6,7 @@ result, so its time does not grow with L0. With da_zero it computes the whole L0
 Every run writes its own folder under pagina/esecuzioni/; pagina/ultimo.json, written last, names
 the folder to publish. Two runs at the same time therefore never mix their files.
 
-Event (all optional): richiesta     id copied into the result, to recognise this run
+Event (all optional): richiesta     id: the outcome also goes to pagina/esecuzioni/ID.json
                       da_zero       ignore the last result, compute the whole L0
                       solo_calcolo  no download from the sources (with da_zero)
 """
@@ -28,7 +28,6 @@ HOME = Path("/opt/casa")  # DuckDB extensions, installed in the image
 WORK = Path("/tmp/lavoro")
 NEW_L0 = WORK / "l0"
 LATEST = "ultimo.json"
-FAILED = "ultimo_errore.json"
 
 
 # compression=None: by default pyarrow unpacks and packs again the files that end in .gz
@@ -118,9 +117,12 @@ def handler(event: dict | None, _context: object) -> dict:
     }
     try:
         result |= run(event, fs, base, data_root)
+        _write(fs, f"{base}/{LATEST}", json.dumps(result).encode())
     except Exception as error:
         result["errore"] = type(error).__name__  # details stay in the private logs
-        _write(fs, f"{base}/{FAILED}", json.dumps(result).encode())
         raise
-    _write(fs, f"{base}/{LATEST}", json.dumps(result).encode())
+    finally:
+        # Another run may replace the latest result at any time: who asked for this one looks here.
+        if request := result["richiesta"]:
+            _write(fs, f"{base}/esecuzioni/{request}.json", json.dumps(result).encode())
     return result

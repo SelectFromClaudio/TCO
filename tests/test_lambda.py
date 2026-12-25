@@ -57,7 +57,9 @@ def test_first_run_starts_from_the_site_then_from_the_last_result(commands, tmp_
     assert "--sito" in commands[0][0] and "--storico" in commands[1][0]
     assert first["cartella"] != second["cartella"]
     latest = json.loads((tmp_path / "l0/pagina/ultimo.json").read_text())
-    assert latest == second and first["richiesta"] == "1"
+    assert latest == second
+    # The outcome of a run survives the runs that follow.
+    assert json.loads((tmp_path / "l0/pagina/esecuzioni/1.json").read_text()) == first
     for name, text in FILES.items():
         assert (tmp_path / "l0/pagina" / second["cartella"] / name).read_text() == text
 
@@ -97,7 +99,7 @@ def test_failure_leaves_the_last_result_in_place(commands, tmp_path, monkeypatch
         job.handler({"richiesta": "2"}, None)
     folder = tmp_path / "l0/pagina"
     assert json.loads((folder / "ultimo.json").read_text()) == good
-    failed = json.loads((folder / "ultimo_errore.json").read_text())
+    failed = json.loads((folder / "esecuzioni/2.json").read_text())
     assert (failed["richiesta"], failed["errore"]) == ("2", "CalledProcessError")
 
 
@@ -123,8 +125,7 @@ def test_failed_function_stops_the_publication(monkeypatch):
         if arguments[0] == "lambda":
             sent.update(json.loads(arguments[arguments.index("--payload") + 1]))
             return subprocess.CompletedProcess(arguments, 0, "", "")
-        if arguments[2].endswith("ultimo.json"):  # the good result of another run
-            return subprocess.CompletedProcess(arguments, 0, '{"richiesta": "other"}', "")
+        assert arguments[2].endswith(f"/esecuzioni/{sent['richiesta']}.json")
         text = json.dumps({"richiesta": sent["richiesta"], "errore": "CalledProcessError"})
         return subprocess.CompletedProcess(arguments, 0, text, "")
 
