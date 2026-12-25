@@ -14,6 +14,9 @@ pagina = ["playwright>=1.55"]
 # Only inside the AWS Lambda image: answers the calls of the Lambda service
 lambda = ["awslambdaric>=4; sys_platform == 'linux'"]
 
+# Only to try the chat with a real model; on AWS Lambda boto3 is already there
+chat = ["boto3>=1.40"]
+
 [project.scripts]
 tco-ingest = "tco.ingestion.cli:main"
 
