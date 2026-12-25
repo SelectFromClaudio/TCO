@@ -19,6 +19,8 @@ Attribuzione: *Automobile Club d'Italia, Open Data, CC BY 4.0*. Modifiche: solo 
 
 Attribuzione: *Ministero delle Imprese e del Made in Italy, Guida CO₂ edizione 2025, CC BY 3.0*. Modifiche: tabelle estratte dal PDF, refusi nelle marche corretti, alimentazioni uniformate.
 
+La [pagina web](decisions/ADR-013-pagina-web-pubblica.md) ripete queste attribuzioni nella sezione Informazioni: se cambia una fonte, aggiorna anche `web/testi/`.
+
 **Licenza della guida CO₂:** le note legali del sito mettono «i testi pubblicati» sotto CC BY 3.0, salvo diversa indicazione, e la guida non ne dà una. Interpretazione adottata: vale anche per le tabelle della guida, che è un testo pubblicato dal Ministero.
 
 **Tabelle ACI, controlli del 24/12/2026:**

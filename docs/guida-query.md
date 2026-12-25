@@ -6,6 +6,8 @@ Il database è un file DuckDB: niente server, utente o password. Si crea con i c
 duckdb -readonly data/tco.duckdb
 ```
 
+Le stesse query, scenari esclusi, si provano senza installare nulla nella [pagina web](https://selectfromclaudio.github.io/TCO/#query).
+
 Per esplorare i dati nel browser, su qualsiasi sistema:
 
 ```bash

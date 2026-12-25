@@ -13,3 +13,4 @@ logs/
 .env
 .airflow/
 dbt/.user.yml
+_site/
