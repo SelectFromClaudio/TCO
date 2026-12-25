@@ -97,9 +97,18 @@ order by NR_SCARTO_N desc;
 Le tabelle esistono solo dopo aver caricato almeno uno scenario.
 
 ```sql
-select CD_SCENARIO, IM_COSTO_AZIENDA_EUR, IM_COSTO_AZIENDA_NETTO_EUR, IM_COSTO_DIPENDENTE_EUR, DE_MOTIVO_ESCLUSIONE
+select CD_SCENARIO, IM_COSTO_AZIENDA_EUR, IM_COSTO_AZIENDA_NETTO_EUR, IM_COSTO_DIPENDENTE_TOTALE_EUR, DE_MOTIVO_ESCLUSIONE
 from l3.MT_TCO_SCENARIO
 order by CD_SCENARIO;
+```
+
+`IM_COSTO_DIPENDENTE_TOTALE_EUR` somma il netto perso (`IM_COSTO_DIPENDENTE_EUR`) e l'energia dei chilometri privati, se la paga il dipendente (`IM_ENERGIA_DIPENDENTE_EUR`).
+
+Se uno scenario manca, è stato scartato:
+
+```sql
+select CD_SCENARIO, DE_MOTIVO_SCARTO
+from l2.SC_ODS_UTENTE_SCENARIO;
 ```
 
 ## Attenzione a

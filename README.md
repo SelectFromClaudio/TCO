@@ -68,6 +68,9 @@ uv run tco-ingest scenari --file data/scenari.csv
 ./scripts/build.sh
 ```
 
+- Se usi Airflow, al posto di `build.sh` premi ▶ su `L1_L3_TCO`.
+- Modifica il file con un editor di testo: i fogli di calcolo possono cambiare il formato delle date.
+- I chilometri privati contano solo se il dipendente paga il proprio carburante: il fringe benefit usa una percorrenza convenzionale.
 - Il risultato è in `l3.MT_TCO_SCENARIO`; gli scenari non utilizzabili sono in `l2.SC_ODS_UTENTE_SCENARIO`, con il motivo.
 - Importi annui. Canone e altri costi senza IVA, prezzi dell'energia con IVA. Se manca il prezzo del carburante si usa la media regionale MIMIT.
 - `PC_CONTRIBUTO_DATORE_MASSIMALE` è l'aliquota del datore che si ferma al massimale INPS, `PC_CONTRIBUTO_DATORE_ALTRO` quella che continua oltre.
@@ -168,7 +171,7 @@ Variabili d'ambiente: `TCO_DATI` (cartella o `s3://...`; se locale, percorso ass
 ## Qualità dei dati
 
 - 8.663.908 prezzi reali caricati (1 luglio – 30 settembre 2026, 22 e 23 dicembre 2026); lo 0,7% è in quarantena con il motivo.
-- Scenari di TCO: 16 casi inventati ricalcolati da uno script Python indipendente, 208 valori uguali al centesimo a ogni CI.
+- Scenari di TCO: 16 casi inventati ricalcolati da uno script Python indipendente, 224 valori uguali al centesimo a ogni CI.
 - Righe in ingresso = righe valide + quarantena, verificato a ogni build. Oltre il 2% di scarti in un giorno il build fallisce.
 - Confronto con le medie regionali pubblicate dal MIMIT il 23 dicembre 2026: 74 valori confrontati, scarto massimo 0,4 centesimi per benzina e gasolio, 1,4 per il metano. Restano fuori Trento e Bolzano, per un nome diverso nella pagina.
 
@@ -191,7 +194,7 @@ Fonti e licenze: [docs/sources.md](docs/sources.md).
 ## Limiti noti
 
 - Storia dei prezzi con un buco da ottobre al 21 dicembre 2026: l'archivio del quarto trimestre non è ancora pubblicato. `L0_MIMIT_ARCHIVIO` lo caricherà quando esce.
-- MotherDuck non è provato. Airflow gira solo quando il computer è acceso.
+- MotherDuck non è provato. Airflow è provato su Linux e su un Mac Intel con dati locali, con S3 solo su Linux; gira solo quando il computer è acceso.
 - Le province seguono le sigle del MIMIT, precedenti alla riforma sarda del 2026: i risultati per regione sono corretti, quelli per provincia in Sardegna non corrispondono ai confini attuali.
 - Consumi ed emissioni EEA sono valori di omologazione, non reali.
 - TCO: solo anno intero, auto a canone, periodo d'imposta 2026, reddito oltre 15.000 euro. Esclusi addizionali, IRAP, TFR, carichi di famiglia. Non è consulenza fiscale.
@@ -201,7 +204,7 @@ Fonti e licenze: [docs/sources.md](docs/sources.md).
 ## Prossimi passi
 
 1. Caricare EEA quando la fonte torna disponibile.
-2. Regole 2027 per `MT_TCO_SCENARIO`, dopo la pubblicazione della legge di bilancio.
+2. Anno 2027 per `MT_TCO_SCENARIO`: costi ACI e regole fiscali, dopo la pubblicazione della legge di bilancio.
 3. Energia elettrica: dataset ARERA; ricarica pubblica come input finché i dati PUN non sono scaricabili.
 4. Bollo auto per regione.
 5. v1.5: bot AI in sola lettura sui mart.
