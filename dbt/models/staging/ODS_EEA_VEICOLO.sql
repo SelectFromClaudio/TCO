@@ -38,5 +38,7 @@ select
         coalesce(NR_CONSUMO_L100KM, -1), coalesce(NR_CONSUMO_KWH100KM, -1),
         coalesce(NR_AUTONOMIA_ELETTRICA_KM, -1)
     )) as CD_HASH_RECORD,
+    -- EEA non ha un codice: lo ricaviamo dagli attributi, così resta uguale a ogni caricamento
+    'EEA-' || upper(left(CD_HASH_RECORD, 12)) as CD_VEICOLO,
     *
 from tipizzato

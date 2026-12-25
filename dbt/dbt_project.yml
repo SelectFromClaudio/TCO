@@ -15,7 +15,12 @@ vars:
   # Oltre questa età la comunicazione del prezzo è considerata obsoleta
   giorni_massimi_comunicazione: 30
   soglia_scarti_percentuale: 2
-  # I modelli EEA si attivano solo quando esistono dati in L0 (ADR-004)
+  # Guida CO2: grammi/km di CO2 per ogni litro/100 km (mediane dell'edizione 2025) e scarto
+  # massimo ammesso, oltre agli arrotondamenti. Servono solo a scoprire i refusi (ADR-012)
+  fattore_co2_carburante: {BENZINA: 22.7, GASOLIO: 26.2, GPL: 16.2}
+  tolleranza_co2_percentuale: 10
+  # Catalogo dei veicoli: true = EEA, false = guida CO2 del MIMIT (ADR-012). EEA si accende solo
+  # quando esistono dati verificati in L0 (ADR-004)
   eea_attiva: false
 
 models:

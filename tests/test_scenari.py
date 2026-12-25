@@ -29,8 +29,8 @@ def test_a_malformed_file_is_refused(content):
         scenari.parse(content.encode())
 
 
-def test_a_file_without_the_optional_column_is_still_valid():
-    old = [c for c in scenari.COLUMNS if c != "EK_ACI_MODELLO"]
+def test_a_file_without_the_optional_columns_is_still_valid():
+    old = [c for c in scenari.COLUMNS if c not in scenari.OPTIONAL]
     item = row("A", {})
     text = ";".join(old) + "\n" + ";".join(item[c] for c in old) + "\n"
     assert scenari.parse(text.encode()) == [item]

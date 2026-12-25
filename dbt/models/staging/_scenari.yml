@@ -54,6 +54,8 @@ models:
     description: "{{ doc('im_altro_costo_esente_eur') }}"
   - name: IM_COSTO_ACI_EUR_KM
     description: "{{ doc('im_costo_aci_eur_km') }}"
+  - name: CD_VEICOLO
+    description: "{{ doc('cd_veicolo') }}"
   - name: EK_ACI_MODELLO
     description: "{{ doc('ek_aci_modello') }}"
   - name: IM_PREZZO_CARBURANTE_EUR

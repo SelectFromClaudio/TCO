@@ -7,6 +7,8 @@ dependencies = ["dbt-core~=1.12", "dbt-duckdb~=1.12", "pyarrow>=18"]
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.8", "sqlfluff~=4.6", "sqlfluff-templater-dbt~=4.6"]
+# Only for scripts/aggiorna_guida_co2.py, once a year: `uv run --group guida ...`
+guida = ["pdfplumber>=0.11"]
 
 [project.scripts]
 tco-ingest = "tco.ingestion.cli:main"
@@ -28,3 +30,9 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["tests"]
+
+[tool.uv]
+# cryptography no longer ships ready-made files for Intel Macs: there, keep the last version that does.
+constraint-dependencies = [
+    "cryptography<49; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+]

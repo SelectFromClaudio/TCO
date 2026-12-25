@@ -83,6 +83,26 @@ where DE_MODELLO ilike '%PANDA%' and year(DT_VALIDITA_DA) = 2026
 order by DE_MODELLO;
 ```
 
+## Codice di un'auto
+
+Il codice va nella colonna `CD_VEICOLO` dello scenario e riempie alimentazione, carburante, consumo e CO₂ lasciati vuoti. Cambia `GRANDE PANDA` con il tuo modello.
+
+```sql
+select CD_VEICOLO, DE_MARCA, DE_MODELLO, CD_ALIMENTAZIONE, CD_CARBURANTE,
+    NR_CONSUMO_L100KM, NR_CONSUMO_KWH100KM, NR_EMISSIONE_CO2_GKM
+from l3.DM_VEICOLO
+where DE_MARCA || ' ' || DE_MODELLO ilike '%GRANDE PANDA%'
+order by DE_MODELLO;
+```
+
+I valori sono quelli massimi dichiarati dal costruttore; i minimi sono nelle colonne `MINIMO` e `MINIMA`. Se l'auto non c'è, può essere uscita dopo l'edizione della guida o avere valori sbagliati nella fonte:
+
+```sql
+select CD_VEICOLO, DE_MARCA, DE_MODELLO, DE_MOTIVO_SCARTO
+from l2.SC_RF_VEICOLO_MIMIT
+order by CD_VEICOLO;
+```
+
 ## Scarti
 
 ```sql

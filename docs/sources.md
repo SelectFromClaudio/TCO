@@ -1,6 +1,6 @@
 # Fonti dei dati
 
-Ultimo controllo: **23 dicembre 2026**; ACI e norme per gli scenari: **24 dicembre 2026**.
+Ultimo controllo: **23 dicembre 2026**; ACI e norme per gli scenari: **24 dicembre 2026**; guida CO₂ ed EEA: **25 dicembre 2026**.
 
 **Regola** ([ADR-009](decisions/ADR-009-licenze-e-open-data-by-default.md)): una fonte si usa solo con una **licenza espressa** (base A) oppure, per i soggetti pubblici italiani, in base all'**art. 52, c. 2 del CAD** (base B), dopo cinque controlli. Se resta un dubbio, non si usa. I dataset in uso oggi hanno tutti la base A.
 
@@ -11,10 +11,15 @@ Ultimo controllo: **23 dicembre 2026**; ACI e norme per gli scenari: **24 dicemb
 | MIMIT, prezzi praticati e anagrafica impianti | [pagina del dataset](https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti) | CSV; separatore `\|` dal 10/02/2026 (il file precedente ne usava un altro: il modulo riconosce anche `;`); prima riga `Estrazione del AAAA-MM-GG` | IODL 2.0, indicata nella pagina | Quotidiano |
 | MIMIT, archivio trimestrale | [pagina dell'archivio](https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-archivio-prezzi), file su `opendatacarburanti.mise.gov.it` | tar.gz con un CSV al giorno | Stessi dataset, IODL 2.0; la pagina dell'archivio non la ripete | Trimestrale; ultimo caricato: Q3 2026 |
 | ACI, costi chilometrici 2026 (`RF_COSTO_ACI`) | [Open Data ACI](https://aci.gov.it/attivita-e-progetti/studi-e-ricerche/open-data/), file `FringeBenefit_2026_Ods.zip` | zip con 16 file ODS | CC BY 4.0, indicata nella pagina e nelle [note legali](https://aci.gov.it/informazioni-per-la-navigazione/note-legali/) | Annuale |
+| MIMIT, Guida al risparmio di carburanti e alle emissioni di CO₂, edizione 2025 (`RF_VEICOLO_MIMIT`) | [PDF](https://www.mimit.gov.it/images/stories/normativa/allegati/Guida_CO2_ed_2025.pdf) | PDF, 230 pagine | CC BY 3.0, dalle [note legali](https://www.mimit.gov.it/it/note) del sito; vedi sotto | Annuale |
 
 Attribuzione: *dati MIMIT, Osservatorio prezzi carburanti, IODL 2.0*.
 
 Attribuzione: *Automobile Club d'Italia, Open Data, CC BY 4.0*. Modifiche: solo autovetture con codice, categorie di alimentazione uniformate, date di validità aggiunte.
+
+Attribuzione: *Ministero delle Imprese e del Made in Italy, Guida CO₂ edizione 2025, CC BY 3.0*. Modifiche: tabelle estratte dal PDF, refusi nelle marche corretti, alimentazioni uniformate.
+
+**Licenza della guida CO₂:** le note legali del sito mettono «i testi pubblicati» sotto CC BY 3.0, salvo diversa indicazione, e la guida non ne dà una. Interpretazione adottata: vale anche per le tabelle della guida, che è un testo pubblicato dal Ministero.
 
 **Tabelle ACI, controlli del 24/12/2026:**
 - Seed e [Gazzetta Ufficiale n. 297 del 23/12/2025, S.O. 40](https://www.gazzettaufficiale.it/eli/gu/2025/12/23/297/so/40/sg/pdf): 4.923 autovetture in entrambi, nessuna differenza di codice, costo o categoria.
@@ -57,13 +62,14 @@ Attribuzione: *Automobile Club d'Italia, Open Data, CC BY 4.0*. Modifiche: solo 
 
 | Fonte | Esito |
 |---|---|
-| [EEA, CO2 auto nuove](https://www.eea.europa.eu/en/datahub/datahubitem-view/fa8b1229-3db6-495d-b18e-9c9b3267c02b) | Licenza CC BY ([note legali](https://www.eea.europa.eu/en/legal-notice)). **Servizio Discodata offline (HTTP 503)**: nessun dato reale caricato. Vedi ADR-004 |
+| [EEA, CO2 auto nuove](https://www.eea.europa.eu/en/datahub/datahubitem-view/fa8b1229-3db6-495d-b18e-9c9b3267c02b) | Licenza CC BY ([note legali](https://www.eea.europa.eu/en/legal-notice)). **Servizio Discodata offline (HTTP 503)**: nessun dato reale caricato. Al suo posto la guida CO₂ del MIMIT. Vedi ADR-004 e ADR-012 |
 | [ARERA](https://www.arera.it/termini-e-condizioni-uso-del-sito) | Riuso con CC BY-SA 4.0. La clausola "condividi allo stesso modo" va valutata per i dati derivati. Dataset dei prezzi da individuare |
 
 ## Escluse
 
 | Fonte | Motivo |
 |---|---|
+| JRC-IDEES | CC BY 4.0, ma solo totali e medie per Paese: nessun modello di auto |
 | Piattaforma Unica Nazionale (PUN) | Base B possibile, ma **manca l'accesso**: nessun download pubblico né API documentata trovati. Il [decreto 16 marzo 2023](https://www.gazzettaufficiale.it/eli/id/2023/05/22/23A02948/sg) (allegato 1) prevede il costo in euro/kWh e l'estrazione in formati aperti, con livelli di accesso diversi per tipo di utente. Il prezzo della ricarica pubblica resta un input |
 
 ## Dati compilati nel progetto

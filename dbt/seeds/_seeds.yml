@@ -563,3 +563,73 @@ seeds:
       IM_COSTO_ACI_EUR_KM: double
       DT_VALIDITA_DA: date
       DT_VALIDITA_A: date
+- name: RF_VEICOLO_MIMIT
+  description: "Consumi ed emissioni dichiarati dai costruttori, un'auto per riga. Fonte: Ministero delle Imprese e del Made in Italy, Guida al risparmio di carburanti e alle emissioni di CO2, https://www.mimit.gov.it/images/stories/normativa/allegati/Guida_CO2_ed_2025.pdf, licenza CC BY 3.0. Modifiche: tabelle estratte dal PDF, refusi nelle marche corretti, alimentazioni uniformate. Gli errori della guida restano qui e vanno in quarantena in SC_RF_VEICOLO_MIMIT."
+  columns:
+  - name: CD_VEICOLO
+    description: "Codice del progetto: edizione, pagina del PDF e posizione nella pagina, per esempio 2025-078-08."
+    data_tests:
+    - not_null
+    - unique
+  - name: DE_MARCA
+    description: Marca.
+    data_tests:
+    - not_null
+  - name: DE_GAMMA
+    description: Titolo che nella guida precede un gruppo di modelli, per esempio Classe G. Null se assente.
+  - name: DE_MODELLO
+    description: Modello e versione, come nella guida. Un nome può ripetersi.
+    data_tests:
+    - not_null
+  - name: DE_ALIMENTAZIONE
+    description: Alimentazione della guida, per esempio BENZINA o IBRIDO GASOLIO.
+    data_tests:
+    - not_null
+  - name: CD_ALIMENTAZIONE
+    description: ELETTRICA, PLUGIN o ALTRA; null per idrogeno e autonomia estesa, non gestiti.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values: [ELETTRICA, PLUGIN, ALTRA]
+  - name: CD_CARBURANTE
+    description: Carburante; null per le elettriche. Le auto a GPL e benzina sono GPL, con i consumi a GPL.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values: [BENZINA, GASOLIO, GPL]
+  - name: NR_CILINDRATA_CM3
+    description: Cilindrata. Null se la guida non la riporta.
+  - name: NR_CONSUMO_MINIMO_L100KM
+    description: Consumo più basso in litri ogni 100 km. Null se la guida dà un solo valore.
+  - name: NR_CONSUMO_L100KM
+    description: Consumo più alto in litri ogni 100 km.
+  - name: NR_CONSUMO_MINIMO_KWH100KM
+    description: Consumo elettrico più basso in kWh ogni 100 km.
+  - name: NR_CONSUMO_KWH100KM
+    description: Consumo elettrico più alto in kWh ogni 100 km.
+  - name: NR_EMISSIONE_CO2_MINIMA_GKM
+    description: CO2 più bassa in g/km. Null se la guida dà un solo valore.
+  - name: NR_EMISSIONE_CO2_GKM
+    description: CO2 più alta in g/km. Null per le elettriche se la guida mette un trattino.
+  - name: NR_ANNO_EDIZIONE
+    description: Edizione della guida.
+    data_tests:
+    - not_null
+  - name: NR_PAGINA
+    description: Pagina del PDF.
+    data_tests:
+    - not_null
+  config:
+    column_types:
+      CD_VEICOLO: varchar
+      DE_GAMMA: varchar
+      CD_CARBURANTE: varchar
+      NR_CILINDRATA_CM3: integer
+      NR_CONSUMO_MINIMO_L100KM: double
+      NR_CONSUMO_L100KM: double
+      NR_CONSUMO_MINIMO_KWH100KM: double
+      NR_CONSUMO_KWH100KM: double
+      NR_EMISSIONE_CO2_MINIMA_GKM: double
+      NR_EMISSIONE_CO2_GKM: double
+      NR_ANNO_EDIZIONE: integer
+      NR_PAGINA: integer

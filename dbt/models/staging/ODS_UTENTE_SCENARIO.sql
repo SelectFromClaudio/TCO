@@ -3,7 +3,7 @@
 -- Di ogni scenario vale l'ultima run che lo contiene. I duplicati nella stessa run restano
 -- entrambi e finiscono in quarantena. La virgola decimale è accettata, il separatore delle
 -- migliaia no.
-{% set testi = ['EK_ACI_MODELLO', 'CD_REGIONE', 'CD_ALIMENTAZIONE', 'CD_CARBURANTE'] %}
+{% set testi = ['CD_VEICOLO', 'EK_ACI_MODELLO', 'CD_REGIONE', 'CD_ALIMENTAZIONE', 'CD_CARBURANTE'] %}
 {% set date = ['DT_ORDINE', 'DT_CONCESSIONE', 'DT_PRIMA_IMMATRICOLAZIONE'] %}
 {% set flag = ['FL_ACCESSORIO', 'FL_CARBURANTE_PRIVATO_AZIENDA', 'FL_MASSIMALE', 'FL_FIGLIO_CARICO'] %}
 {% set numeri = [
@@ -15,8 +15,10 @@
     'PC_CONTRIBUTO_DATORE_ALTRO'
 ] %}
 with sorgente as (
-    -- la prima select garantisce la colonna anche se nessun file caricato la contiene
-    select null::varchar as EK_ACI_MODELLO
+    -- la prima select garantisce le colonne anche se nessun file caricato le contiene
+    select
+        null::varchar as CD_VEICOLO,
+        null::varchar as EK_ACI_MODELLO
     where false
     union all by name
     select *

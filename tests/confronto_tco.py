@@ -9,10 +9,17 @@ import os
 import sys
 
 import duckdb
-from scenari_campione import DUPLICATE, REJECTED, UNCOVERED, VALID, row
+from scenari_campione import DUPLICATE, EEA_ONLY, REJECTED, UNCOVERED, VALID, row
 
 # Cost per km printed in the Gazzetta Ufficiale (n. 297, 23/12/2025, S.O. 40), not in our seed.
 GAZZETTA = {"31510": 0.4373}
+
+# Copied by eye from pages 78 and 79 of the MIMIT guide; the EEA one is in tests/sample.py.
+VEHICLES = {
+    "2025-078-08": ("FIAT GRANDE PANDA LA PRIMA", "ALTRA", "BENZINA", "NR_CONSUMO_L100KM", "5.1"),
+    "2025-079-17": ("FIAT GRANDE PANDA LA PRIMA", "ELETTRICA", "", "NR_CONSUMO_KWH100KM", "16.8"),
+    "EEA-624849EE15A8": ("MARCA A MODELLO IBRIDO", "ALTRA", "BENZINA", "NR_CONSUMO_L100KM", "4.6"),
+}
 
 
 def number(text: str) -> float:
@@ -39,6 +46,15 @@ def net_pay(gross: float, benefit: float, rate: float, ceiling: bool) -> float:
     if 20000 < income <= 40000:
         credit += 1000 if income <= 32000 else 1000 * (40000 - income) / 8000
     return gross - contributions - max(tax - credit, 0) + bonus
+
+
+def fill(s: dict[str, str]) -> dict[str, str]:
+    """Empty fields come from the vehicle code; the ones typed by the user win."""
+    if not s["CD_VEICOLO"]:
+        return s
+    _, category, fuel, column, consumption = VEHICLES[s["CD_VEICOLO"]]
+    known = {"CD_ALIMENTAZIONE": category, "CD_CARBURANTE": fuel, column: consumption}
+    return {**s, **{c: v for c, v in known.items() if not s[c]}}
 
 
 def aci_cost(s: dict[str, str]) -> float:
@@ -117,9 +133,12 @@ def main() -> int:
             "from l3.MT_PREZZO_CARBURANTE_REGIONE where CD_REGIONE = 'IT-25' group by 1"
         ).fetchall()
     )
+    eea_on = db.execute("select max(CD_SORGENTE) from l3.DM_VEICOLO").fetchall() != [("MIMIT",)]
+    valid = {**VALID, **EEA_ONLY} if eea_on else VALID
     errors, compared = [], 0
-    for code, changes in VALID.items():
-        scenario = row(code, changes)
+    for code, changes in valid.items():
+        typed = row(code, changes)
+        scenario = fill(typed)
         for column, value in expected(scenario, prices.get(scenario["CD_CARBURANTE"])).items():
             actual = mart.get(code, {}).get(column)
             compared += 1
@@ -130,6 +149,17 @@ def main() -> int:
         origin = "UTENTE" if scenario["IM_COSTO_ACI_EUR_KM"] else "TABELLA"
         if mart.get(code, {}).get("CD_ORIGINE_COSTO_ACI") != origin:
             errors.append(f"{code}: ACI cost origin is not {origin}")
+        vehicle = typed["CD_VEICOLO"]
+        if typed["NR_CONSUMO_L100KM"] or typed["NR_CONSUMO_KG100KM"] or not vehicle:
+            source = "UTENTE"
+        else:
+            source = "EEA_CAMPIONE" if vehicle.startswith("EEA") else "MIMIT"
+        found = mart.get(code, {})
+        if (found.get("CD_ORIGINE_CONSUMO"), found.get("DE_VEICOLO")) != (
+            source,
+            VEHICLES[vehicle][0] if vehicle else None,
+        ):
+            errors.append(f"{code}: wrong vehicle or consumption origin")
         if mart.get(code, {}).get("DE_MOTIVO_ESCLUSIONE"):
             errors.append(f"{code}: unexpected exclusion")
     for code, (_, reason) in UNCOVERED.items():
@@ -140,11 +170,13 @@ def main() -> int:
         "select CD_SCENARIO, DE_MOTIVO_SCARTO from l2.SC_ODS_UTENTE_SCENARIO order by 1"
     ).fetchall()
     wanted = [(c, r) for c, (_, r) in REJECTED.items()] + [(DUPLICATE, "SCENARIO_DUPLICATO")] * 2
+    if not eea_on:
+        wanted += [(code, "VEICOLO_SCONOSCIUTO") for code in EEA_ONLY]
     if rejected != sorted(wanted):
         errors.append(f"rejects differ: {set(rejected) ^ set(wanted)}")
-    if set(mart) != set(VALID) | set(UNCOVERED):
-        errors.append(f"scenarios differ: {set(mart) ^ (set(VALID) | set(UNCOVERED))}")
-    print("\n".join(errors) or f"OK: {len(VALID)} scenarios, {compared} values match to the cent")
+    if set(mart) != set(valid) | set(UNCOVERED):
+        errors.append(f"scenarios differ: {set(mart) ^ (set(valid) | set(UNCOVERED))}")
+    print("\n".join(errors) or f"OK: {len(valid)} scenarios, {compared} values match to the cent")
     return bool(errors)
 
 

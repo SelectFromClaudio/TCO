@@ -1,5 +1,3 @@
-{{ config(enabled=var('eea_attiva')) }}
-
 -- Solo veicoli a combustione (ibridi non plug-in inclusi). Elettrici e plug-in entrano con
 -- la fonte energia: un costo parziale sarebbe fuorviante. Il metano è escluso perché il
 -- prezzo è al kg e l'unità del consumo EEA va verificata.

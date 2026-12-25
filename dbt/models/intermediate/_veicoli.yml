@@ -1,0 +1,164 @@
+version: 2
+models:
+- name: WK_VEICOLO
+  description: "Catalogo dei veicoli che hanno superato i controlli: EEA se è accesa, altrimenti l'ultima edizione della guida CO2 del MIMIT. Le due fonti non si mescolano."
+  columns:
+  - name: CD_VEICOLO
+    description: "{{ doc('cd_veicolo') }}"
+  - name: DE_MARCA
+    description: "{{ doc('de_marca') }}"
+  - name: DE_MODELLO
+    description: "{{ doc('de_modello') }}"
+  - name: DE_ALIMENTAZIONE
+    description: "{{ doc('de_alimentazione') }}"
+  - name: CD_ALIMENTAZIONE
+    description: "{{ doc('cd_alimentazione') }}"
+  - name: CD_CARBURANTE
+    description: "{{ doc('cd_carburante') }}"
+  - name: NR_CILINDRATA_CM3
+    description: "{{ doc('nr_cilindrata_cm3') }}"
+  - name: NR_POTENZA_KW
+    description: "{{ doc('nr_potenza_kw') }}"
+  - name: NR_EMISSIONE_CO2_MINIMA_GKM
+    description: "{{ doc('nr_emissione_co2_minima_gkm') }}"
+  - name: NR_EMISSIONE_CO2_GKM
+    description: "{{ doc('nr_emissione_co2_gkm') }}"
+  - name: NR_CONSUMO_MINIMO_L100KM
+    description: "{{ doc('nr_consumo_minimo_l100km') }}"
+  - name: NR_CONSUMO_L100KM
+    description: "{{ doc('nr_consumo_l100km') }}"
+  - name: NR_CONSUMO_MINIMO_KWH100KM
+    description: "{{ doc('nr_consumo_minimo_kwh100km') }}"
+  - name: NR_CONSUMO_KWH100KM
+    description: "{{ doc('nr_consumo_kwh100km') }}"
+  - name: NR_AUTONOMIA_ELETTRICA_KM
+    description: "{{ doc('nr_autonomia_elettrica_km') }}"
+  - name: NR_IMMATRICOLAZIONE_N
+    description: "{{ doc('nr_immatricolazione_n') }}"
+  - name: CD_SORGENTE
+    description: "{{ doc('cd_sorgente') }}"
+  - name: TS_CARICAMENTO
+    description: "{{ doc('ts_caricamento') }}"
+- name: WK_VEICOLO_MIMIT
+  description: "Auto della guida CO2 del MIMIT, con l'esito dei controlli."
+  columns:
+  - name: CD_VEICOLO
+    description: "{{ doc('cd_veicolo') }}"
+  - name: DE_MARCA
+    description: "{{ doc('de_marca') }}"
+  - name: DE_MODELLO
+    description: "{{ doc('de_modello') }}"
+  - name: DE_ALIMENTAZIONE
+    description: "{{ doc('de_alimentazione') }}"
+  - name: CD_ALIMENTAZIONE
+    description: "{{ doc('cd_alimentazione') }}"
+  - name: CD_CARBURANTE
+    description: "{{ doc('cd_carburante') }}"
+  - name: NR_CILINDRATA_CM3
+    description: "{{ doc('nr_cilindrata_cm3') }}"
+  - name: NR_EMISSIONE_CO2_MINIMA_GKM
+    description: "{{ doc('nr_emissione_co2_minima_gkm') }}"
+  - name: NR_EMISSIONE_CO2_GKM
+    description: "{{ doc('nr_emissione_co2_gkm') }}"
+  - name: NR_CONSUMO_MINIMO_L100KM
+    description: "{{ doc('nr_consumo_minimo_l100km') }}"
+  - name: NR_CONSUMO_L100KM
+    description: "{{ doc('nr_consumo_l100km') }}"
+  - name: NR_CONSUMO_MINIMO_KWH100KM
+    description: "{{ doc('nr_consumo_minimo_kwh100km') }}"
+  - name: NR_CONSUMO_KWH100KM
+    description: "{{ doc('nr_consumo_kwh100km') }}"
+  - name: NR_ANNO_EDIZIONE
+    description: Edizione della guida.
+  - name: NR_PAGINA
+    description: Pagina del PDF.
+  - name: CD_SORGENTE
+    description: "{{ doc('cd_sorgente') }}"
+  - name: TS_CARICAMENTO
+    description: "{{ doc('ts_caricamento') }}"
+  - name: DE_MOTIVO_SCARTO
+    description: "Primo controllo non superato: ALIMENTAZIONE_NON_GESTITA, VALORE_MANCANTE, VALORE_FUORI_INTERVALLO, MINIMO_MAGGIORE_DEL_MASSIMO o CO2_INCOERENTE_CON_CONSUMO. Null se il veicolo è utilizzabile."
+- name: SC_RF_VEICOLO_MIMIT
+  description: "Quarantena delle auto della guida CO2 del MIMIT con valori mancanti o non affidabili."
+  columns:
+  - name: CD_VEICOLO
+    description: "{{ doc('cd_veicolo') }}"
+  - name: DE_MARCA
+    description: "{{ doc('de_marca') }}"
+  - name: DE_MODELLO
+    description: "{{ doc('de_modello') }}"
+  - name: DE_ALIMENTAZIONE
+    description: "{{ doc('de_alimentazione') }}"
+  - name: CD_ALIMENTAZIONE
+    description: "{{ doc('cd_alimentazione') }}"
+  - name: CD_CARBURANTE
+    description: "{{ doc('cd_carburante') }}"
+  - name: NR_CILINDRATA_CM3
+    description: "{{ doc('nr_cilindrata_cm3') }}"
+  - name: NR_EMISSIONE_CO2_MINIMA_GKM
+    description: "{{ doc('nr_emissione_co2_minima_gkm') }}"
+  - name: NR_EMISSIONE_CO2_GKM
+    description: "{{ doc('nr_emissione_co2_gkm') }}"
+  - name: NR_CONSUMO_MINIMO_L100KM
+    description: "{{ doc('nr_consumo_minimo_l100km') }}"
+  - name: NR_CONSUMO_L100KM
+    description: "{{ doc('nr_consumo_l100km') }}"
+  - name: NR_CONSUMO_MINIMO_KWH100KM
+    description: "{{ doc('nr_consumo_minimo_kwh100km') }}"
+  - name: NR_CONSUMO_KWH100KM
+    description: "{{ doc('nr_consumo_kwh100km') }}"
+  - name: NR_ANNO_EDIZIONE
+    description: Edizione della guida.
+  - name: NR_PAGINA
+    description: Pagina del PDF.
+  - name: CD_SORGENTE
+    description: "{{ doc('cd_sorgente') }}"
+  - name: TS_CARICAMENTO
+    description: "{{ doc('ts_caricamento') }}"
+  - name: DE_MOTIVO_SCARTO
+    description: "Primo controllo non superato: ALIMENTAZIONE_NON_GESTITA, VALORE_MANCANTE, VALORE_FUORI_INTERVALLO, MINIMO_MAGGIORE_DEL_MASSIMO o CO2_INCOERENTE_CON_CONSUMO."
+    data_tests:
+    - not_null
+- name: SC_ODS_EEA_VEICOLO
+  description: Quarantena delle configurazioni di veicoli scartate.
+  config:
+    enabled: '{{ var(''eea_attiva'') }}'
+  columns:
+  - name: CD_HASH_RECORD
+    description: "{{ doc('cd_hash_record') }}"
+  - name: CD_VEICOLO
+    description: "{{ doc('cd_veicolo') }}"
+  - name: DE_MARCA
+    description: "{{ doc('de_marca') }}"
+  - name: DE_MODELLO
+    description: "{{ doc('de_modello') }}"
+  - name: DE_ALIMENTAZIONE
+    description: "{{ doc('de_alimentazione') }}"
+  - name: CD_MODALITA_ALIMENTAZIONE
+    description: "{{ doc('cd_modalita_alimentazione') }}"
+  - name: NR_CILINDRATA_CM3
+    description: "{{ doc('nr_cilindrata_cm3') }}"
+  - name: NR_POTENZA_KW
+    description: "{{ doc('nr_potenza_kw') }}"
+  - name: NR_EMISSIONE_CO2_GKM
+    description: "{{ doc('nr_emissione_co2_gkm') }}"
+  - name: NR_CONSUMO_L100KM
+    description: "{{ doc('nr_consumo_l100km') }}"
+  - name: NR_CONSUMO_KWH100KM
+    description: "{{ doc('nr_consumo_kwh100km') }}"
+  - name: NR_AUTONOMIA_ELETTRICA_KM
+    description: "{{ doc('nr_autonomia_elettrica_km') }}"
+  - name: NR_IMMATRICOLAZIONE_N
+    description: "{{ doc('nr_immatricolazione_n') }}"
+  - name: CD_TABELLA_ORIGINE
+    description: "{{ doc('cd_tabella_origine') }}"
+  - name: CD_PAESE
+    description: "{{ doc('cd_paese') }}"
+  - name: CD_SORGENTE
+    description: "{{ doc('cd_sorgente') }}"
+  - name: CD_RUN
+    description: "{{ doc('cd_run') }}"
+  - name: TS_CARICAMENTO
+    description: "{{ doc('ts_caricamento') }}"
+  - name: DE_MOTIVO_SCARTO
+    description: 'Motivo dello scarto, unico per tutti i controlli: ATTRIBUTI_MANCANTI_O_FUORI_INTERVALLO.'
