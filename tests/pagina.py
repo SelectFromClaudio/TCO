@@ -95,6 +95,16 @@ def sections(page: Page, name: str) -> None:
     fuel = page.locator("#totem button").nth(1)
     fuel.click()
     check(f"{name}: region and fuel", page.input_value("#regione") == chosen)
+    pressed = page.locator("#regioni [aria-pressed=true]")
+    check(f"{name}: tile chosen on the map", pressed.get_attribute("data-regione") == chosen)
+    # The band with the prices must leave room for the charts in the first screen.
+    top = page.evaluate("document.querySelector('.grafici').getBoundingClientRect().top + scrollY")
+    height = page.evaluate("innerHeight")
+    check(
+        f"{name}: charts in the first screen",
+        top < height * (0.75 if name.startswith("desktop") else 1),
+        f"{top:.0f} of {height} px",
+    )
     page.click('nav a[href="#calcolatore"]')
     page.wait_for_selector("#modulo:not([hidden])")
     empty = page.locator("#esiti [data-totale]").count() == 0

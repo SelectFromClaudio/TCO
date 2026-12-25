@@ -11,6 +11,7 @@
 - **Nessun dato inviato.** Librerie e carattere sono serviti dal nostro sito, a versione fissa e con hash verificato. Una Content Security Policy vieta di contattare altri siti, anche al processo di DuckDB. Un test lo verifica.
 - **Query pronte, senza console SQL.** Chi visita sceglie una domanda e può leggerne l'SQL, non scriverne altro. Quello spazio è per il futuro bot AI.
 - **Senza framework e senza Node.js:** HTML, CSS e JavaScript, grafici in SVG. La pagina si costruisce con lo stesso ambiente Python del progetto.
+- **Aspetto (rivisto il 25 dicembre 2026).** Una fascia bassa con il titolo apre ogni sezione e un solo elemento per pagina risalta. Le regioni sono una mappa a riquadri disegnata a mano: ogni regione ha lo stesso spazio e non serve una fonte geografica in più. I nomi per esteso e i valori esatti restano nella tabella sotto i grafici.
 
 **Aggiornamento quotidiano.** `.github/workflows/pagina.yml` riprende lo storico **dalla pagina pubblicata**, aggiunge il giorno nuovo e ripubblica. Un giorno ripetuto sostituisce il precedente. Il trimestre chiuso si carica dall'archivio appena esce. Se lo storico non si legge, ha colonne diverse o è più recente dei dati nuovi, il job si ferma e la pagina online resta quella di prima.
 

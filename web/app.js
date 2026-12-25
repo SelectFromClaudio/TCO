@@ -51,12 +51,15 @@ async function scegliLingua(lingua) {
 }
 
 function informazioni() {
-  const nodi = stato.testi.informazioni.map((blocco) => {
-    if (blocco.titolo) return el(blocco.livello ?? "h2", {}, blocco.titolo);
-    if (blocco.elenco) return el("ul", {}, blocco.elenco.map((voce) => el("li", {}, collega(voce))));
-    return el("p", {}, collega(blocco.testo));
-  });
-  document.getElementById("testo-informazioni").replaceChildren(...nodi);
+  // Every title opens a row: the title on one side, its text on the other.
+  const righe = [];
+  for (const blocco of stato.testi.informazioni) {
+    if (blocco.titolo) righe.push(el("div", { class: "riga" }, el("h2", {}, blocco.titolo), el("div", {})));
+    else righe.at(-1).lastChild.append(
+      blocco.elenco ? el("ul", {}, blocco.elenco.map((voce) => el("li", {}, collega(voce)))) : el("p", {}, collega(blocco.testo)),
+    );
+  }
+  document.getElementById("testo-informazioni").replaceChildren(...righe);
 }
 
 /** Turns [text](https://...) of our own text files into links. */
