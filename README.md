@@ -18,7 +18,7 @@ Quanto costa davvero un'auto aziendale, per l'azienda e per chi la usa? Questo p
 | Veicoli EEA | Codice pronto, provato su un campione sintetico. **Nessun dato reale** ([ADR-004](docs/decisions/ADR-004-eea-offline.md)) |
 | Pagina web | Prezzi, calcolatore e query nel browser, aggiornata ogni giorno ([ADR-013](docs/decisions/ADR-013-pagina-web-pubblica.md)) |
 | Job giornaliero su AWS | Lambda programmata, dati su S3, rilascio da GitHub senza chiavi ([ADR-014](docs/decisions/ADR-014-job-giornaliero-su-lambda.md)) |
-| Chat sui dati | Codice e test pronti, **non ancora attiva**; nelle prove 86% di risposte corrette ([ADR-015](docs/decisions/ADR-015-chat-della-pagina.md)) |
+| Chat sui dati | Attiva nella pagina; nelle prove 86% di risposte corrette ([ADR-015](docs/decisions/ADR-015-chat-della-pagina.md)) |
 | TCO per scenario | Costo annuo per azienda e dipendente, anno 2026, auto a canone |
 
 ## Architettura
@@ -34,7 +34,7 @@ flowchart LR
     S[Seed RF_<br/>norme, costi ACI, auto] --> L2
     L2 --> L3[L3 mart]
     L3 --> W[Pagina web<br/>GitHub Pages]
-    L3 -. "da attivare" .-> AI[Chat<br/>domande libere]
+    L3 --> AI[Chat<br/>domande libere]
 ```
 
 L1, L2 e L3 vivono in DuckDB e sono costruiti da dbt. I nomi seguono [standard_naming.md](standard_naming.md).
@@ -58,7 +58,7 @@ flowchart TB
         SC[Scheduler<br/>ogni giorno alle 10:15] --> LA[Lambda<br/>tco-ingest e dbt]
         LA --> RAW[(S3 raw/<br/>file originali)]
         LA --> RIS[(S3 pagina/<br/>risultati)]
-        RIS -.-> CH[Chat, da attivare<br/>API, Lambda e modello AI]
+        RIS --> CH[Chat<br/>API, Lambda e modello AI]
     end
     subgraph GH[GitHub: codice, test e pubblicazione]
         R[Repository] -->|a ogni PR| CI[CI<br/>test]
@@ -337,5 +337,4 @@ Fonti e licenze: [docs/sources.md](docs/sources.md).
 2. Anno 2027 per `MT_TCO_SCENARIO`: costi ACI e regole fiscali, dopo la pubblicazione della legge di bilancio.
 3. Energia elettrica: dataset ARERA; ricarica pubblica come input finché i dati PUN non sono scaricabili.
 4. Bollo auto per regione.
-5. Attivare la chat sui dati.
 6. v2: immatricolazioni ACEA e UNRAE, dopo verifica delle licenze.

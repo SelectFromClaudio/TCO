@@ -7,7 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "infra/chat"))
 from chat import sql as guarded  # noqa: E402
-from chat.agent import Model, ask, language, unknown_numbers  # noqa: E402
+from chat.agent import Model, _plain_text, ask, language, unknown_numbers  # noqa: E402
 from chat.places import missing, provinces  # noqa: E402
 from chat.sql import MAX_ROWS, QueryError, Result, open_database, run  # noqa: E402
 
@@ -173,3 +173,8 @@ def test_provinces():
 def test_no_call_starts_without_time(database):
     answer = ask(FakeModel(), MODEL, "", database, "Quanto?", deadline=time.monotonic() + 5)
     assert answer.calls == 0 and answer.text is None and answer.cost == 0
+
+
+def test_markdown_is_dropped_with_its_tables():
+    assert _plain_text("**Costa** 2 euro.\n\n| PREZZO |\n|---:|\n| 2 |") == "Costa 2 euro."
+    assert _plain_text("# Titolo\nA | B") == "Titolo\nA | B"

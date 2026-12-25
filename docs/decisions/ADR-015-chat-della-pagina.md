@@ -32,6 +32,8 @@ risposta ← testo, tabella, SQL, data dei prezzi
 - *Archivio di ricerca (RAG)*: la descrizione di tutte le tabelle entra già nella richiesta.
 - *Immagine container per la funzione*: la zip basta e non serve un altro archivio di immagini.
 
+**Prova reale (25 dicembre 2026).** 20 domande su AWS: circa 0,45 centesimi di dollaro l'una e 0,4-4,7 secondi di calcolo, fino a 9 di attesa quando più richieste avviano insieme funzioni nuove. Con sei domande nello stesso istante e poco margine, tre sono state fermate e il tetto del giorno non è stato superato.
+
 **Conseguenze.**
 - Il modello può capire male la domanda pur calcolando bene: tabella e SQL sono sempre visibili, con un avviso.
 - Chiunque può esaurire la quota del giorno: la chat si ferma, le query pronte no.

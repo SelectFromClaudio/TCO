@@ -222,7 +222,11 @@ def last_day(database: duckdb.DuckDBPyConnection) -> date:
 
 
 def _plain_text(text: str) -> str:
-    """The page shows plain text: drop the Markdown that some models add anyway."""
+    """The page shows plain text: drop the Markdown that some models add anyway.
+
+    Tables go away whole: the page already shows the rows of the result.
+    """
+    text = re.sub(r"^[ \t]*\|.*(?:\n|$)", "", text, flags=re.MULTILINE)
     return re.sub(r"\*\*|__|`|^#+ ", "", text, flags=re.MULTILINE).strip()
 
 
