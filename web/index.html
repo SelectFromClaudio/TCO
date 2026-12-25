@@ -75,13 +75,13 @@
     <div id="banco" hidden>
       <div class="pronte" id="pronte"></div>
       <p class="fonte" data-t="query.locali"></p>
-      <label for="sql" data-t="query.editor"></label>
-      <textarea id="sql" rows="10" spellcheck="false" autocapitalize="off"></textarea>
-      <div class="azioni">
-        <button class="primario" id="esegui" type="button" data-t="query.esegui"></button>
-        <span id="esito" role="status"></span>
-      </div>
+      <h2 id="query-titolo"></h2>
+      <p id="esito" role="status"></p>
       <div class="scorri" id="risultato" tabindex="0" hidden></div>
+      <details>
+        <summary data-t="query.sql"></summary>
+        <pre class="scorri" id="sql" tabindex="0"></pre>
+      </details>
       <details>
         <summary data-t="query.tabelle"></summary>
         <div class="scorri" id="tabelle"></div>

@@ -1,4 +1,4 @@
-// Free queries on the published database.
+// Ready-made queries of the guide on the published database.
 import { el, numero, stato, t } from "./app.js";
 
 const MASSIMO = 500;
@@ -15,6 +15,7 @@ export async function avvia(banca) {
     order by schema_name != 'l3', nome`);
   const nodo = (id) => document.getElementById(id);
   let ultimo;
+  let scelta = guida.find((voce) => voce.id === "prezzi-1") ?? guida[0];
 
   function tabella(colonne, righe) {
     const numerica = colonne.map((_, i) => righe.some((r) => typeof r[i] === "number"));
@@ -42,41 +43,44 @@ export async function avvia(banca) {
     }
   }
 
-  async function lancia() {
-    const pulsante = nodo("esegui");
-    pulsante.disabled = true;
+  async function lancia(voce) {
+    const mio = (scelta = voce);
+    segna();
     const inizio = performance.now();
+    let nuovo, nodi = [];
     try {
-      const { colonne, righe } = await esegui(nodo("sql").value);
-      ultimo = { righe: righe.length, ms: performance.now() - inizio };
-      nodo("risultato").replaceChildren(tabella(colonne.map((c) => c.nome), righe.slice(0, MASSIMO)));
-      nodo("risultato").hidden = false;
+      const { colonne, righe } = await esegui(voce.sql);
+      nuovo = { righe: righe.length, ms: performance.now() - inizio };
+      nodi = [tabella(colonne.map((c) => c.nome), righe.slice(0, MASSIMO))];
     } catch (errore) {
-      ultimo = { errore: String(errore.message ?? errore) };
-      nodo("risultato").hidden = true;
+      nuovo = { errore: String(errore.message ?? errore) };
     }
+    if (mio !== scelta) return; // another query was chosen meanwhile
+    ultimo = nuovo;
+    nodo("risultato").replaceChildren(...nodi);
+    nodo("risultato").hidden = !nodi.length;
     racconta();
-    pulsante.disabled = false;
+  }
+
+  function segna() {
+    nodo("query-titolo").textContent = t(`guida.${scelta.id}`);
+    nodo("sql").textContent = scelta.sql;
+    for (const pulsante of nodo("pronte").children) pulsante.setAttribute("aria-pressed", String(pulsante.dataset.id === scelta.id));
   }
 
   function traduci() {
     nodo("pronte").replaceChildren(
       ...guida.map((voce) =>
-        el("button", { type: "button", "data-id": voce.id, onclick: () => { nodo("sql").value = voce.sql; lancia(); } }, t(`guida.${voce.id}`)),
+        el("button", { type: "button", "data-id": voce.id, onclick: () => lancia(voce) }, t(`guida.${voce.id}`)),
       ),
     );
     nodo("tabelle").replaceChildren(tabella([t("query.tabella"), t("query.contenuto")], catalogo.righe));
+    segna();
     racconta();
   }
 
-  nodo("esegui").addEventListener("click", lancia);
-  nodo("sql").addEventListener("keydown", (evento) => {
-    if (evento.key === "Enter" && (evento.ctrlKey || evento.metaKey)) lancia();
-  });
   traduci();
-  const prima = guida.find((voce) => voce.id === "prezzi-1") ?? guida[0];
-  nodo("sql").value = prima.sql;
   nodo("banco").hidden = false;
-  await lancia();
+  await lancia(scelta);
   return { traduci };
 }

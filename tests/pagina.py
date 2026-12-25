@@ -114,9 +114,14 @@ def sections(page: Page, name: str) -> None:
     page.wait_for_selector("#motivo")
     page.click('nav a[href="#query"]')
     page.wait_for_selector("#risultato table")
-    page.fill("#sql", "select * from read_csv('https://example.com/x.csv')")
-    page.click("#esegui")
-    page.wait_for_selector("#esito.errore")
+    ready = page.locator("#pronte button")
+    for i in range(ready.count()):
+        page.evaluate("() => document.getElementById('esito').textContent = ''")
+        ready.nth(i).click()
+        page.wait_for_function("() => document.getElementById('esito').textContent !== ''")
+        failed = page.locator("#esito.errore").count()
+        check(f"{name}: query {i + 1}", not failed and page.locator("#risultato td").count() > 0)
+    check(f"{name}: no SQL editor", page.locator("#query textarea, #query input").count() == 0)
     page.click('nav a[href="#informazioni"]')
     for section in ("prezzi", "calcolatore", "query", "informazioni"):
         page.click(f'nav a[href="#{section}"]')

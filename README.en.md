@@ -4,7 +4,7 @@
 
 What does a company car really cost, for the company and for its driver? This project builds the answer **on public data only**, with a modern ELT pipeline: Python, DuckDB, dbt, Airflow.
 
-**[Open the web page](https://selectfromclaudio.github.io/TCO/)**: today's prices, a cost calculator and free SQL queries, nothing to install.
+**[Open the web page](https://selectfromclaudio.github.io/TCO/)**: today's prices, a cost calculator and ready-made queries, nothing to install.
 
 [![Fuel prices by region on the web page](docs/immagini/pagina.png)](https://selectfromclaudio.github.io/TCO/)
 

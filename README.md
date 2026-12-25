@@ -4,7 +4,7 @@
 
 Quanto costa davvero un'auto aziendale, per l'azienda e per chi la usa? Questo progetto costruisce la risposta **solo su dati pubblici**, con una pipeline ELT moderna: Python, DuckDB, dbt, Airflow.
 
-**[Apri la pagina web](https://selectfromclaudio.github.io/TCO/)**: prezzi di oggi, calcolatore e query libere, senza installare nulla.
+**[Apri la pagina web](https://selectfromclaudio.github.io/TCO/)**: prezzi di oggi, calcolatore e query pronte, senza installare nulla.
 
 [![Prezzi dei carburanti per regione nella pagina web](docs/immagini/pagina.png)](https://selectfromclaudio.github.io/TCO/)
 
