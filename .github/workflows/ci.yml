@@ -31,6 +31,8 @@ jobs:
         run: uv run python tests/confronto_tco.py
       - name: Descrizioni nel database e query della guida
         run: uv run python tests/documentazione_database.py "$TCO_DUCKDB"
+      - name: Copia per l'interfaccia web
+        run: ./scripts/vista.sh -c "select count(*) from l3.MT_TCO_SCENARIO"
       - name: Lint SQL
         env:
           TCO_SCENARI_ATTIVI: "true"

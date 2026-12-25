@@ -6,7 +6,15 @@ Il database è un file DuckDB: niente server, utente o password. Si crea con i c
 duckdb -readonly data/tco.duckdb
 ```
 
-Con DBeaver o DataGrip la stringa è `jdbc:duckdb:/percorso/TCO/data/tco.duckdb`. Chiudi la connessione prima di rilanciare `scripts/build.sh`: blocca il file.
+Per esplorare i dati nel browser, su qualsiasi sistema:
+
+```bash
+./scripts/vista.sh
+```
+
+Lo script copia il database in `data/vista.duckdb` e apre la copia nell'interfaccia di DuckDB, che richiede internet. Per chiudere scrivi `.quit` nel Terminale. Per vedere i dati nuovi chiudi e rilancia lo script: la copia si rifà da zero, quindi non salvarci nulla.
+
+Con DBeaver o DataGrip la stringa è `jdbc:duckdb:/percorso/TCO/data/tco.duckdb`, ma il driver 2.0.1 non supporta i Mac Intel: lì usa `vista.sh`. Chiudi ogni connessione a `tco.duckdb` prima di una build: blocca il file. La copia aperta da `vista.sh` invece non dà problemi.
 
 ## Da dove partire
 
