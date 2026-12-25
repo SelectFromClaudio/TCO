@@ -1,6 +1,6 @@
 # ADR-013: pagina web pubblica con DuckDB nel browser
 
-**Stato:** accettata il 25 dicembre 2026. Dove si calcolano i dati è cambiato con [ADR-014](ADR-014-job-giornaliero-su-lambda.md): il percorso descritto in «Aggiornamento quotidiano» resta come riserva.
+**Stato:** accettata il 25 dicembre 2026. Dove si calcolano i dati è cambiato con [ADR-014](ADR-014-job-giornaliero-su-lambda.md): il percorso descritto in «Aggiornamento quotidiano» resta come riserva. Con [ADR-015](ADR-015-chat-della-pagina.md) la pagina può contattare anche l'indirizzo della chat.
 
 **Contesto.** I risultati si vedevano solo installando il progetto. Serve una pagina pubblica, a costo zero, con i prezzi, un calcolatore del TCO e le query della guida.
 
@@ -9,7 +9,7 @@
 - **Nessuna copia delle regole.** `scripts/esporta_pagina.py` compila con dbt i modelli degli scenari e la pagina esegue quell'SQL sui valori del modulo. A ogni CI i risultati si confrontano con dbt, al centesimo.
 - **Elenco esplicito delle tabelle pubblicate** (`PUBLIC` nello script). Gli scenari non ci sono e il job pubblico non li carica. I prezzi scartati escono senza l'impianto.
 - **Nessun dato inviato.** Librerie e carattere sono serviti dal nostro sito, a versione fissa e con hash verificato. Una Content Security Policy vieta di contattare altri siti, anche al processo di DuckDB. Un test lo verifica.
-- **Query pronte, senza console SQL.** Chi visita sceglie una domanda e può leggerne l'SQL, non scriverne altro. Quello spazio è per il futuro bot AI.
+- **Query pronte, senza console SQL.** Chi visita sceglie una domanda e può leggerne l'SQL, non scriverne altro. Per le domande libere c'è la chat (ADR-015).
 - **Senza framework e senza Node.js:** HTML, CSS e JavaScript, grafici in SVG. La pagina si costruisce con lo stesso ambiente Python del progetto.
 
 **Aggiornamento quotidiano.** `.github/workflows/pagina.yml` riprende lo storico **dalla pagina pubblicata**, aggiunge il giorno nuovo e ripubblica. Un giorno ripetuto sostituisce il precedente. Il trimestre chiuso si carica dall'archivio appena esce. Se lo storico non si legge, ha colonne diverse o è più recente dei dati nuovi, il job si ferma e la pagina online resta quella di prima.

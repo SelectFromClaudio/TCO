@@ -1,5 +1,7 @@
 import json
 import re
+import sys
+from pathlib import Path
 
 import aggiorna_pagina
 import duckdb
@@ -7,6 +9,9 @@ import esporta_pagina as page
 import pytest
 
 from tco.http import SourceUnavailableError
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "infra/chat"))
+from chat.agent import REASONS  # noqa: E402
 
 TEXTS = {
     language: json.loads((page.ROOT / f"web/testi/{language}.json").read_text(encoding="utf-8"))
@@ -141,6 +146,10 @@ def test_texts_cover_guide_queries_fuels_and_reasons():
         sql = (page.ROOT / f"dbt/models/{model}.sql").read_text("utf-8")
         reasons = re.findall(r"then\s+'([A-Z_]+)'", sql)
         used |= {f"motivo.{r}" for r in reasons if r not in ("UTENTE", "TABELLA")}
+    for source in ("limits", "handler"):
+        code = (page.ROOT / f"infra/chat/chat/{source}.py").read_text("utf-8")
+        used |= {f"chat.errore.{r}" for r in re.findall(r'LimitError\("([A-Z_]+)"\)', code)}
+    used |= {f"rifiuto.{reason}" for reason in REASONS}
     script = "".join(path.read_text("utf-8") for path in (page.ROOT / "web").glob("*.js"))
     html = (page.ROOT / "web/index.html").read_text("utf-8")
     used |= set(re.findall(r'\bt\("([\w.]+)"', script)) | set(
@@ -148,3 +157,14 @@ def test_texts_cover_guide_queries_fuels_and_reasons():
     )
     assert len(used) > 60
     assert used <= TEXTS["it"].keys(), used - TEXTS["it"].keys()
+
+
+def test_chat_address_opens_the_page_only_to_it(tmp_path):
+    html = tmp_path / "index.html"
+    html.write_text((page.ROOT / "web/index.html").read_text("utf-8"), "utf-8")
+    page.connect_chat(html, "https://abc123.execute-api.eu-north-1.amazonaws.com/chiedi")
+    text = html.read_text("utf-8")
+    assert "connect-src 'self' blob: https://abc123.execute-api.eu-north-1.amazonaws.com;" in text
+    for wrong in ("http://example.com/x", 'https://a.it/x"><script>', "https://a.it; img-src *"):
+        with pytest.raises(RuntimeError, match="TCO_CHAT"):
+            page.connect_chat(html, wrong)

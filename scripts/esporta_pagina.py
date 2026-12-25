@@ -270,6 +270,22 @@ def export_data(source: Path, data: Path, history: Path | None, quarters: list[s
     database.unlink()
 
 
+def connect_chat(page: Path, address: str) -> None:
+    """Write the address of the chat in the page, and allow the browser to contact only that."""
+    match = re.fullmatch(r"(https://[a-z0-9.-]+|http://127\.0\.0\.1:\d+)/[a-z]+", address)
+    if not match:
+        raise RuntimeError("TCO_CHAT is not the address of the chat")
+    text = page.read_text(encoding="utf-8")
+    for old, new in (
+        ('<meta name="chat" content="">', f'<meta name="chat" content="{address}">'),
+        ("connect-src 'self' blob:;", f"connect-src 'self' blob: {match[1]};"),
+    ):
+        if text.count(old) != 1:
+            raise RuntimeError(f"index.html must contain once: {old}")
+        text = text.replace(old, new)
+    page.write_text(text, encoding="utf-8")
+
+
 def assemble(output: Path, write_data: Callable[[Path], None]) -> None:
     """Page, libraries and data. A failure leaves the previous folder in place."""
     partial = output.with_name(f"{output.name}.part")
@@ -277,6 +293,8 @@ def assemble(output: Path, write_data: Callable[[Path], None]) -> None:
     shutil.copytree(ROOT / "web", partial)
     write_data(partial / "dati")
     install(partial / "lib")
+    if address := os.environ.get("TCO_CHAT"):  # without it the page has no chat
+        connect_chat(partial / "index.html", address)
     shutil.rmtree(output, ignore_errors=True)
     partial.rename(output)
 

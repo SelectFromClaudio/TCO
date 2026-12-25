@@ -1,6 +1,7 @@
 """Dialogue with the model: it may only query the database or refuse with a known reason."""
 
 import re
+import time
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -24,6 +25,8 @@ MAX_CALLS = 6  # to the model, for one question
 MAX_QUERIES = 3  # with some data
 MAX_TOKENS = 1500  # of one answer of the model
 ROWS_FOR_MODEL = 40
+TEXT_FOR_MODEL = 6000  # characters of one result: they are paid at every later call
+SECONDS_FOR_CALL = 13  # below this time left, no new call starts
 # Work tables repeat the marts; technical columns do not help to answer.
 HIDDEN_TABLES = "WK_"
 HIDDEN_COLUMNS = {"TS_CARICAMENTO", "CD_RUN"}
@@ -69,6 +72,10 @@ class Model:
     input_price: float  # USD per million tokens
     output_price: float
     cached_price: float | None = None  # None: the model has no prompt cache
+
+    def highest_cost(self) -> float:
+        """More than any question can cost: booked before the first call."""
+        return MAX_CALLS * (20_000 * self.input_price * 1.25 + MAX_TOKENS * self.output_price) / 1e6
 
     def cost(self, usage: dict) -> float:
         cached = usage.get("cacheReadInputTokens", 0)
@@ -225,11 +232,10 @@ def _for_model(result: Result) -> str:
         lines.append(" | ".join("" if value is None else str(value) for value in row))
     if len(result.rows) > ROWS_FOR_MODEL or result.truncated:
         lines.append(f"(altre righe non mostrate; limite {MAX_ROWS})")
-    return (
-        "Nessun dato. Togli i filtri più stretti e guarda i valori presenti."
-        if result.empty
-        else "\n".join(lines)
-    )
+    if result.empty:
+        return "Nessun dato. Togli i filtri più stretti e guarda i valori presenti."
+    text = "\n".join(lines)
+    return text if len(text) <= TEXT_FOR_MODEL else text[:TEXT_FOR_MODEL] + "\n(tagliato)"
 
 
 def _with_history(question: str, history: list[dict]) -> str:
@@ -244,9 +250,19 @@ def _with_history(question: str, history: list[dict]) -> str:
 
 
 def ask(
-    client, model: Model, system: str, database, question: str, history=(), page="it"
+    client,
+    model: Model,
+    system: str,
+    database,
+    question: str,
+    history=(),
+    page: str = "it",
+    deadline: float = float("inf"),
 ) -> Answer:
-    """Answer one question. Numbers in the text always come from a query that was executed."""
+    """Answer one question. Numbers in the text always come from a query that was executed.
+
+    The deadline is a time.monotonic() value.
+    """
     answer = Answer()
     results: list[tuple[str, Result]] = []
     # Some models follow the language of the instructions unless they are told otherwise.
@@ -271,6 +287,9 @@ def ask(
     searched = False
     queries = 0
     while answer.calls < MAX_CALLS:
+        if time.monotonic() > deadline - SECONDS_FOR_CALL:
+            answer.errors.append("no time left")
+            break
         try:
             response = client.converse(
                 modelId=model.id,

@@ -33,6 +33,8 @@ jobs:
       # Senza questi due secrets il job calcola tutto qui, come prima di ADR-014.
       AWS_RUOLO: ${{ inputs.origine != 'github' && secrets.AWS_RUOLO || '' }}
       TCO_BUCKET: ${{ secrets.TCO_BUCKET }}
+      # Indirizzo della chat; senza questa variabile la pagina non ha la chat.
+      TCO_CHAT: ${{ inputs.origine != 'github' && vars.TCO_CHAT || '' }}
     environment:
       name: github-pages
       url: ${{ steps.pubblica.outputs.page_url }}
@@ -52,6 +54,9 @@ jobs:
       - name: Codice aggiornato su Lambda
         if: env.AWS_RUOLO != ''
         run: ./scripts/rilascia_lambda.sh "$GITHUB_SHA"
+      - name: Chat aggiornata
+        if: env.AWS_RUOLO != '' && env.TCO_CHAT != ''
+        run: ./scripts/rilascia_chat.sh
       - name: Dati da AWS e pagina
         if: env.AWS_RUOLO != ''
         env:

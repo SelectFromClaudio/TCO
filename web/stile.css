@@ -83,7 +83,7 @@ thead th{position:sticky;top:0;background:var(--fondo-2);white-space:nowrap}
 .attesa{padding:28px 0;font-weight:600}
 .attesa progress{display:block;width:min(420px,100%);height:10px;margin-top:10px;accent-color:var(--serie)}
 .errore{color:var(--errore);font-weight:600}
-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 48px;align-items:start}
+#modulo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 48px;align-items:start}
 fieldset{border:0;padding:0;margin:0 0 28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 16px}
 .calc-auto{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
 legend{font-size:22px;font-weight:700;padding:0;margin-bottom:10px}
@@ -124,11 +124,20 @@ legend{font-size:22px;font-weight:700;padding:0;margin-bottom:10px}
 .pronte button:hover{border-color:var(--azione)}
 pre{margin:0;padding:12px 14px;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace}
 .pronte button[aria-pressed=true]{background:var(--azione);color:var(--su-azione);border-color:var(--azione)}
+#chat{margin-bottom:12px}
+#chat .riga{display:flex;gap:8px;margin:6px 0 12px}
+.invia{background:var(--azione);color:var(--su-azione);border:0;border-radius:8px;padding:0 20px;font-weight:600;min-height:44px}
+#chat button:disabled{opacity:.55;cursor:default}
+#chat article{border-top:1px solid var(--riga);padding:18px 0 4px}
+#chat h3{margin-bottom:6px;overflow-wrap:anywhere}
+#chat .risposta{font-size:19px;line-height:1.45;max-width:70ch;white-space:pre-line;overflow-wrap:anywhere}
+#chat article .scorri{margin-bottom:8px;max-height:340px}
+#chat>h2{margin-top:28px}
 #esito{white-space:pre-wrap;overflow-wrap:anywhere}
 #risultato{margin-bottom:12px}
 .testo>*{max-width:70ch;margin-inline:max(0px,calc((100% - 1240px)/2)) auto}
 .testo h2{margin-top:32px}
 .testo li{margin-bottom:6px}
 footer{border-top:1px solid var(--riga);color:var(--testo-2);font-size:15px}
-@media(max-width:900px){.cartello,.grafici,form{grid-template-columns:minmax(0,1fr)}#esiti{position:static}.scheda{position:static;width:auto!important;max-height:none;box-shadow:none}}
+@media(max-width:900px){.cartello,.grafici,#modulo{grid-template-columns:minmax(0,1fr)}#esiti{position:static}.scheda{position:static;width:auto!important;max-height:none;box-shadow:none}}
 @media(max-width:520px){body{font-size:16px}nav{order:3;flex-basis:100%;gap:0 16px;font-size:15px}.marchio{flex:1}fieldset,.calc-auto,.totali{grid-template-columns:minmax(0,1fr)}th,td{padding:6px 8px}}

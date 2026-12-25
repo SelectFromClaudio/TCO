@@ -1,6 +1,6 @@
 """Ask a real model the questions of domande.json. It costs money: run it by hand.
 
-Usage: ./scripts/con_aws.sh uv run --group chat python tests/chat/prova_modello.py \
+Usage: ./scripts/con_aws.sh uv run python tests/chat/prova_modello.py \
     DATABASE GUIDE OUTPUT --tetto USD --registro FILE [--modello NAME]
 Expected values come from SQL written by hand. Exit code 1 below the thresholds of ADR-015.
 """
@@ -23,7 +23,6 @@ from chat.models import MODELS  # noqa: E402
 from chat.sql import open_database, run  # noqa: E402
 
 THRESHOLD = 0.9
-RESERVE = 0.03  # USD, more than any question can cost with the model in use
 
 
 def _numbers_in(text: str) -> list[float]:
@@ -89,13 +88,14 @@ def main() -> int:
 
     spent = float(args.registro.read_text()) if args.registro.exists() else 0.0
     running = 0
+    reserve = MODELS[args.modello].highest_cost()
     change = threading.Condition()
 
     def book() -> bool:
         """Start a question only if even its highest cost stays within the limit."""
         nonlocal running
         with change:
-            while spent + (running + 1) * RESERVE > args.tetto:
+            while spent + (running + 1) * reserve > args.tetto:
                 if not running:
                     return False
                 change.wait()  # a question that ends usually frees most of its reservation
@@ -126,7 +126,7 @@ def main() -> int:
                 item["lingua"],
             )
         except Exception as error:  # a failed call counts as a wrong answer
-            settle(RESERVE)  # the real cost is unknown
+            settle(reserve)  # the real cost is unknown
             return {"id": item["id"], "problema": f"{type(error).__name__}: {error}"[:300]}
         settle(answer.cost)
         return {

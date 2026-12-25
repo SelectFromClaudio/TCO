@@ -58,6 +58,11 @@ data "aws_iam_policy_document" "github" {
     resources = [aws_lambda_function.giornaliera.arn]
   }
   statement {
+    sid       = "AggiornaLaChat"
+    actions   = ["lambda:GetFunctionConfiguration", "lambda:UpdateFunctionCode"]
+    resources = [aws_lambda_function.chat.arn]
+  }
+  statement {
     sid       = "AccessoAlleImmagini"
     actions   = ["ecr:GetAuthorizationToken"]
     resources = ["*"] # l'azione non accetta una risorsa specifica

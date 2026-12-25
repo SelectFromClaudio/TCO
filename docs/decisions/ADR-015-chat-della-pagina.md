@@ -1,0 +1,35 @@
+# ADR-015: chat della pagina
+
+**Stato:** accettata il 25 dicembre 2026; il modello da usare è ancora da decidere. Modifica [ADR-013](ADR-013-pagina-web-pubblica.md): la pagina può contattare un solo altro indirizzo, quello della chat.
+
+**Contesto.** Le query pronte rispondono solo a domande previste. Serve una casella per domande libere, in italiano e in inglese, aperta a tutti, senza superare i 10 € al mese complessivi.
+
+**Decisione.**
+
+```
+domanda → API Gateway → Lambda tco-chat → limiti (DynamoDB)
+                                        → il modello scrive una query SQL (Bedrock)
+                                        → DuckDB la esegue sui dati già pubblici (S3 pagina/)
+                                        → il modello commenta il risultato
+risposta ← testo, tabella, SQL, data dei prezzi
+```
+
+- **Il modello scrive SQL, non numeri.** Un numero che non è nel risultato, nelle regole o nella domanda blocca il testo: resta la tabella. Schema e descrizioni si leggono dai commenti del database, gli esempi dalla guida: nessuna copia da aggiornare.
+- **SQL chiuso.** Una sola `SELECT`, database in sola lettura, niente file, rete o estensioni, 5 secondi e 100 righe al massimo. Chi inganna il modello legge solo dati già pubblici.
+- **Perimetro nel codice.** Valori residui, canoni, classifiche d'acquisto, noleggiatori e casi personali vengono rifiutati con un codice; la frase la scrive la pagina. Per i casi personali rimanda al calcolatore.
+- **Tetto di spesa:** 0,50 $ al giorno e 5 $ al mese. Il costo massimo di una domanda si prenota prima di chiamare il modello e si corregge dopo con quello vero. Se la funzione si interrompe, la prenotazione resta: il conto può essere più alto del vero, mai più basso.
+- **Frequenza:** 10 domande all'ora per visitatore, circa 12 al minuto in tutto, così restano esecuzioni Lambda libere per il job giornaliero.
+- **Riservatezza.** Domande, risposte e indirizzi IP non si salvano né si scrivono nei log. Per il limite per visitatore si tiene un codice HMAC dell'IP, con una chiave casuale che cambia ogni giorno: codice e chiave scadono dopo un giorno, DynamoDB li cancella in genere entro altri due.
+- **Il modello è un'impostazione** (`chat_modello` in Terraform). Si prova con `tests/chat/prova_modello.py`, che ha un tetto di spesa obbligatorio.
+- **Rilascio** insieme alla pagina. Senza la variabile `TCO_CHAT` su GitHub, o con `origine: github`, la pagina non ha la chat.
+
+**Alternative scartate.**
+- *Modello nel browser*: centinaia di MB da scaricare e risposte peggiori.
+- *Archivio di ricerca (RAG)*: la descrizione di tutte le tabelle entra già nella richiesta.
+- *Immagine container per la funzione*: la zip basta e non serve un altro archivio di immagini.
+
+**Conseguenze.**
+- Il modello può capire male la domanda pur calcolando bene: tabella e SQL sono sempre visibili, con un avviso.
+- Chiunque può esaurire la quota del giorno: la chat si ferma, le query pronte no.
+- Le prove con il modello vero costano: si lanciano a mano quando cambiano modello o istruzioni.
+- Dopo il 23 giugno 2027 serve il piano AWS a pagamento, o la chat si spegne.

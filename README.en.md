@@ -18,6 +18,7 @@ What does a company car really cost, for the company and for its driver? This pr
 | EEA vehicles | Code ready, tested on a synthetic sample. **No real data** ([ADR-004](docs/decisions/ADR-004-eea-offline.md)) |
 | Web page | Prices, calculator and queries in the browser, in Italian and English, updated daily ([ADR-013](docs/decisions/ADR-013-pagina-web-pubblica.md)) |
 | Daily job on AWS | Scheduled Lambda function, data on S3, released from GitHub without stored keys ([ADR-014](docs/decisions/ADR-014-job-giornaliero-su-lambda.md)) |
+| Chat about the data | Code and tests ready, **not active yet** ([ADR-015](docs/decisions/ADR-015-chat-della-pagina.md)) |
 | TCO by scenario | Yearly cost for company and employee, tax year 2026, leased or rented cars |
 
 ## Architecture
@@ -33,7 +34,7 @@ flowchart LR
     S[RF_ seeds<br/>tax rules, ACI costs, cars] --> L2
     L2 --> L3[L3 marts]
     L3 --> W[Web page<br/>GitHub Pages]
-    L3 -. "v1.5" .-> AI[AI bot]
+    L3 -. "to be activated" .-> AI[Chat<br/>free questions]
 ```
 
 Table and column names are in Italian by design: see [standard_naming.md](standard_naming.md).
@@ -49,6 +50,7 @@ flowchart TB
         SC[Scheduler<br/>daily at 10:15] --> LA[Lambda<br/>tco-ingest and dbt]
         LA --> RAW[(S3 raw/<br/>original files)]
         LA --> RIS[(S3 pagina/<br/>results)]
+        RIS -.-> CH[Chat, to be activated<br/>API, Lambda and AI model]
     end
     subgraph GH[GitHub: code, tests and publication]
         R[Repository] -->|on every PR| CI[CI<br/>tests]
@@ -66,13 +68,14 @@ flowchart TB
     RIS -->|ready data| J
     R -->|git clone| AF
     GP --> B[Visitor's browser]
+    B -.->|free question| CH
 ```
 
 | Where | What it does | When |
 |---|---|---|
 | **AWS** | Downloads prices from MIMIT, keeps the original files on S3, runs dbt with its tests, stores the results | Daily at 10:15 Italian time, or when GitHub asks |
 | **GitHub** | Holds and tests the code (CI). Updates Lambda, checks that no day disappears, tests the page in a browser and publishes it | CI on every PR and merge; publication daily and on every merge |
-| **Visitor's browser** | Runs the calculator and the queries with DuckDB. Values typed in never leave the browser | On use |
+| **Visitor's browser** | Runs the calculator and the queries with DuckDB. Values typed in the calculator never leave the browser | On use |
 | **Your computer** | The whole pipeline with your own scenarios, no AWS or GitHub account needed | Whenever you like, or daily with Airflow |
 
 If AWS is unavailable, the Pagina job can compute everything on GitHub: start it by hand with `origine: github`.

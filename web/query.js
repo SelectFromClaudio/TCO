@@ -1,5 +1,6 @@
 // Ready-made queries of the guide on the published database.
-import { el, numero, stato, t } from "./app.js";
+import { el, numero, t } from "./app.js";
+import { tabella } from "./tabella.js";
 
 const MASSIMO = 500;
 
@@ -16,19 +17,6 @@ export async function avvia(banca) {
   const nodo = (id) => document.getElementById(id);
   let ultimo;
   let scelta = guida.find((voce) => voce.id === "prezzi-1") ?? guida[0];
-
-  function tabella(colonne, righe) {
-    const numerica = colonne.map((_, i) => righe.some((r) => typeof r[i] === "number"));
-    const cella = (valore) => {
-      if (valore == null) return "";
-      if (typeof valore === "number") return valore.toLocaleString(stato.lingua === "it" ? "it-IT" : "en-GB", { maximumFractionDigits: 6, useGrouping: false });
-      return String(valore);
-    };
-    return el("table", {},
-      el("thead", {}, el("tr", {}, colonne.map((c, i) => el("th", { scope: "col", class: numerica[i] && "n" }, c)))),
-      el("tbody", {}, righe.map((r) => el("tr", {}, r.map((v, i) => el("td", { class: numerica[i] && "n" }, cella(v)))))),
-    );
-  }
 
   function racconta() {
     const esito = nodo("esito");

@@ -1,4 +1,5 @@
 import sys
+import time
 from pathlib import Path
 
 import duckdb
@@ -167,3 +168,8 @@ def test_provinces():
     assert provinces("benzina a Cuneo e all’Aquila") == {"AQ": "Aquila", "CN": "Cuneo"}
     assert missing("select * from l3.MT_PREZZO_CARBURANTE_REGIONE", {"RM": "Roma"}) == ["RM"]
     assert missing("select * from rf.RF_COSTO_ACI", {"RM": "Roma"}) == []
+
+
+def test_no_call_starts_without_time(database):
+    answer = ask(FakeModel(), MODEL, "", database, "Quanto?", deadline=time.monotonic() + 5)
+    assert answer.calls == 0 and answer.text is None and answer.cost == 0
