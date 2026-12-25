@@ -33,8 +33,10 @@ flowchart LR
     L2 --> L3[L3 marts]
     L3 --> W[Web page<br/>GitHub Pages]
     L3 -. "v1.5" .-> AI[AI bot]
-    A[Airflow] --> P
+    A[Airflow, on your computer] --> P
     A --> L1
+    J[AWS Lambda, daily] --> P
+    J --> L1
 ```
 
 Table and column names are in Italian by design: see [standard_naming.md](standard_naming.md).
@@ -63,6 +65,8 @@ uv run tco-ingest scenari --file data/scenari.csv
 The [Italian README](README.md) also covers history backfill, S3 and environment variables.
 
 `./scripts/airflow.sh` starts Airflow locally with four DAGs: the daily extraction (retried when the source is late), the quarterly archive, the manual EEA load, and the build. The build starts when raw data changes and runs one task per layer, each with its own tests.
+
+The public page is refreshed every day: a scheduled AWS Lambda function stores the raw files on S3 and runs dbt, then GitHub Actions tests the page in a browser and publishes it. No AWS key is stored on GitHub ([ADR-014](docs/decisions/ADR-014-job-giornaliero-su-lambda.md)).
 
 `./scripts/pagina.sh` serves the web page locally with your data, never your scenarios.
 

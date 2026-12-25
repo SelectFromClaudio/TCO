@@ -11,6 +11,8 @@ dev = ["pytest>=8", "ruff>=0.8", "sqlfluff~=4.6", "sqlfluff-templater-dbt~=4.6"]
 guida = ["pdfplumber>=0.11"]
 # Only to test the web page in a real browser
 pagina = ["playwright>=1.55"]
+# Only inside the AWS Lambda image: answers the calls of the Lambda service
+lambda = ["awslambdaric>=4"]
 
 [project.scripts]
 tco-ingest = "tco.ingestion.cli:main"

@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
 
 import duckdb
@@ -247,15 +248,9 @@ def _write_json(path: Path, value) -> None:
     path.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
-def export(source: Path, output: Path, history: Path | None, quarters: list[str]) -> None:
-    """Everything is written aside first: a failed export leaves the previous folder in place."""
-    partial = output.with_name(f"{output.name}.part")
-    shutil.rmtree(partial, ignore_errors=True)
-    shutil.copytree(ROOT / "web", partial)
-    data = partial / "dati"
-    data.mkdir()
-    install(partial / "lib")
-
+def export_data(source: Path, data: Path, history: Path | None, quarters: list[str]) -> None:
+    """Write the files that the page reads: prices, calculator, guide queries and database."""
+    data.mkdir(parents=True)
     if history:
         published = json.loads((history / "prezzi.json").read_text(encoding="utf-8"))
         quarters = sorted({*published["trimestri"], *quarters})
@@ -273,8 +268,21 @@ def export(source: Path, output: Path, history: Path | None, quarters: list[str]
     with database.open("rb") as plain, gzip.open(data / "tco.duckdb.gz", "wb", 9) as packed:
         shutil.copyfileobj(plain, packed)
     database.unlink()
+
+
+def assemble(output: Path, write_data: Callable[[Path], None]) -> None:
+    """Page, libraries and data. A failure leaves the previous folder in place."""
+    partial = output.with_name(f"{output.name}.part")
+    shutil.rmtree(partial, ignore_errors=True)
+    shutil.copytree(ROOT / "web", partial)
+    write_data(partial / "dati")
+    install(partial / "lib")
     shutil.rmtree(output, ignore_errors=True)
     partial.rename(output)
+
+
+def export(source: Path, output: Path, history: Path | None, quarters: list[str]) -> None:
+    assemble(output, lambda data: export_data(source, data, history, quarters))
 
 
 def main() -> int:

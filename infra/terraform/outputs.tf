@@ -7,3 +7,13 @@ output "ruolo_pipeline" {
   description = "Ruolo da indicare nel profilo tco-pipeline della AWS CLI; contiene l'ID del progetto"
   value       = aws_iam_role.pipeline.arn
 }
+
+output "ruolo_github" {
+  description = "Valore del secret AWS_RUOLO su GitHub; contiene l'ID del progetto"
+  value       = aws_iam_role.github.arn
+}
+
+output "archivio_immagini" {
+  description = "Indirizzo ECR per caricare la prima immagine; contiene l'ID del progetto"
+  value       = aws_ecr_repository.lambda.repository_url
+}

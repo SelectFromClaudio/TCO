@@ -60,6 +60,13 @@ resource "aws_s3_bucket_lifecycle_configuration" "dati" {
     filter {}
     abort_incomplete_multipart_upload { days_after_initiation = 7 }
   }
+  # Solo i risultati per la pagina: raw/ non scade mai.
+  rule {
+    id     = "risultati-pagina"
+    status = "Enabled"
+    filter { prefix = "pagina/esecuzioni/" }
+    expiration { days = 30 }
+  }
 }
 
 data "aws_iam_policy_document" "pipeline" {

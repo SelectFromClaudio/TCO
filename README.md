@@ -17,6 +17,7 @@ Quanto costa davvero un'auto aziendale, per l'azienda e per chi la usa? Questo p
 | Consumi e CO₂ delle auto | 2.319 versioni dalla guida CO₂ del MIMIT, edizione 2025. Sostituisce EEA finché la fonte è offline ([ADR-012](docs/decisions/ADR-012-guida-co2-come-riserva.md)) |
 | Veicoli EEA | Codice pronto, provato su un campione sintetico. **Nessun dato reale** ([ADR-004](docs/decisions/ADR-004-eea-offline.md)) |
 | Pagina web | Prezzi, calcolatore e query nel browser, aggiornata ogni giorno ([ADR-013](docs/decisions/ADR-013-pagina-web-pubblica.md)) |
+| Job giornaliero su AWS | Lambda programmata, dati su S3, rilascio da GitHub senza chiavi ([ADR-014](docs/decisions/ADR-014-job-giornaliero-su-lambda.md)) |
 | TCO per scenario | Costo annuo per azienda e dipendente, anno 2026, auto a canone |
 
 ## Architettura
@@ -33,8 +34,10 @@ flowchart LR
     L2 --> L3[L3 mart]
     L3 --> W[Pagina web<br/>GitHub Pages]
     L3 -. "v1.5" .-> AI[Bot AI]
-    A[Airflow] --> P
+    A[Airflow, in locale] --> P
     A --> L1
+    J[AWS Lambda, ogni giorno] --> P
+    J --> L1
 ```
 
 L1, L2 e L3 vivono in DuckDB e sono costruiti da dbt. I nomi seguono [standard_naming.md](standard_naming.md).
@@ -122,7 +125,7 @@ Per provarla con i tuoi dati, scenari esclusi, dopo `build.sh`:
 ./scripts/pagina.sh
 ```
 
-Si apre su http://localhost:8090. Quella pubblica si aggiorna da sola con GitHub Actions, una volta al giorno e a ogni merge. Test nel browser, con Chrome installato:
+Si apre su http://localhost:8090. Quella pubblica si aggiorna da sola una volta al giorno e a ogni merge: AWS Lambda prepara i dati, GitHub Actions li prova e pubblica. Test nel browser, con Chrome installato:
 
 ```bash
 uv run --group pagina python tests/pagina.py data/pagina
@@ -190,6 +193,18 @@ Terraform, dalla cartella `infra/terraform/` (variabili in un file `.tfvars` non
 ../../scripts/con_aws.sh terraform plan
 ```
 
+La prima volta serve un'immagine prima della funzione. Si crea l'archivio, si carica l'immagine con il tag `iniziale`, poi si applica il resto:
+
+```bash
+../../scripts/con_aws.sh terraform apply -target=aws_ecr_repository.lambda
+```
+
+```bash
+docker build --provenance=false --platform linux/amd64 -f infra/lambda/Dockerfile -t ARCHIVIO:iniziale .
+```
+
+`ARCHIVIO` è l'output `archivio_immagini`. Su GitHub servono due *secrets*: `AWS_RUOLO` (output `ruolo_github`) e `TCO_BUCKET` (nome del bucket). Senza, il job calcola tutto su GitHub.
+
 Variabili d'ambiente: `TCO_DATI` (cartella o `s3://...`; se locale, percorso assoluto), `TCO_DUCKDB` (file del database), `DBT_TARGET`, `MOTHERDUCK_TOKEN`, `TCO_AWS_PROFILE` (profilo usato da `con_aws.sh`), `TCO_WEBHOOK_AVVISI`.
 
 ## Qualità dei dati
@@ -215,6 +230,7 @@ Variabili d'ambiente: `TCO_DATI` (cartella o `s3://...`; se locale, percorso ass
 11. [DAG collegati dagli asset e ruolo AWS](docs/decisions/ADR-011-dag-per-asset-e-ruolo-dedicato.md)
 12. [Guida CO₂ come riserva di EEA](docs/decisions/ADR-012-guida-co2-come-riserva.md)
 13. [Pagina web con DuckDB nel browser](docs/decisions/ADR-013-pagina-web-pubblica.md)
+14. [Job giornaliero su AWS Lambda](docs/decisions/ADR-014-job-giornaliero-su-lambda.md)
 
 Fonti e licenze: [docs/sources.md](docs/sources.md).
 

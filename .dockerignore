@@ -1,0 +1,13 @@
+*
+!pyproject.toml
+!uv.lock
+!src
+!dbt
+!scripts
+!docs/guida-query.md
+!esempi/scenari.csv
+!infra/lambda
+**/__pycache__
+dbt/target
+dbt/logs
+dbt/.user.yml

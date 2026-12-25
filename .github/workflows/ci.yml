@@ -56,6 +56,28 @@ jobs:
         env:
           TCO_SCENARI_ATTIVI: "true"
         run: uv run sqlfluff lint dbt/models dbt/tests dbt/snapshots
+  lambda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - name: Immagine
+        run: docker build -q -f infra/lambda/Dockerfile -t tco .
+      - name: Esecuzione con i limiti di Lambda
+        run: |
+          mkdir -p ci-data && uv run python tests/sample.py ci-data
+          chmod -R a+rwX ci-data
+          # Come su Lambda: nessuna memoria condivisa, si scrive solo in /tmp, utente senza privilegi.
+          docker run --rm --ipc none --read-only --tmpfs /tmp:size=4g,mode=1777,exec --user 1000 \
+            --cpus 2 --memory 4g -v "$TCO_DATI:/dati" -e TCO_DATI=/dati \
+            --entrypoint /opt/venv/bin/python tco -c \
+            "import handler; print(handler.handler({'da_zero': True, 'solo_calcolo': True}, None))"
+      - name: Stesso risultato del calcolo normale
+        run: |
+          ./scripts/build.sh
+          uv run python tests/confronto_lambda.py "$TCO_DUCKDB" ci-data
   airflow:
     runs-on: ubuntu-latest
     timeout-minutes: 15

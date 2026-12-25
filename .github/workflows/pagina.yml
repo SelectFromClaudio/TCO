@@ -10,6 +10,11 @@ on:
         description: Ignora lo storico pubblicato e riparte dall'ultimo archivio trimestrale
         type: boolean
         default: false
+      origine:
+        description: Dove si calcolano i dati (github funziona anche senza AWS)
+        type: choice
+        options: [aws, github]
+        default: aws
 permissions:
   contents: read
   pages: write
@@ -23,7 +28,11 @@ env:
 jobs:
   pubblica:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
+    env:
+      # Senza questi due secrets il job calcola tutto qui, come prima di ADR-014.
+      AWS_RUOLO: ${{ inputs.origine != 'github' && secrets.AWS_RUOLO || '' }}
+      TCO_BUCKET: ${{ secrets.TCO_BUCKET }}
     environment:
       name: github-pages
       url: ${{ steps.pubblica.outputs.page_url }}
@@ -33,7 +42,28 @@ jobs:
         uses: actions/configure-pages@v5
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked --group pagina
-      - name: Dati e pagina
+      - name: Accesso ad AWS, senza chiavi salvate
+        if: env.AWS_RUOLO != ''
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ env.AWS_RUOLO }}
+          aws-region: eu-north-1
+          mask-aws-account-id: true
+      - name: Codice aggiornato su Lambda
+        if: env.AWS_RUOLO != ''
+        run: ./scripts/rilascia_lambda.sh "$GITHUB_SHA"
+      - name: Dati da AWS e pagina
+        if: env.AWS_RUOLO != ''
+        env:
+          SITO: ${{ steps.pages.outputs.base_url }}
+          DA_ZERO: ${{ inputs.da_zero }}
+        run: |
+          zero=(); confronto=(--sito "$SITO")
+          if [ "$DA_ZERO" = true ]; then zero=(--da-zero); confronto=(); fi
+          uv run python scripts/dati_da_aws.py _dati --bucket "$TCO_BUCKET" --commit "$GITHUB_SHA" "${zero[@]}"
+          uv run python scripts/assembla_pagina.py _dati _site "${confronto[@]}"
+      - name: Dati e pagina, solo GitHub
+        if: env.AWS_RUOLO == ''
         env:
           GH_TOKEN: ${{ github.token }}
           SITO: ${{ steps.pages.outputs.base_url }}
