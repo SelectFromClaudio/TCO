@@ -106,6 +106,43 @@ def sections(page: Page, name: str) -> None:
     check(f"{name}: calculator", empty)
     shares = page.locator("#esiti tr.somma td:last-child").all_inner_texts()
     check(f"{name}: shares of the total", shares[0] == "100%" and shares[-1] == "100%", str(shares))
+    # Help cards: hover shows and hides them, a click keeps them open, Escape closes them.
+    helps = page.locator("button.aiuto")
+    for i in range(helps.count()):
+        card = page.locator(".scheda").nth(i)
+        if name.startswith("desktop"):
+            helps.nth(i).hover()
+            shown = card.is_visible()
+            page.mouse.move(5, 5)
+            card.wait_for(state="hidden")
+            check(f"{name}: help {i + 1} on hover", shown)
+        helps.nth(i).click()
+        fields = page.locator(".altro fieldset").nth(i).locator("[name]").count()
+        text = card.inner_text()
+        inside = card.evaluate(
+            "e => e.getBoundingClientRect().left >= 0"
+            " && e.getBoundingClientRect().right <= innerWidth"
+        )
+        page.mouse.move(5, 5)
+        page.wait_for_timeout(500)
+        good = card.is_visible() and inside and card.locator("dd").count() == fields
+        check(
+            f"{name}: help {i + 1}, {fields} fields",
+            good and "aiuto." not in text and " %" not in text,
+        )
+        page.keyboard.press("Escape")
+        check(f"{name}: help {i + 1} closed", not card.is_visible())
+    page.locator(".apri").first.click()
+    before = page.inner_text("#esiti [data-totale=dipendente]")
+    page.locator("#campo-FL_ACCESSORIO").check()
+    page.wait_for_function(
+        "old => document.querySelector('#esiti [data-totale=dipendente]').innerText !== old",
+        arg=before,
+    )
+    check(
+        f"{name}: accessories explained", "5%" in page.locator("#esiti .fonte").nth(1).inner_text()
+    )
+    page.locator("#campo-FL_ACCESSORIO").uncheck()
     # No model is ever picked for the visitor: no total until both are chosen.
     total = page.locator("#esiti [data-totale]")
     page.select_option("#campo-marca", index=2)
@@ -143,7 +180,7 @@ def sections(page: Page, name: str) -> None:
         page.click(f'nav a[href="#{section}"]')
         overflow = page.evaluate("document.documentElement.scrollWidth - innerWidth")
         raw = page.evaluate(
-            r"document.body.innerText.match(/\b(campo|motivo|voce|nota|guida|query|calc|esito|"
+            r"document.body.innerText.match(/\b(campo|motivo|voce|nota|aiuto|guida|query|calc|esito|"
             r"carburante|prezzi|andamento)\.[a-zA-Z_][\w.-]*/g)"
         )
         check(f"{name}: {section}", overflow <= 0 and not raw, f"{overflow} px, {raw}")
