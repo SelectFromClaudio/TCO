@@ -42,7 +42,7 @@ uv run tco-ingest mimit-daily
 ./scripts/build.sh
 ```
 
-The database is a plain DuckDB file with table and column comments; see the [query guide](docs/guida-query.md) (Italian).
+The database is a plain DuckDB file with table and column comments; see the [query guide](docs/guida-query.md) (Italian). Tax rules and other reference tables are versioned seeds, updated by hand: see [how](docs/aggiornamento-rf.md) (Italian).
 
 To compute your own scenarios, copy [esempi/scenari.csv](esempi/scenari.csv) (**invented** values) into the git-ignored `data/` folder, edit it, then:
 

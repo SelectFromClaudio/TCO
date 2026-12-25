@@ -21,6 +21,8 @@ Regole vincolanti per tabelle, colonne e job. Ogni caso non previsto va segnalat
 
 **Storico SCD2:** lo snapshot dbt prende il suffisso `_STORICO` (`ODS_MIMIT_IMPIANTO_STORICO`) e usa timestamp tecnici. La vista L1 senza suffisso espone `DT_VALIDITA_DA`, `DT_VALIDITA_A` (esclusa) e `FL_CORRENTE`, ed è l'unica da usare a valle.
 
+**Validità delle `RF_`:** `DT_VALIDITA_A` è **inclusa** e sempre compilata. Una norma senza scadenza ha `9999-12-31`; una sostituita finisce il giorno prima dell'inizio della successiva; un valore annuale o da riverificare finisce con il periodo verificato. `FL_CORRENTE` non serve. Vedi [docs/aggiornamento-rf.md](docs/aggiornamento-rf.md).
+
 **Record non validi:** i record che non superano i controlli di qualità tra L1 e L2 finiscono nella tabella di quarantena `SC_<NOME_TABELLA>`, con la colonna `DE_MOTIVO_SCARTO`. Non bloccano il caricamento, salvo che superino una soglia definita nei test dbt.
  
 ## Prefissi delle tabelle
@@ -65,7 +67,8 @@ Il prefisso **non dipende dal modo in cui la tabella è materializzata** (vista 
 | `CD_SORGENTE` | L0, L1 | Sorgente di provenienza |
 | `CD_RUN` | L0 | Identificativo della run di estrazione |
 | `CD_HASH_RECORD` | L1 | Hash degli attributi, per rilevare le variazioni |
-| `DT_VALIDITA_DA`, `DT_VALIDITA_A`, `FL_CORRENTE` | L1 storicizzate (SCD2), `RF_` versionate | Periodo di validità del record |
+| `DT_VALIDITA_DA`, `DT_VALIDITA_A` | L1 storicizzate (SCD2), `RF_` versionate | Periodo di validità del record; la fine è esclusa in L1, inclusa nelle `RF_` |
+| `FL_CORRENTE` | L1 storicizzate (SCD2) | Vero per la versione corrente |
  
 ## Job
 Schema del nome: `<LAYER>_<NOME_TABELLA_PRODOTTA>`, per esempio `L0_T_EEA_VEICOLO` e `L1_ODS_EEA_VEICOLO`. Un job produce una sola tabella. Se ne produce di più, si usa il nome del gruppo di asset dell'orchestratore, per esempio `L0_MIMIT`.

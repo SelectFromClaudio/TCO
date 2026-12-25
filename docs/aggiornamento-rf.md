@@ -1,0 +1,93 @@
+# Aggiornare le tabelle RF
+
+Le tabelle `RF_` contengono norme, costi ACI, province e carburanti. Ognuna è un CSV in `dbt/seeds/`. **Non si aggiornano da sole dalle fonti:** una regola fiscale va letta da una persona sulla fonte ufficiale. Il passo `RF` della build ricarica i CSV a ogni esecuzione, quindi basta modificare il file.
+
+## Cosa controllare e quando
+
+| Tabella | Quando | Fonte | Come |
+|---|---|---|---|
+| `RF_COSTO_ACI` | Ogni anno, quando ACI pubblica i nuovi file | [Open Data ACI](https://aci.gov.it/attivita-e-progetti/studi-e-ricerche/open-data/) | Script |
+| `RF_SCAGLIONE_IRPEF`, `RF_DETRAZIONE_LAVORO`, `RF_CUNEO_FISCALE`, `RF_REGOLA_AUTO_AZIENDA` | Ogni anno, dopo la legge di bilancio | [Normattiva](https://www.normattiva.it/) | A mano |
+| `RF_SOGLIA_CONTRIBUTIVA` | Ogni anno, dopo la circolare INPS sui minimali e massimali | [INPS](https://www.inps.it/) | A mano |
+| `RF_SOGLIA_FRINGE_BENEFIT` | Prima del 2028, o se cambia la norma | Normattiva | A mano |
+| `RF_REGIME_FRINGE_BENEFIT`, `RF_REGOLA_FRINGE_BENEFIT` | Ogni anno: senza scadenza, non segnalano da sole un cambio di norma | Normattiva | A mano |
+| `RF_PROVINCIA` | Se `scripts/confronto_province.py` trova differenze | [SITUAS](https://situas.istat.it/) (ISTAT) | A mano |
+| `RF_CARBURANTE` | Se compaiono scarti `CARBURANTE_NON_CLASSIFICATO` | Descrizioni del MIMIT | A mano |
+
+Gli articoli esatti sono nella colonna `DE_URL_FONTE` e in [sources.md](sources.md). `RF_PROVINCIA` e `RF_CARBURANTE` non hanno date di validità: lì si modifica la riga.
+
+## Le date di validità
+
+Si riferiscono al periodo d'imposta. Il calcolo usa la riga valida **il 31 dicembre** dell'anno dello scenario. La data di fine è inclusa e sempre compilata.
+
+| Caso | `DT_VALIDITA_A` |
+|---|---|
+| Norma senza scadenza | `9999-12-31` |
+| Norma sostituita | Il giorno prima dell'inizio della successiva |
+| Valore annuale o da riverificare | Fine del periodo verificato, per esempio `2026-12-31`, anche senza una riga successiva |
+
+**Non mettere `9999-12-31` a un valore che va ricontrollato ogni anno:** gli scenari dell'anno dopo userebbero i valori vecchi senza avvisare.
+
+Un buco tra due periodi è ammesso: significa «non verificato» e il risultato resta vuoto.
+
+## Quando due righe possono valere insieme
+
+- **Fasce della stessa regola:** scaglioni di reddito, fasce di CO2, con o senza figli. Le fasce non devono toccare lo stesso valore.
+- **Regime generale e transitorio** in `RF_REGIME_FRINGE_BENEFIT`: decide `NR_PRIORITA`, vince il numero più basso.
+
+Ogni altra sovrapposizione è un errore e il test `validita_rf` ferma la build.
+
+## Aggiornare una norma
+
+1. Leggi il testo in vigore sulla fonte ufficiale. Una proposta o un articolo di giornale non bastano.
+2. **Non sovrascrivere la riga vecchia:** gli scenari degli anni passati la usano. Aggiungine una nuova con `DE_FONTE` e `DE_URL_FONTE`.
+3. Se la riga vecchia ha `9999-12-31`, chiudila al giorno prima della nuova.
+4. Se la regola è a fasce, riscrivi **tutte** le fasce per il nuovo periodo, anche quelle che non cambiano.
+5. Aggiorna [sources.md](sources.md) con la data del controllo.
+6. Aggiungi casi calcolati a mano in `dbt/tests/netto_casi_noti.sql` o `dbt/tests/fringe_benefit_casi_noti.sql`. `tests/confronto_tco.py` ripete di proposito le regole del 2026: va esteso al nuovo anno.
+
+Se cambia il **modo** di calcolare, e non solo i valori, va modificata anche la macro in `dbt/macros/`.
+
+Esempio con valori **inventati**: uno scaglione del 2026 e quello che lo sostituisce nel 2027.
+
+```text
+IM_REDDITO_OLTRE_EUR,IM_REDDITO_FINO_EUR,PC_IRPEF,DT_VALIDITA_DA,DT_VALIDITA_A,...
+0,10000,10,2026-01-01,2026-12-31,...
+0,12000,11,2027-01-01,2027-12-31,...
+```
+
+## Aggiornare i costi ACI
+
+Con l'anno e l'indirizzo dello zip preso dalla pagina Open Data:
+
+```bash
+uv run python scripts/aggiorna_costi_aci.py 2027 INDIRIZZO_DELLO_ZIP
+```
+
+Gli altri anni restano. Se l'archivio non è come previsto lo script si ferma e non scrive nulla.
+
+## Provare e pubblicare
+
+Quando nessun DAG è in esecuzione:
+
+```bash
+./scripts/build.sh rf
+```
+
+Controlla i CSV e le date. Poi la build completa, che ricalcola anche i casi noti:
+
+```bash
+./scripts/build.sh
+```
+
+Infine PR, CI verde e merge. Sul computer con Airflow basta `git pull`: la build successiva usa i nuovi valori.
+
+## Come accorgersi che manca qualcosa
+
+| Segnale | Causa |
+|---|---|
+| `REGOLE_ANNO_NON_CARICATE` in `MT_TCO_SCENARIO` | Manca l'anno in `RF_REGOLA_AUTO_AZIENDA` |
+| `REDDITO_NON_COPERTO` in `MT_TCO_SCENARIO` | Reddito sotto il minimo coperto, oppure manca l'anno in una delle altre tabelle fiscali |
+| `MODELLO_ACI_SCONOSCIUTO` in `SC_ODS_UTENTE_SCENARIO` | Codice assente in `RF_COSTO_ACI` per quell'anno |
+| `CARBURANTE_NON_CLASSIFICATO` in `SC_ODS_MIMIT_PREZZO_CARBURANTE` | Descrizione assente in `RF_CARBURANTE`. La build si ferma solo oltre il 2% di scarti |
+| `PROVINCIA_NON_VALIDA` in `SC_ODS_MIMIT_PREZZO_CARBURANTE` | Sigla assente in `RF_PROVINCIA`, o errata nella fonte |
