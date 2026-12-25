@@ -1,6 +1,6 @@
 """Check a freshly built database: every table and column has a comment, every guide query runs.
 
-With --solo-commenti the queries are skipped: the invented EEA catalogue lacks the cars they look for.
+With --solo-commenti the queries are skipped: the invented EEA catalogue lacks their cars.
 """
 
 import re
