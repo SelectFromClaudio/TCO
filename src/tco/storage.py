@@ -54,6 +54,22 @@ class RawStore:
         metadata = pq.read_schema(files[-1], filesystem=self.fs).metadata or {}
         return metadata.get(HASH_KEY, b"").decode() or None
 
+    def copy_to(self, target: "RawStore") -> list[str]:
+        """Add these runs to another store, except those already there. Returns the new files."""
+        copied = []
+        selector = pafs.FileSelector(self.base, allow_not_found=True, recursive=True)
+        for path in sorted(f.path for f in self.fs.get_file_info(selector)):
+            if not path.endswith(".parquet"):
+                continue
+            relative = path.removeprefix(f"{self.base}/")
+            table, partition, name = relative.split("/")
+            day = date.fromisoformat(partition.removeprefix("DT_ESTRAZIONE="))
+            data = pq.read_table(path, filesystem=self.fs, partitioning=None)
+            content_hash = data.schema.metadata[HASH_KEY].decode()
+            if target.append(table, day, name.removesuffix(".parquet"), data, content_hash):
+                copied.append(relative)
+        return copied
+
     def append(
         self, table: str, extraction_date: date, run_id: str, data: pa.Table, content_hash: str
     ) -> bool:

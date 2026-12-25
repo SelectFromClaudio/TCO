@@ -1,18 +1,26 @@
 import json
+import os
 import subprocess
 import sys
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 import assembla_pagina
 import dati_da_aws
 import esporta_pagina
+import pyarrow as pa
 import pytest
+
+from tco.storage import RawStore
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "infra/lambda"))
 import handler as job  # noqa: E402
 
 FILES = {"prezzi.json": json.dumps({"giorni": ["2026-06-01"]}), "tco.duckdb.gz": "db"}
+
+
+def store(root):
+    return RawStore(f"{root}/raw")
 
 
 @pytest.fixture
@@ -26,11 +34,16 @@ def commands(tmp_path, monkeypatch):
         output.mkdir()
         for name, text in FILES.items():
             (output / name).write_text(text)
+        if "--da-zero" not in command:
+            store(job.NEW_L0).append(
+                "T_MIMIT_IMPIANTO", date(2026, 6, 1), "run", pa.table({"A": [1]}), "same"
+            )
 
     for name in ("PROJECT", "HOME"):
         (tmp_path / name).mkdir()
         monkeypatch.setattr(job, name, tmp_path / name)
     monkeypatch.setattr(job, "WORK", tmp_path / "work")
+    monkeypatch.setattr(job, "NEW_L0", tmp_path / "work/l0")
     monkeypatch.setattr(job.subprocess, "run", fake)
     monkeypatch.setenv("TCO_DATI", str(tmp_path / "l0"))
     monkeypatch.setenv("TCO_SITO", "https://example.com")
@@ -49,6 +62,15 @@ def test_first_run_starts_from_the_site_then_from_the_last_result(commands, tmp_
         assert (tmp_path / "l0/pagina" / second["cartella"] / name).read_text() == text
 
 
+def test_original_files_reach_l0_once(commands, tmp_path):
+    job.handler(None, None)
+    job.handler(None, None)
+    assert commands[0][1]["TCO_DATI"] == str(tmp_path / "work/l0")
+    files = [p for p in (tmp_path / "l0/raw").rglob("*") if p.is_file()]
+    assert [p.name for p in files] == ["run.parquet"]
+    assert store(tmp_path / "l0").latest_hash("T_MIMIT_IMPIANTO", date(2026, 6, 1)) == "same"
+
+
 def test_expired_result_falls_back_to_the_site(commands, tmp_path):
     result = job.handler(None, None)
     (tmp_path / "l0/pagina" / result["cartella"] / "prezzi.json").unlink()
@@ -61,6 +83,7 @@ def test_scenarios_are_never_computed(commands):
     command, env = commands[0]
     assert env["TCO_SCENARI_ATTIVI"] == "false"
     assert "--da-zero" in command and "--solo-dati" in command
+    assert env["TCO_DATI"] == os.environ["TCO_DATI"]  # the whole L0
 
 
 def test_failure_leaves_the_last_result_in_place(commands, tmp_path, monkeypatch):
