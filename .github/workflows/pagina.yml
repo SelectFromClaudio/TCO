@@ -1,0 +1,17 @@
+name: Pagina
+on:
+  push:
+    branches: [claude/awesome-wright-83oin7]
+permissions:
+  contents: read
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run tco-ingest mimit-daily; echo "esito $?"; find data -name '*.parquet' | head
+        shell: bash {0}
+      - run: "curl -sSI -m 60 -r 0-0 https://opendatacarburanti.mise.gov.it/categorized/prezzo_alle_8/2026/2026_3_tr.tar.gz | head -5"
