@@ -1,6 +1,6 @@
 # Fonti dei dati
 
-Ultimo controllo: **23 dicembre 2026**; ACI e norme per gli scenari: **24 dicembre 2026**; guida CO₂ ed EEA: **25 dicembre 2026**; consumi reali: **26 dicembre 2026**.
+Ultimo controllo: **23 dicembre 2026**; ACI e norme per gli scenari: **24 dicembre 2026**; guida CO₂ ed EEA: **25 dicembre 2026**; consumi reali e fonti alternative: **26 dicembre 2026**.
 
 **Regola** ([ADR-009](decisions/ADR-009-licenze-e-open-data-by-default.md)): una fonte si usa solo con una **licenza espressa** (base A) oppure, per i soggetti pubblici italiani, in base all'**art. 52, c. 2 del CAD** (base B), dopo cinque controlli. Se resta un dubbio, non si usa. I dataset in uso oggi hanno tutti la base A.
 
@@ -68,6 +68,7 @@ La [pagina web](decisions/ADR-013-pagina-web-pubblica.md) ripete queste attribuz
 | [ARERA](https://www.arera.it/termini-e-condizioni-uso-del-sito) | Riuso con CC BY-SA 4.0. La clausola "condividi allo stesso modo" va valutata per i dati derivati. Dataset dei prezzi da individuare |
 | [EEA, consumi reali di auto e furgoni](https://www.eea.europa.eu/en/datahub/datahubitem-view/1c1ffad2-34c3-471b-bd69-dd013cdd7b80) | CC BY 4.0, nei metadati del dataset. CSV annuale, ultimo rilascio 3 settembre 2026 con i dati 2024. Controllo del 26/12/2026: scheda raggiungibile, **download offline (HTTP 503)**, colonne non verificate. Vedi [ADR-016](decisions/ADR-016-consumi-reali.md) |
 | [ISPRA, fattori medi del trasporto stradale](https://fetransp.isprambiente.it/) | XLSX, aggiornamento annuale, ultimo file 13 novembre 2026. **CC BY 4.0 per interpretazione**, vedi sotto. Controllo del 26/12/2026. Serve solo insieme ai dati EEA, vedi [ADR-016](decisions/ADR-016-consumi-reali.md) |
+| [VCA, dati britannici su consumi e CO₂](https://carfueldata.vehicle-certification-agency.gov.uk/downloads/default.aspx) | Alternativa di riserva per i consumi **dichiarati**. CSV, 5.795 versioni, ultimo dato 28 settembre 2026. Il [catalogo governativo](https://www.data.gov.uk/dataset/07766da5-6bd8-4024-ace5-44b20e5fa85c/car-fuel-data-co2-and-vehicle-tax-tools) indica Creative Commons Attribution, senza versione. **Condizioni d'uso da leggere prima di usarla**, vedi sotto |
 
 **Licenza della banca dati ISPRA:** interpretazione adottata il 26/12/2026, non una conferma dell'ente.
 - Le [note legali](https://www.isprambiente.gov.it/it/note-legali) di ISPRA mettono i dati del sito sotto CC BY 4.0, salvo diversa indicazione, e richiamano l'art. 11 della L. 132/2016.
@@ -77,10 +78,20 @@ La [pagina web](decisions/ADR-013-pagina-web-pubblica.md) ripete queste attribuz
 
 Attribuzione da usare: *ISPRA, Banca dati dei fattori di emissione medi del trasporto stradale in Italia, CC BY 4.0*, con l'indirizzo della pagina.
 
+**Dati britannici VCA:** controllo del 26/12/2026.
+- **A favore:** valori WLTP, potenza in CV e cilindrata per versione. Dei 20 modelli recenti usati per provare ADEME ne manca uno. Dove marca, nome, alimentazione e cilindrata coincidono (415 righe della guida MIMIT), la CO₂ massima rientra nell'intervallo britannico, con 3 g/km di tolleranza, in 320 casi.
+- **Limiti:** nessun consumo reale. Le versioni sono quelle vendute nel Regno Unito: solo 784 righe della guida su 2.347 trovano lo stesso nome di modello, e mancano 11 marche, tra cui BYD, Lancia e Land Rover. La Panda ibrida non c'è, la Grande Panda sì.
+- **Abbinamento con ACI:** una sola versione possibile per il 25% delle righe, più di una per il 27%, nessuna per il 48%. È una prova automatica, non controllata riga per riga: tra gli abbinamenti unici c'è almeno un errore.
+- **Licenza:** la pagina dei dati riporta «Crown copyright» e rimanda alle [condizioni d'uso VCA](https://www.vehicle-certification-agency.gov.uk/fuel-consumption-co2/car-fuel-data-co2-and-vehicle-tax-tools-disclaimer), non leggibili dall'ambiente di lavoro (HTTP 403).
+
 ## Escluse
 
 | Fonte | Motivo |
 |---|---|
+| [ICCT, European Vehicle Market Statistics 2026/27](https://theicct.org/publication/european-vehicle-market-statistics-pocketbook-2026/) | [CC BY-SA 4.0](https://theicct.org/legal), ma solo statistiche aggregate: nessun modello di auto. L'autore scrive che non vanno considerate dati ufficiali |
+| [Guida CO₂, edizione 2023](https://www.mit.gov.it/nfsmitgov/files/media/pubblicazioni/2023-11/Guida_CO2_2023.pdf) (sito MIT) | [CC BY 3.0](https://www.mit.gov.it/note-legali). È la stessa guida già in uso, in un'edizione superata: il progetto usa la 2025 |
+| [ADEME, Car Labelling](https://www.data.gouv.fr/datasets/ademe-car-labelling) (Francia) | Licence Ouverte. File aggiornato a dicembre 2026, ma modelli vecchi: su 20 modelli recenti della guida MIMIT ne mancano 17. Mancano anche 19 marche |
+| [EPA e DOE, fueleconomy.gov](https://www.fueleconomy.gov/feg/download.shtml) (Stati Uniti) | Auto del mercato americano e stime dell'etichetta EPA, non valori di omologazione europei (WLTP): consumi e CO₂ non si confrontano con quelli italiani né servono per le regole fiscali. File e licenza non verificati: il 26/12/2026 il sito era in manutenzione |
 | JRC-IDEES | CC BY 4.0, ma solo totali e medie per Paese: nessun modello di auto |
 | Piattaforma Unica Nazionale (PUN) | Base B possibile, ma **manca l'accesso**: nessun download pubblico né API documentata trovati. Il [decreto 16 marzo 2023](https://www.gazzettaufficiale.it/eli/id/2023/05/22/23A02948/sg) (allegato 1) prevede il costo in euro/kWh e l'estrazione in formati aperti, con livelli di accesso diversi per tipo di utente. Il prezzo della ricarica pubblica resta un input |
 
