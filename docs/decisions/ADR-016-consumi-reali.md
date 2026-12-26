@@ -1,6 +1,6 @@
 # ADR-016: consumi reali accanto a quelli dichiarati
 
-**Stato:** decisa il 26 dicembre 2026, in attesa delle fonti. Nessun dato caricato, nessun calcolo cambiato.
+**Stato:** decisa il 26 dicembre 2026, in attesa di EEA. Nessun dato caricato, nessun calcolo cambiato.
 
 **Contesto.** Il calcolatore usa i consumi di omologazione, di solito più bassi di quelli su strada. Le fonti pubbliche trovate sono due:
 
@@ -17,8 +17,8 @@
 
 **Perché non ISPRA da sola.** Le sue medie riguardano le auto in circolazione, la guida del MIMIT le versioni in vendita. Per le diesel tra 1,4 e 2,0 litri ISPRA dà 154 g/km e la guida in media 198: la differenza dipende dalle auto confrontate, non dallo stile di guida.
 
-**Che cosa manca.**
-1. **Il file EEA.** Il 26/12/2026 la scheda si apre, il download risponde HTTP 503. La scheda non elenca le colonne: marca e modello sono citati da studi che usano questi dati, letti solo nei risultati di ricerca. Va controllata l'intestazione.
-2. **La licenza della banca dati ISPRA.** Il sito principale applica CC BY 4.0 ai propri dati, ma la banca dati è su un altro indirizzo e rimanda a note legali proprie, che chiedono un accesso riservato. Finché non sono leggibili, o ISPRA non conferma, la condizione dell'[ADR-009](ADR-009-licenze-e-open-data-by-default.md) non è soddisfatta e la fonte non si usa: resterebbe la sola media EEA.
+**Che cosa manca: il file EEA.** Il 26/12/2026 la scheda si apre, il download risponde HTTP 503. La scheda non elenca le colonne: marca e modello sono citati da studi che usano questi dati, letti solo nei risultati di ricerca. Va controllata l'intestazione.
+
+**Licenza ISPRA.** Ammessa con CC BY 4.0 per interpretazione: prove e riserva sono in [sources.md](../sources.md). Le note legali specifiche della banca dati non sono leggibili; se ponessero limiti, resterebbe la sola media EEA, senza la scelta del percorso.
 
 **Quando EEA risponde:** leggere l'intestazione, poi catalogo EEA (ADR-004), caricamento con un campione minimo per modello, `MT_CONSUMO_VEICOLO`, pagina e chat.
