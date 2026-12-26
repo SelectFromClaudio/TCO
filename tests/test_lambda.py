@@ -1,11 +1,13 @@
 import json
 import os
+import re
 import subprocess
 import sys
 from datetime import date, datetime
 from pathlib import Path
 
 import assembla_pagina
+import botocore.session
 import dati_da_aws
 import esporta_pagina
 import pyarrow as pa
@@ -141,3 +143,21 @@ def test_days_online_cannot_disappear():
     assembla_pagina.check_nothing_lost(online, more)
     with pytest.raises(esporta_pagina.HistoryError, match="2026-06-03"):
         assembla_pagina.check_nothing_lost(more, online)
+
+
+@pytest.mark.parametrize(
+    ("script", "sid"),
+    [("rilascia_lambda", "AggiornaEdEsegueLaFunzione"), ("rilascia_chat", "AggiornaLaChat")],
+)
+def test_release_scripts_call_only_what_their_policy_allows(script, sid):
+    root = Path(__file__).resolve().parents[1]
+    policy = (root / "infra/terraform/github.tf").read_text("utf-8")
+    block = re.search(rf'"{sid}".*?actions\s*=\s*\[(.*?)\]', policy, re.DOTALL)[1]
+    allowed = set(re.findall(r'"lambda:(\w+)"', block))
+    waiters = botocore.session.get_session().get_waiter_model("lambda")
+    called = set()
+    text = (root / f"scripts/{script}.sh").read_text("utf-8")
+    for wait, command in re.findall(r"aws lambda (wait )?([\w-]+)", text):
+        name = "".join(word.capitalize() for word in command.split("-"))
+        called.add(waiters.get_waiter(name).operation if wait else name)
+    assert called and called <= allowed, called - allowed
