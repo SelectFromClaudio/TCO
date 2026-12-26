@@ -12,5 +12,5 @@ if [ "$nuovo" = "$attuale" ]; then
 fi
 aws lambda update-function-code --function-name "$funzione" --zip-file "fileb://$zip" \
   --query LastUpdateStatus --output text
-aws lambda wait function-updated-v2 --function-name "$funzione"
+aws lambda wait function-updated --function-name "$funzione"
 echo "Chat aggiornata"
