@@ -149,7 +149,7 @@ def test_texts_cover_guide_queries_fuels_and_reasons():
     for source in ("limits", "handler"):
         code = (page.ROOT / f"infra/chat/chat/{source}.py").read_text("utf-8")
         used |= {f"chat.errore.{r}" for r in re.findall(r'LimitError\("([A-Z_]+)"\)', code)}
-    used |= {f"rifiuto.{reason}" for reason in REASONS}
+    used |= {f"rifiuto.{reason}" for reason in [*REASONS, "NON_RIUSCITA"]}
     script = "".join(path.read_text("utf-8") for path in (page.ROOT / "web").glob("*.js"))
     html = (page.ROOT / "web/index.html").read_text("utf-8")
     used |= set(re.findall(r'\bt\("([\w.]+)"', script)) | set(

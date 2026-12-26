@@ -97,6 +97,7 @@
 "rifiuto.CASO_PERSONALE": "Per il tuo caso usa il calcolatore: i dati restano sul tuo dispositivo.",
 "rifiuto.FUORI_TEMA": "Rispondo solo su prezzi dei carburanti, consumi, costi ACI e regole fiscali delle auto aziendali.",
 "rifiuto.DATO_ASSENTE": "Questo dato non è nel database.",
+"rifiuto.NON_RIUSCITA": "Non sono riuscito a trovare la risposta. Prova a riformulare la domanda, o usa le domande pronte.",
 "piede": "Progetto personale su dati pubblici. Non è consulenza fiscale. Nessun cookie, nessuna statistica di visita.",
 "informazioni.titolo": "Come funziona", "informazioni.sottotitolo": "Dati pubblici, regole fiscali con una data, codice pubblico.",
 "informazioni": [
