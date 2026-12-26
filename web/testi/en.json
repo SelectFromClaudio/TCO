@@ -97,6 +97,7 @@
 "rifiuto.CASO_PERSONALE": "For your own case use the calculator: the data stay on your device.",
 "rifiuto.FUORI_TEMA": "I only answer about fuel prices, consumption, ACI costs and tax rules of company cars.",
 "rifiuto.DATO_ASSENTE": "This is not in the database.",
+"rifiuto.NON_RIUSCITA": "I could not find the answer. Try rephrasing the question, or use the ready-made questions.",
 "piede": "Personal project on public data. Not tax advice. No cookies, no visitor statistics.",
 "informazioni.titolo": "How it works", "informazioni.sottotitolo": "Public data, dated tax rules, public code.",
 "informazioni": [

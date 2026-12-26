@@ -144,6 +144,14 @@ def test_endless_dialogue_is_stopped(database):
     assert answer.calls == 6 and answer.text is None
 
 
+def test_failed_queries_are_not_offtopic(database):
+    model = FakeModel(*[{"sql": "select broken"}] * 6)
+    answer = ask(model, MODEL, "", database, "Quanto costa il diesel in Umbria?")
+    assert answer.text is None
+    assert answer.reason == "NON_RIUSCITA"
+    assert answer.calls == 6
+
+
 def test_cost_is_kept_when_the_service_fails(database):
     answer = ask(FakeModel({"sql": PRICE}, TimeoutError()), MODEL, "", database, "?")
     assert answer.failed == "TimeoutError" and answer.cost > 0

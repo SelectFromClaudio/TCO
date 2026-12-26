@@ -388,5 +388,10 @@ def ask(
         if useful:
             answer.sql, answer.result = useful[-1]
         else:
-            answer.reason = "DATO_ASSENTE" if results else "FUORI_TEMA"
+            if results:
+                answer.reason = "DATO_ASSENTE"
+            elif searched:
+                answer.reason = "NON_RIUSCITA"
+            else:
+                answer.reason = "FUORI_TEMA"
     return answer
