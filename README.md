@@ -316,6 +316,7 @@ Variabili d'ambiente: `TCO_DATI` (cartella o `s3://...`; se locale, percorso ass
 13. [Pagina web con DuckDB nel browser](docs/decisions/ADR-013-pagina-web-pubblica.md)
 14. [Job giornaliero su AWS Lambda](docs/decisions/ADR-014-job-giornaliero-su-lambda.md)
 15. [Chat della pagina](docs/decisions/ADR-015-chat-della-pagina.md)
+16. [Consumi reali](docs/decisions/ADR-016-consumi-reali.md)
 
 Fonti e licenze: [docs/sources.md](docs/sources.md).
 
@@ -337,4 +338,5 @@ Fonti e licenze: [docs/sources.md](docs/sources.md).
 2. Anno 2027 per `MT_TCO_SCENARIO`: costi ACI e regole fiscali, dopo la pubblicazione della legge di bilancio.
 3. Energia elettrica: dataset ARERA; ricarica pubblica come input finché i dati PUN non sono scaricabili.
 4. Bollo auto per regione.
+5. Consumi reali accanto a quelli dichiarati, quando EEA torna disponibile ([ADR-016](docs/decisions/ADR-016-consumi-reali.md)).
 6. v2: immatricolazioni ACEA e UNRAE, dopo verifica delle licenze.

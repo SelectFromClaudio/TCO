@@ -140,6 +140,7 @@ The [Italian README](README.md) also covers history backfill, S3 and environment
 ## Known limits
 
 - Web page: the calculator and the queries download about 10 MB and need a recent browser. Tested with Chromium, not yet with Safari and Firefox.
+- Fuel consumption is the declared one, usually lower than on the road. Real-world data will be added when the EEA download is back online ([ADR-016](docs/decisions/ADR-016-consumi-reali.md)).
 - Price history has a gap from October to 21 December 2026: the fourth quarter archive is not published yet.
 - MotherDuck is untested. Airflow has been run on Linux and on an Intel Mac with local data, with S3 on Linux only; it only runs while the computer is on.
 - Lambda: a full recomputation with a quarter uses almost all the available memory (3 GB). If it were not enough, `origine: github` remains.

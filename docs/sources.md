@@ -1,6 +1,6 @@
 # Fonti dei dati
 
-Ultimo controllo: **23 dicembre 2026**; ACI e norme per gli scenari: **24 dicembre 2026**; guida CO₂ ed EEA: **25 dicembre 2026**.
+Ultimo controllo: **23 dicembre 2026**; ACI e norme per gli scenari: **24 dicembre 2026**; guida CO₂ ed EEA: **25 dicembre 2026**; consumi reali: **26 dicembre 2026**.
 
 **Regola** ([ADR-009](decisions/ADR-009-licenze-e-open-data-by-default.md)): una fonte si usa solo con una **licenza espressa** (base A) oppure, per i soggetti pubblici italiani, in base all'**art. 52, c. 2 del CAD** (base B), dopo cinque controlli. Se resta un dubbio, non si usa. I dataset in uso oggi hanno tutti la base A.
 
@@ -66,6 +66,16 @@ La [pagina web](decisions/ADR-013-pagina-web-pubblica.md) ripete queste attribuz
 |---|---|
 | [EEA, CO2 auto nuove](https://www.eea.europa.eu/en/datahub/datahubitem-view/fa8b1229-3db6-495d-b18e-9c9b3267c02b) | Licenza CC BY ([note legali](https://www.eea.europa.eu/en/legal-notice)). **Servizio Discodata offline (HTTP 503)**: nessun dato reale caricato. Al suo posto la guida CO₂ del MIMIT. Vedi ADR-004 e ADR-012 |
 | [ARERA](https://www.arera.it/termini-e-condizioni-uso-del-sito) | Riuso con CC BY-SA 4.0. La clausola "condividi allo stesso modo" va valutata per i dati derivati. Dataset dei prezzi da individuare |
+| [EEA, consumi reali di auto e furgoni](https://www.eea.europa.eu/en/datahub/datahubitem-view/1c1ffad2-34c3-471b-bd69-dd013cdd7b80) | CC BY 4.0, nei metadati del dataset. CSV annuale, ultimo rilascio 3 settembre 2026 con i dati 2024. Controllo del 26/12/2026: scheda raggiungibile, **download offline (HTTP 503)**, colonne non verificate. Vedi [ADR-016](decisions/ADR-016-consumi-reali.md) |
+| [ISPRA, fattori medi del trasporto stradale](https://fetransp.isprambiente.it/) | XLSX, aggiornamento annuale, ultimo file 13 novembre 2026. **CC BY 4.0 per interpretazione**, vedi sotto. Controllo del 26/12/2026. Serve solo insieme ai dati EEA, vedi [ADR-016](decisions/ADR-016-consumi-reali.md) |
+
+**Licenza della banca dati ISPRA:** interpretazione adottata il 26/12/2026, non una conferma dell'ente.
+- Le [note legali](https://www.isprambiente.gov.it/it/note-legali) di ISPRA mettono i dati del sito sotto CC BY 4.0, salvo diversa indicazione, e richiamano l'art. 11 della L. 132/2016.
+- L'[art. 11](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2016-06-28;132~art11) garantisce a tutti i cittadini la divulgazione libera della rete del sistema informativo ambientale (SINA), gestito da ISPRA.
+- La banca dati è su un altro indirizzo, ma riporta il logo e il contatto SINA, ed è elencata nel [sito principale](https://www.isprambiente.gov.it/it/banche-dati/banche-dati-folder/aria/emissioni-in-atmosfera). Il file si scarica senza accesso.
+- **Riserva:** le note legali specifiche della banca dati chiedono credenziali e non sono state lette. Se indicassero limiti, la fonte va tolta.
+
+Attribuzione da usare: *ISPRA, Banca dati dei fattori di emissione medi del trasporto stradale in Italia, CC BY 4.0*, con l'indirizzo della pagina.
 
 ## Escluse
 
