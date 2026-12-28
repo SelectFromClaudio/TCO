@@ -96,6 +96,9 @@ resource "aws_apigatewayv2_api" "chat" {
     allow_headers = ["content-type"]
     max_age       = 3600
   }
+  lifecycle {
+    ignore_changes = [disable_execute_api_endpoint] # la chat spenta non si riaccende con un apply
+  }
 }
 
 resource "aws_apigatewayv2_integration" "chat" {
@@ -130,4 +133,61 @@ resource "aws_lambda_permission" "chat" {
   function_name = aws_lambda_function.chat.function_name
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_apigatewayv2_api.chat.execution_arn}/*/POST/chiedi"
+}
+
+# Molte più richieste dell'uso normale: un'e-mail in pochi minuti, mentre il budget impiega ore.
+# Per spegnere la chat: .github/workflows/chat.yml
+resource "aws_sns_topic" "avvisi" {
+  name = "tco-avvisi"
+}
+
+data "aws_iam_policy_document" "avvisi" {
+  statement {
+    sid       = "SoloGliAllarmiDelProgetto"
+    actions   = ["sns:Publish"]
+    resources = [aws_sns_topic.avvisi.arn]
+    principals {
+      type        = "Service"
+      identifiers = ["cloudwatch.amazonaws.com"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [data.aws_caller_identity.progetto.account_id]
+    }
+    condition {
+      test     = "ArnLike"
+      variable = "aws:SourceArn"
+      values   = ["arn:aws:cloudwatch:${var.regione}:${data.aws_caller_identity.progetto.account_id}:alarm:tco-*"]
+    }
+  }
+}
+
+resource "aws_sns_topic_policy" "avvisi" {
+  arn    = aws_sns_topic.avvisi.arn
+  policy = data.aws_iam_policy_document.avvisi.json
+}
+
+# Va confermata una volta dal link che AWS manda per e-mail.
+resource "aws_sns_topic_subscription" "avvisi" {
+  topic_arn = aws_sns_topic.avvisi.arn
+  protocol  = "email"
+  endpoint  = var.email_avvisi
+}
+
+resource "aws_cloudwatch_metric_alarm" "chat_richieste" {
+  alarm_name          = "tco-chat-richieste"
+  alarm_description   = "Traffico anomalo sulla chat. Per spegnerla: GitHub, Actions, Chat, spegni"
+  namespace           = "AWS/ApiGateway"
+  metric_name         = "Count"
+  dimensions          = { ApiId = aws_apigatewayv2_api.chat.id }
+  statistic           = "Sum"
+  period              = 300
+  evaluation_periods  = 1
+  comparison_operator = "GreaterThanThreshold"
+  threshold           = 100
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.avvisi.arn]
+  ok_actions          = [aws_sns_topic.avvisi.arn]
+  depends_on          = [aws_sns_topic_policy.avvisi]
 }

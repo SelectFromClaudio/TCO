@@ -193,6 +193,8 @@ Si apre su http://localhost:8090. Quella pubblica si aggiorna da sola una volta 
 uv run --group pagina python tests/pagina.py data/pagina
 ```
 
+**Spegnere la chat.** Su GitHub: *Actions* → *Chat* → *Run workflow* → `spegni`; `accendi` la riattiva. La pagina resta online. Un'e-mail avvisa se arrivano più di 100 richieste in 5 minuti.
+
 ## Airflow sul proprio computer
 
 Facoltativo e indipendente dal job su AWS: aggiorna solo i dati del tuo computer.

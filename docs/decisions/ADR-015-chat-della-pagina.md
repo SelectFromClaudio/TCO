@@ -19,6 +19,8 @@ risposta ← testo, tabella, SQL, data dei prezzi
 - **Perimetro nel codice.** Valori residui, canoni, classifiche d'acquisto, noleggiatori e casi personali vengono rifiutati con un codice; la frase la scrive la pagina. Per i casi personali rimanda al calcolatore.
 - **Tetto di spesa:** 0,50 $ al giorno e 5 $ al mese. Il costo massimo di una domanda si prenota prima di chiamare il modello e si corregge dopo con quello vero. Se la funzione si interrompe, la prenotazione resta: il conto può essere più alto del vero, mai più basso.
 - **Frequenza:** 10 domande all'ora per visitatore, circa 12 al minuto in tutto, così restano esecuzioni Lambda libere per il job giornaliero.
+- **Traffico anomalo.** Oltre 100 richieste in 5 minuti un allarme CloudWatch manda un'e-mail. Avvisa, non ferma nulla. Il budget da solo arriverebbe con ore di ritardo.
+- **Interruttore.** Il workflow `Chat` su GitHub spegne e riaccende l'indirizzo pubblico, anche dallo smartphone. La pagina resta online; merge e `terraform apply` non riaccendono la chat.
 - **Riservatezza.** Domande, risposte e indirizzi IP non si salvano né si scrivono nei log. Per il limite per visitatore si tiene un codice HMAC dell'IP, con una chiave casuale che cambia ogni giorno: codice e chiave scadono dopo un giorno, DynamoDB li cancella in genere entro altri due.
 - **Il modello è un'impostazione** (`chat_modello` in Terraform). Si prova con `tests/chat/prova_modello.py`, che ha un tetto di spesa obbligatorio.
 - **Modello: Qwen3 235B**, venduto da AWS, circa 0,4 centesimi di dollaro a domanda. Su 66 domande mai usate per mettere a punto la chat ne ha risolte 57, l'86%; ha rifiutato tutte quelle da rifiutare. La soglia prevista era il 90%: è stata abbassata all'85% sapendo che **circa una risposta su sette può essere sbagliata**.
@@ -37,5 +39,6 @@ risposta ← testo, tabella, SQL, data dei prezzi
 **Conseguenze.**
 - Il modello può capire male la domanda pur calcolando bene: tabella e SQL sono sempre visibili, con un avviso.
 - Chiunque può esaurire la quota del giorno: la chat si ferma, le query pronte no.
+- **Resta da misurare** se AWS fa pagare le richieste respinte prima di arrivare alla funzione: nell'ipotesi peggiore 1,06 $ al milione. La misura decide se serve anche uno spegnimento automatico.
 - Le prove con il modello vero costano: si lanciano a mano quando cambiano modello o istruzioni.
 - Dopo il 23 giugno 2027 serve il piano AWS a pagamento, o la chat si spegne.
