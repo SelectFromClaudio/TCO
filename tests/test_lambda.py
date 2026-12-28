@@ -161,3 +161,37 @@ def test_release_scripts_call_only_what_their_policy_allows(script, sid):
         name = "".join(word.capitalize() for word in command.split("-"))
         called.add(waiters.get_waiter(name).operation if wait else name)
     assert called and called <= allowed, called - allowed
+
+
+def test_chat_switch_calls_only_what_its_policy_allows():
+    root = Path(__file__).resolve().parents[1]
+    policy = (root / "infra/terraform/github.tf").read_text("utf-8")
+    block = re.search(r'"AccendeESpegneLaChat".*?actions\s*=\s*\[(.*?)\]', policy, re.DOTALL)[1]
+    allowed = set(re.findall(r'"apigateway:(\w+)"', block))
+    service = botocore.session.get_session().get_service_model("apigatewayv2")
+    text = (root / "scripts/interruttore_chat.sh").read_text("utf-8")
+    commands = re.findall(r"aws apigatewayv2 ([\w-]+)", text)
+    names = ["".join(word.capitalize() for word in command.split("-")) for command in commands]
+    called = {service.operation_model(name).http["method"] for name in names}
+    assert called and called <= allowed, called - allowed
+
+
+@pytest.mark.parametrize(
+    ("command", "stays_off", "code"),
+    [("spegni", "True", 0), ("accendi", "False", 0), ("spegni", "False", 1), ("altro", "True", 2)],
+)
+def test_chat_switch_reports_the_real_state(tmp_path, command, stays_off, code):
+    fake = tmp_path / "aws"
+    fake.write_text(f'#!/bin/sh\necho "$@" >> {tmp_path}/calls\necho {stays_off}\n')
+    fake.chmod(0o755)
+    script = Path(__file__).resolve().parents[1] / "scripts/interruttore_chat.sh"
+    address = "https://abc123.execute-api.eu-north-1.amazonaws.com/chiedi"
+    env = {**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}", "TCO_CHAT": address}
+    result = subprocess.run([script, command], env=env, capture_output=True, text=True)
+    assert result.returncode == code, result.stdout + result.stderr
+    calls = tmp_path / "calls"
+    if code == 2:
+        assert not calls.exists()
+        return
+    flag = "--disable" if command == "spegni" else "--no-disable"
+    assert f"update-api --api-id abc123 {flag}-execute-api-endpoint" in calls.read_text()

@@ -129,6 +129,8 @@ The [Italian README](README.md) also covers history backfill, S3 and environment
 
 `./scripts/airflow.sh` starts Airflow locally with four DAGs: the daily extraction (retried when the source is late), the quarterly archive, the manual EEA load, and the build. The build starts when raw data changes and runs one task per layer, each with its own tests.
 
+**Turn the chat off.** On GitHub: *Actions* → *Chat* → *Run workflow* → `spegni` (off); `accendi` turns it on again. The page stays online. An email warns when more than 100 requests arrive in 5 minutes.
+
 ## Data quality
 
 - 8,663,908 real prices loaded; 0.7% are quarantined with a reason.
